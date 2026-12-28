@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Compare two local Release wwwroot trees (no deployment or analytics requests).
+
+Dependencies: playwright==1.62.0, Pillow==13.0.0, installed Chrome/Chromium.
+Use --chrome to select the runner's browser. Screenshots are diagnostic artifacts;
+pixel differences are reported, not a permanent ban on intentional redesigns.
+"""
+import argparse
+import functools
+import http.server
+import json
+from pathlib import Path
+import threading
+from urllib.parse import urlsplit
+
+from PIL import Image, ImageChops
+from playwright.sync_api import sync_playwright
+
+
+SECTIONS = ["home", "missao-valores", "a-historia", "horarios-locais",
+            "saiba-mais", "parceiros", "contacto"]
+PROFILES = {"mobile": (412, 823), "desktop": (1350, 940)}
+PAIRS = [
+    ("--akf-color-text", "--akf-color-white"),
+    ("--akf-color-slate", "--akf-color-surface"),
+    ("--akf-color-on-primary", "--akf-color-primary"),
+    ("--akf-color-link", "--akf-color-white"),
+    ("--akf-color-link", "--akf-color-surface"),
+    ("--akf-color-nav-text", "--akf-color-surface"),
+    ("--akf-color-focus-light", "--akf-color-focus-dark"),
+]
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+def serve(root):
+    handler = functools.partial(QuietHandler, directory=str(root))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
+def luminance(color):
+    color = color.strip().lstrip("#")
+    assert len(color) == 6, color
+    values = [int(color[n:n+2], 16) / 255 for n in (0, 2, 4)]
+    linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in values]
+    return sum(v * w for v, w in zip(linear, (.2126, .7152, .0722)))
+
+
+def contrast(a, b):
+    lo, hi = sorted((luminance(a), luminance(b)))
+    return (hi + .05) / (lo + .05)
+
+
+def capture(browser, root, profile, label, output):
+    server = serve(root)
+    width, height = PROFILES[profile]
+    origin = f"http://127.0.0.1:{server.server_port}"
+    context = browser.new_context(viewport={"width": width, "height": height},
+                                  device_scale_factor=1, reduced_motion="reduce",
+                                  locale="pt-PT")
+    errors = []
+    try:
+        # Keep test traffic local: the site must render without third-party
+        # telemetry, and no visit is counted in production analytics.
+        context.route("**/*", lambda route: route.continue_()
+                      if route.request.url.startswith(origin + "/")
+                      or urlsplit(route.request.url).scheme in ("data", "blob")
+                      else route.abort())
+        page = context.new_page()
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(origin + "/", wait_until="domcontentloaded")
+        page.locator("#contacto").wait_for(state="attached", timeout=60000)
+        page.locator(".mud-appbar").wait_for(state="visible", timeout=15000)
+        # Compare completed content, not the loading shell or which lazy image
+        # happened to be fetched by the screenshot operation.
+        page.evaluate("""async () => {
+          for (const img of document.images) img.loading = 'eager';
+          await Promise.all([...document.images].map(img => img.decode().catch(() => {})));
+          await document.fonts.ready;
+          window.scrollTo({top: 0, behavior: 'instant'});
+        }""")
+        page.wait_for_timeout(500)
+
+        result = page.evaluate("""ids => ({
+          lang: document.documentElement.lang,
+          heads: document.querySelectorAll('head').length,
+          bodies: document.querySelectorAll('body').length,
+          sectionRects: Object.fromEntries(ids.map(id => {
+            const r = document.getElementById(id).getBoundingClientRect();
+            return [id, {x: r.x, y: r.y, width: r.width, height: r.height}];
+          })),
+          mainSections: document.querySelectorAll('main#main-content section').length,
+          footer: !!document.querySelector('footer'),
+          nav: (() => { const s = getComputedStyle(document.querySelector('.mud-appbar'));
+            return {color: s.color, background: s.backgroundColor, position: s.position}; })(),
+          rootFont: getComputedStyle(document.documentElement).fontSize,
+          hero: (() => { const e = document.querySelector('#home img[fetchpriority=high]');
+            const r = e.getBoundingClientRect();
+            return {width: r.width, height: r.height, loaded: e.complete && e.naturalWidth > 0}; })(),
+          logo: [...document.images].some(i => i.getAttribute('src')?.includes('5cdc80c184087119d255cf9f629e95e8.webp') && i.naturalWidth > 0),
+          schedule: !![...document.querySelectorAll('button')].find(e => e.textContent.includes('Transferir Horários')),
+          text: ids.map(id => document.getElementById(id).innerText.trim()),
+        })""", SECTIONS)
+        assert result["hero"]["loaded"] and result["logo"] and result["schedule"], result
+        assert not errors, errors
+        screenshot = output / f"{profile}-{label}.png"
+        page.screenshot(path=str(screenshot), full_page=True, animations="disabled")
+
+        if label == "candidate":
+            assert result["lang"] == "pt-PT"
+            assert result["heads"] == result["bodies"] == 1
+            assert result["mainSections"] == len(SECTIONS) and result["footer"]
+            values = page.evaluate("""names => Object.fromEntries(names.map(name => [
+                name, getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+            ]))""", sorted({name for pair in PAIRS for name in pair}))
+            ratios = {f"{a} / {b}": round(contrast(values[a], values[b]), 2) for a, b in PAIRS}
+            assert all(value >= 4.5 for value in ratios.values()), ratios
+            result["contrast"] = ratios
+
+            # First keyboard action reveals the skip link; verify it targets
+            # main. Test the actual keyboard behavior as well as geometry.
+            page.keyboard.press("Tab")
+            skip = page.locator(".akf-skip-link")
+            assert skip.evaluate("e => e === document.activeElement")
+            assert skip.evaluate("e => e.getBoundingClientRect().top >= 0")
+            assert skip.get_attribute("href") == "#main-content"
+            page.screenshot(path=str(output / f"{profile}-focus.png"), animations="disabled")
+            page.keyboard.press("Enter")
+            page.wait_for_function("location.hash === '#main-content'", timeout=10000)
+            result["skipFocusedMain"] = page.evaluate("document.activeElement.id === 'main-content'")
+            # Escape the fragment; run navigation checks against freshly
+            # rendered page state and avoid an active skip link in screenshots.
+            page.goto(origin + "/", wait_until="domcontentloaded")
+            page.locator("#contacto").wait_for(state="attached", timeout=60000)
+            nav = page.locator(".mud-appbar")
+            if profile == "mobile":
+                nav.locator("button").first.click()
+            nav.locator('a[href="#contacto"]').wait_for(state="visible", timeout=10000)
+            result["navigationVisible"] = True
+            if profile == "mobile":
+                page.screenshot(path=str(output / "mobile-menu.png"), animations="disabled")
+            assert not errors, errors
+        # Compare normalized user-visible copy, but do not store it in evidence.
+        text_content = result.pop("text")
+        return result, text_content, screenshot
+    finally:
+        context.close()
+        server.shutdown()
+        server.server_close()
+
+
+def compare_images(before, after):
+    with Image.open(before) as a, Image.open(after) as b:
+        if a.size != b.size:
+            return {"before": a.size, "after": b.size, "changed_pixels_percent": None}
+        diff = ImageChops.difference(a.convert("RGB"), b.convert("RGB"))
+        mask = diff.convert("L").point(lambda x: 255 if x > 8 else 0)
+        changed = mask.histogram()[255]
+        return {"dimensions": a.size, "changed_pixels_percent": round(100 * changed / (a.width * a.height), 4)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--before", type=Path, required=True)
+    parser.add_argument("--after", type=Path, required=True)
+    parser.add_argument("--chrome", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    evidence = {}
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=args.chrome, headless=True,
+                                              args=["--disable-dev-shm-usage"])
+        try:
+            for profile in PROFILES:
+                base, old_text, old_img = capture(browser, args.before.resolve(), profile, "baseline", args.output)
+                candidate, new_text, new_img = capture(browser, args.after.resolve(), profile, "candidate", args.output)
+                evidence[profile] = {
+                    "baseline": base, "candidate": candidate,
+                    "institutional_copy_matches": old_text == new_text,
+                    "visual_comparison": compare_images(old_img, new_img),
+                }
+                print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
+        finally:
+            browser.close()
+    (args.output / "design-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
