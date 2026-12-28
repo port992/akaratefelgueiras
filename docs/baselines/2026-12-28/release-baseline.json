@@ -1,0 +1,1321 @@
+{
+  "schema_version": 1,
+  "totals": {
+    "files": 79,
+    "raw_bytes": 13653627,
+    "brotli_files": 60,
+    "brotli_bytes": 3085748,
+    "gzip_files": 60,
+    "gzip_bytes": 3988877,
+    "published_files": 199,
+    "published_bytes": 20728252
+  },
+  "categories": {
+    "css": {
+      "files": 2,
+      "raw_bytes": 614205,
+      "brotli_files": 2,
+      "brotli_bytes": 42922,
+      "gzip_files": 2,
+      "gzip_bytes": 67330
+    },
+    "fonts": {
+      "files": 0,
+      "raw_bytes": 0,
+      "brotli_files": 0,
+      "brotli_bytes": 0,
+      "gzip_files": 0,
+      "gzip_bytes": 0
+    },
+    "html": {
+      "files": 2,
+      "raw_bytes": 3392,
+      "brotli_files": 1,
+      "brotli_bytes": 615,
+      "gzip_files": 1,
+      "gzip_bytes": 862
+    },
+    "icu": {
+      "files": 3,
+      "raw_bytes": 2614416,
+      "brotli_files": 3,
+      "brotli_bytes": 615073,
+      "gzip_files": 3,
+      "gzip_bytes": 927617
+    },
+    "images": {
+      "files": 22,
+      "raw_bytes": 2503890,
+      "brotli_files": 5,
+      "brotli_bytes": 2857,
+      "gzip_files": 5,
+      "gzip_bytes": 3382
+    },
+    "javascript": {
+      "files": 7,
+      "raw_bytes": 532345,
+      "brotli_files": 7,
+      "brotli_bytes": 123784,
+      "gzip_files": 7,
+      "gzip_bytes": 144238
+    },
+    "managed_wasm": {
+      "files": 41,
+      "raw_bytes": 4316765,
+      "brotli_files": 41,
+      "brotli_bytes": 1323924,
+      "gzip_files": 41,
+      "gzip_bytes": 1637609
+    },
+    "native_wasm": {
+      "files": 1,
+      "raw_bytes": 3001957,
+      "brotli_files": 1,
+      "brotli_bytes": 976573,
+      "gzip_files": 1,
+      "gzip_bytes": 1207839
+    },
+    "other": {
+      "files": 0,
+      "raw_bytes": 0,
+      "brotli_files": 0,
+      "brotli_bytes": 0,
+      "gzip_files": 0,
+      "gzip_bytes": 0
+    },
+    "pdf": {
+      "files": 1,
+      "raw_bytes": 66657,
+      "brotli_files": 0,
+      "brotli_bytes": 0,
+      "gzip_files": 0,
+      "gzip_bytes": 0
+    }
+  },
+  "exact_byte_duplicate_groups": [
+    [
+      "404.html",
+      "index.html"
+    ]
+  ],
+  "identical_decoded_rgba_image_groups": [
+    [
+      "akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.jpg",
+      "akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.webp"
+    ]
+  ],
+  "boot_configuration": {
+    "mainAssemblyName": "AKarateFelgueiras",
+    "debugLevel": 0,
+    "linkerEnabled": true,
+    "globalizationMode": "sharded",
+    "resource_counts": {
+      "jsModuleNative": 1,
+      "jsModuleRuntime": 1,
+      "wasmNative": 1,
+      "icu": 3,
+      "coreAssembly": 2,
+      "assembly": 39,
+      "libraryInitializers": 1,
+      "modulesAfterConfigLoaded": 1
+    }
+  },
+  "source_metrics": {
+    "App.razor": {
+      "bytes": 1186,
+      "lines": 37,
+      "style_attributes": 0,
+      "css_blocks": 0,
+      "embedded_css_bytes": 0,
+      "mud_components": {},
+      "native_img_tags": 0
+    },
+    "Pages/CustomPage.razor": {
+      "bytes": 237779,
+      "lines": 7085,
+      "style_attributes": 426,
+      "css_blocks": 1,
+      "embedded_css_bytes": 168331,
+      "mud_components": {
+        "MudButton": 1,
+        "MudIcon": 5
+      },
+      "native_img_tags": 14
+    },
+    "Shared/CustomFooter.razor": {
+      "bytes": 1482,
+      "lines": 26,
+      "style_attributes": 5,
+      "css_blocks": 0,
+      "embedded_css_bytes": 0,
+      "mud_components": {
+        "MudBreakpointProvider": 1,
+        "MudImage": 1,
+        "MudLink": 1,
+        "MudPaper": 2,
+        "MudText": 1
+      },
+      "native_img_tags": 0
+    },
+    "Shared/CustomLayout.razor": {
+      "bytes": 143,
+      "lines": 8,
+      "style_attributes": 0,
+      "css_blocks": 0,
+      "embedded_css_bytes": 0,
+      "mud_components": {
+        "MudPopoverProvider": 1
+      },
+      "native_img_tags": 0
+    },
+    "Shared/CustomNavMenu.razor": {
+      "bytes": 8425,
+      "lines": 140,
+      "style_attributes": 29,
+      "css_blocks": 0,
+      "embedded_css_bytes": 0,
+      "mud_components": {
+        "MudAppBar": 1,
+        "MudBreakpointProvider": 1,
+        "MudButton": 2,
+        "MudCollapse": 2,
+        "MudDivider": 4,
+        "MudIcon": 4,
+        "MudMenu": 2,
+        "MudMenuItem": 2,
+        "MudNavLink": 14,
+        "MudStack": 1,
+        "MudText": 2
+      },
+      "native_img_tags": 0
+    },
+    "_Imports.razor": {
+      "bytes": 539,
+      "lines": 16,
+      "style_attributes": 0,
+      "css_blocks": 0,
+      "embedded_css_bytes": 0,
+      "mud_components": {},
+      "native_img_tags": 0
+    },
+    "wwwroot/index.html": {
+      "bytes": 1696,
+      "lines": 50,
+      "style_attributes": 0,
+      "css_blocks": 0,
+      "embedded_css_bytes": 0,
+      "mud_components": {},
+      "native_img_tags": 1
+    }
+  },
+  "files": [
+    {
+      "path": "404.html",
+      "category": "html",
+      "raw_bytes": 1696,
+      "sha256": "79cf3f1d559503d34566a0b055399904aa5427f1f57a92a0f92660457342acb9",
+      "brotli_bytes": null,
+      "gzip_bytes": null
+    },
+    {
+      "path": "_content/Microsoft.DotNet.HotReload.WebAssembly.Browser/Microsoft.DotNet.HotReload.WebAssembly.Browser.99zm1jdh75.lib.module.js",
+      "category": "javascript",
+      "raw_bytes": 1862,
+      "sha256": "03c7bacd9c213aa7fb94342a6db09870052fe30184f5a4313a8e16c98c51fffd",
+      "brotli_bytes": 566,
+      "gzip_bytes": 695
+    },
+    {
+      "path": "_content/MudBlazor/MudBlazor.min.css",
+      "category": "css",
+      "raw_bytes": 610885,
+      "sha256": "6731e6622a0e20c117f45f2d862c3549cf9c1861472ed316238ab8baf3b5dc24",
+      "brotli_bytes": 41377,
+      "gzip_bytes": 65532
+    },
+    {
+      "path": "_content/MudBlazor/MudBlazor.min.js",
+      "category": "javascript",
+      "raw_bytes": 75407,
+      "sha256": "cd1ea0a1aa0ca51fd854c3124df0a654da3792e3e03a48c5fe8be191484091b9",
+      "brotli_bytes": 14181,
+      "gzip_bytes": 16503
+    },
+    {
+      "path": "_framework/AKarateFelgueiras.8c7ocrwu6q.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 480021,
+      "sha256": "d86cf00c6d2e7d61cf393cb83ed4ea79f0d0c26b8a3a686592313b2bbb07f2fa",
+      "brotli_bytes": 37887,
+      "gzip_bytes": 75063
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Components.Web.man9g49h5q.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 67861,
+      "sha256": "2e4ea2b071f46497178cf3ae4bd961d27c223e21fbd171a943c759afcccc75d8",
+      "brotli_bytes": 23392,
+      "gzip_bytes": 28386
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Components.WebAssembly.5e5yezvw3f.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 121109,
+      "sha256": "338662fc7dfcb67092ed3e8ec685b2ba5c98e3e28f96d303ae9556cfdd36ae79",
+      "brotli_bytes": 41166,
+      "gzip_bytes": 49345
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Components.ad76r103y1.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 262933,
+      "sha256": "cec9e3d2100e96e8088e42166016951bee708bed719a52d127b0df0b3c22d9bf",
+      "brotli_bytes": 94386,
+      "gzip_bytes": 111141
+    },
+    {
+      "path": "_framework/Microsoft.DotNet.HotReload.WebAssembly.Browser.vdogoxs6cm.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 56085,
+      "sha256": "735b41d3c1886ce21a8b66c0e0f800d8843ab5049bc6483561f07c961cc5761e",
+      "brotli_bytes": 21135,
+      "gzip_bytes": 25010
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Configuration.Abstractions.gdtptxu0m1.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 6933,
+      "sha256": "0c5e5940f9ec8a61e0bbf3a15c8d788a104670404e63d8d73629196c997ba2e9",
+      "brotli_bytes": 2353,
+      "gzip_bytes": 2710
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Configuration.Json.3ped9ou2lc.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 10517,
+      "sha256": "590bab05bb83b643cd756742ecb6e4d3b3937cb2da10637d97af3fe01c4453b7",
+      "brotli_bytes": 4201,
+      "gzip_bytes": 4866
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Configuration.rg826fsozh.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 8981,
+      "sha256": "5bb9ad327b1c629f0b9ba6ce1623502338b68e684fc134adfa9e7934e82e5c99",
+      "brotli_bytes": 3655,
+      "gzip_bytes": 4231
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.DependencyInjection.Abstractions.znx1l3nwr2.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 26901,
+      "sha256": "510eafe7962d9c50b165ef81a80933ec2adcd95fa4dd1aa9bbca6bcde26f0bac",
+      "brotli_bytes": 10153,
+      "gzip_bytes": 11875
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.DependencyInjection.scyrntte5w.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 46869,
+      "sha256": "ac41b775ae81acd51e3b729b056060d8278e2c63dbc0085a7909329db0b75cc4",
+      "brotli_bytes": 19515,
+      "gzip_bytes": 22688
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Localization.Abstractions.olh37qsn2a.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 6933,
+      "sha256": "24f56d213172a6bebe04e2f48ac16c06481925c1fbd16ecb2deb4704246b7745",
+      "brotli_bytes": 2476,
+      "gzip_bytes": 2846
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Localization.bvn14pws96.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 21269,
+      "sha256": "e9480c26855905f0dd7f3611d1a2952ba05602bc695c2d6a8900c38e25f0fcbe",
+      "brotli_bytes": 8912,
+      "gzip_bytes": 10094
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Logging.Abstractions.kp99edikn5.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 29973,
+      "sha256": "9824b1d3d1d5569eecb5982b165348bb2b8c92dad1f5a9c735b75aecedce7ad0",
+      "brotli_bytes": 12017,
+      "gzip_bytes": 14310
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Logging.vgeqi1hit2.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 17685,
+      "sha256": "41ae3f67491d51949e33f007e95a8c473516f968a263328fe127c85699131f73",
+      "brotli_bytes": 7688,
+      "gzip_bytes": 8856
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Options.47n8zfzrqx.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 17685,
+      "sha256": "70b6d4d49a144bbd5d063ead235b1ff28313f92b9f917b487c2af4eae42f0115",
+      "brotli_bytes": 7414,
+      "gzip_bytes": 8600
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Primitives.eui7srgduq.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 11541,
+      "sha256": "da7c2dff20a090f59358e62ef6f224549995d31fae0874456f6553ad04550f9c",
+      "brotli_bytes": 4580,
+      "gzip_bytes": 5271
+    },
+    {
+      "path": "_framework/Microsoft.JSInterop.WebAssembly.0o8pok1eno.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 12053,
+      "sha256": "e08fb49077784a89811fbf806300289b24e961c84e1c6d1e6fa90797d66b0d39",
+      "brotli_bytes": 4908,
+      "gzip_bytes": 5757
+    },
+    {
+      "path": "_framework/Microsoft.JSInterop.w4ui5wk3mk.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 46869,
+      "sha256": "f0f1ef57a210c6e2ae700839c6815df638df2efca095e91aeaabd216004eb8b9",
+      "brotli_bytes": 18449,
+      "gzip_bytes": 21426
+    },
+    {
+      "path": "_framework/MudBlazor.6mfkcpkha1.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 385813,
+      "sha256": "0e9cc9ca7afcb4ab404ad93f7b0a703d699f031b0269d141967d8a72bf8d8f28",
+      "brotli_bytes": 110435,
+      "gzip_bytes": 143912
+    },
+    {
+      "path": "_framework/System.Collections.2rgmtxyr7n.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 23317,
+      "sha256": "4e3f7ab791b3e7374a81df97963a3460d1c493858613276ca1c304de534a8641",
+      "brotli_bytes": 9112,
+      "gzip_bytes": 10404
+    },
+    {
+      "path": "_framework/System.Collections.Concurrent.w0nx2xbwhd.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 21269,
+      "sha256": "d008cd82017b5d9b18e64b54ea0a4a928cde165eea6085f89cd6cde274338df2",
+      "brotli_bytes": 8907,
+      "gzip_bytes": 10039
+    },
+    {
+      "path": "_framework/System.Collections.Immutable.k22ln27gy2.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 51989,
+      "sha256": "bc2cd90efa7939f770a0accc6c316c851b2dfbdef3bfeac4db147f74d846f16c",
+      "brotli_bytes": 19383,
+      "gzip_bytes": 23004
+    },
+    {
+      "path": "_framework/System.ComponentModel.Primitives.mb3rt3wa4z.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 5909,
+      "sha256": "6e0dc524bc4133c2c42de9227c445617e600f7a86bfe71c1f6c7c63f861308b2",
+      "brotli_bytes": 2097,
+      "gzip_bytes": 2362
+    },
+    {
+      "path": "_framework/System.ComponentModel.u61y5gga6s.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 4885,
+      "sha256": "861f481572ff45b85f4ac988a6341dd89295d2ccb17d3fe567c5b1d68dfaa001",
+      "brotli_bytes": 1721,
+      "gzip_bytes": 1945
+    },
+    {
+      "path": "_framework/System.Console.2z5iywjd3p.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 15125,
+      "sha256": "be4057975e7c92727064e0f2af1a7d0c08927a91f14d72deadb23231065f3e64",
+      "brotli_bytes": 6303,
+      "gzip_bytes": 7392
+    },
+    {
+      "path": "_framework/System.Diagnostics.DiagnosticSource.nrl6bnnodw.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 39701,
+      "sha256": "b3ca30348cc897497f923d99cdfc0c2e047668af4104eb8637c7e247c9320d03",
+      "brotli_bytes": 16598,
+      "gzip_bytes": 19183
+    },
+    {
+      "path": "_framework/System.IO.Pipelines.4f8vg2rcxi.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 5909,
+      "sha256": "6044e0918b120a93758fc88dfe4ca402bff1be8d568f6d58753771cc2b41d4b4",
+      "brotli_bytes": 2346,
+      "gzip_bytes": 2740
+    },
+    {
+      "path": "_framework/System.Linq.qqziqgf2uu.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 48405,
+      "sha256": "728f46206158127b58e36edd3c9dcd95784bca68e35dc6e6f804e0813fc50c83",
+      "brotli_bytes": 18999,
+      "gzip_bytes": 22275
+    },
+    {
+      "path": "_framework/System.Memory.8eqo23ju8j.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 14613,
+      "sha256": "a0792274f3aff559049eef91808fed376e8ed3fe0fc08952d0229626eb50387b",
+      "brotli_bytes": 6116,
+      "gzip_bytes": 6932
+    },
+    {
+      "path": "_framework/System.Net.Http.yqfm35lqsv.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 134421,
+      "sha256": "c61fb7db6f989f68df1889e06946c1c72a6e9fefa70f7c62044b12476f6cf5d3",
+      "brotli_bytes": 50405,
+      "gzip_bytes": 59457
+    },
+    {
+      "path": "_framework/System.Net.Primitives.hv4krs0bew.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 7445,
+      "sha256": "53ff78e45d57c59286ad64ddcaa0f7007c1db2ba51d84fd01a230a5be85de535",
+      "brotli_bytes": 2852,
+      "gzip_bytes": 3409
+    },
+    {
+      "path": "_framework/System.Private.CoreLib.f8i88m577j.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 1715989,
+      "sha256": "b1c1604e145f98e7c02270ba84662bca94430510d2b29a7cdb13006fe6c68947",
+      "brotli_bytes": 538135,
+      "gzip_bytes": 667119
+    },
+    {
+      "path": "_framework/System.Private.Uri.teh9z9f35l.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 67861,
+      "sha256": "65374dae45918efe231f284d57eb5195fec73fc45e841a6bd48bf24c52887842",
+      "brotli_bytes": 27292,
+      "gzip_bytes": 31144
+    },
+    {
+      "path": "_framework/System.Runtime.InteropServices.JavaScript.50ez5m42lb.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 43797,
+      "sha256": "5bd112ccc36b0740a3b756192f7f586f875a00fc0a6ad414b2df409958f0d0cf",
+      "brotli_bytes": 16885,
+      "gzip_bytes": 19914
+    },
+    {
+      "path": "_framework/System.Runtime.Loader.6xjlyguxe5.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 4885,
+      "sha256": "1a1a1de1b43023cf3d69968bb256b88f1451e595c0f55e34e6602f7ef9327d56",
+      "brotli_bytes": 1690,
+      "gzip_bytes": 1904
+    },
+    {
+      "path": "_framework/System.Runtime.smxn4itt88.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 9493,
+      "sha256": "0426c14c0ee45d3216e586595b20ace8e7f431811e97eaf8bd5884f7dde7f370",
+      "brotli_bytes": 2924,
+      "gzip_bytes": 3487
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.yyjjz7spvh.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 20757,
+      "sha256": "da6a266be43f251058e90d7bdbf96446c37bfd9278b12166d4315b08ab15bc9b",
+      "brotli_bytes": 8148,
+      "gzip_bytes": 9736
+    },
+    {
+      "path": "_framework/System.Text.Encodings.Web.30g2bsoz6f.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 30997,
+      "sha256": "83d8f3f3e6a4d35732ff41787a75f9b4389698bda3ced55b73398c3ed9ebc6f0",
+      "brotli_bytes": 10018,
+      "gzip_bytes": 11674
+    },
+    {
+      "path": "_framework/System.Text.Json.12eedbz3l5.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 375573,
+      "sha256": "a9673ffa83f63099290db33d006dc57f378e860165b8f373e479821274e0f577",
+      "brotli_bytes": 125177,
+      "gzip_bytes": 150660
+    },
+    {
+      "path": "_framework/System.Text.RegularExpressions.vxdlrvus5f.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 24341,
+      "sha256": "d3f0d0428499606b039dd6f2fe8485df07d264af84d3aecea385329dac60eaa8",
+      "brotli_bytes": 10389,
+      "gzip_bytes": 12032
+    },
+    {
+      "path": "_framework/System.Threading.6lo1ejxchd.wasm",
+      "category": "managed_wasm",
+      "raw_bytes": 12053,
+      "sha256": "ba3ca36d49f5105f2bfc73308261184196a05b0116bf680556649339efb08d6f",
+      "brotli_bytes": 3705,
+      "gzip_bytes": 4410
+    },
+    {
+      "path": "_framework/blazor.webassembly.js",
+      "category": "javascript",
+      "raw_bytes": 60278,
+      "sha256": "de5096ae4a37cf0b29578d1a421b364bf20c91149aae71d12887641e1b972010",
+      "brotli_bytes": 16696,
+      "gzip_bytes": 18853
+    },
+    {
+      "path": "_framework/dotnet.js",
+      "category": "javascript",
+      "raw_bytes": 50647,
+      "sha256": "37f1c2c60aaf81a07707fd45a94e15da1c5c4f7979445509959deee1a0a632a9",
+      "brotli_bytes": 13769,
+      "gzip_bytes": 15627
+    },
+    {
+      "path": "_framework/dotnet.native.cs8mcre4gh.js",
+      "category": "javascript",
+      "raw_bytes": 145050,
+      "sha256": "fc8dd20c72257bb85e031954181ae0c5ac7e9642b25b244b0551099931c9482b",
+      "brotli_bytes": 30468,
+      "gzip_bytes": 34952
+    },
+    {
+      "path": "_framework/dotnet.native.muve7a13r4.wasm",
+      "category": "native_wasm",
+      "raw_bytes": 3001957,
+      "sha256": "be375d3cecd20f544ef447a7e10ae500f9f1cc14a60ff41c84128a98130b6708",
+      "brotli_bytes": 976573,
+      "gzip_bytes": 1207839
+    },
+    {
+      "path": "_framework/dotnet.runtime.0j6ezsi0n0.js",
+      "category": "javascript",
+      "raw_bytes": 198479,
+      "sha256": "8c2b1b6dd5e855dd73cc67347d04f6b33e262aebf400d76eacf546a3949cda38",
+      "brotli_bytes": 47846,
+      "gzip_bytes": 57287
+    },
+    {
+      "path": "_framework/icudt_CJK.tjcz0u77k5.dat",
+      "category": "icu",
+      "raw_bytes": 956416,
+      "sha256": "4992ed42745cd09930a8769bd155153fb4f7b813d2798cf1cc39e9c4fa549c79",
+      "brotli_bytes": 248840,
+      "gzip_bytes": 359741
+    },
+    {
+      "path": "_framework/icudt_EFIGS.tptq2av103.dat",
+      "category": "icu",
+      "raw_bytes": 550832,
+      "sha256": "f1f22d7ad618f24434c30ea8c704cb893de85e50701caba66de3f6a51178c937",
+      "brotli_bytes": 143983,
+      "gzip_bytes": 220093
+    },
+    {
+      "path": "_framework/icudt_no_CJK.lfu7j35m59.dat",
+      "category": "icu",
+      "raw_bytes": 1107168,
+      "sha256": "2fbb15ecd1183f7eff42bd853c278fa39709a918135d1c061eec05e50fb435fb",
+      "brotli_bytes": 222250,
+      "gzip_bytes": 347783
+    },
+    {
+      "path": "akaratefelgueiras/20f2d6b51af1d3f9b778607ec44e986e.webp",
+      "category": "images",
+      "raw_bytes": 14702,
+      "sha256": "7fec438bd0f56330dfc8e9b95b3d9216dcbfd5f6764a2d0ab5a385c0a250fea9",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 320,
+        "height": 160,
+        "decoded_rgba_sha256": "f2c018562a5f21fa569c71a6f9a6c5728952f5b225236b9382dc5b6c9fb0efbe"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6835,
+          "tag": "img",
+          "alt": "fnkp logo",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/21574107d123c385b6b22854c4ddacda.webp",
+      "category": "images",
+      "raw_bytes": 16126,
+      "sha256": "0db37eda104376dd6b3e07521762b013fe7c29ccf81712e2d9b0d985c98f7ed5",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 152,
+        "height": 204,
+        "decoded_rgba_sha256": "f12dc0f3c3a6a2443bbcef7646b1b9c5079e1116b3538a0b02766686c6d0bdbe"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6883,
+          "tag": "img",
+          "alt": "uksp logo",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "152w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/2dc493e0a801ee5194a44420e7a2f164.svg",
+      "category": "images",
+      "raw_bytes": 653,
+      "sha256": "d0680d07d8e2aba5c730eee27525cba5588fe49a8b873df16d3f92f2d696a73a",
+      "brotli_bytes": 304,
+      "gzip_bytes": 374,
+      "image": {
+        "width": "184.2",
+        "height": "100",
+        "viewBox": "2.2 0.2 184.2 100.0"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6293,
+          "tag": "img",
+          "alt": "White Arrow Right Element",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/4c47014fa82eac20af853cdd9c4000f0.webp",
+      "category": "images",
+      "raw_bytes": 27736,
+      "sha256": "e8c0ad0c4906c0e9ba04257f27a29e413387f85855819961fc0f2a41030eeec5",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 617,
+        "height": 159,
+        "decoded_rgba_sha256": "df5f157d1797e93c0acee3da31ad82399d5690e31c5546029eb816b0bc7fc9aa"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6819,
+          "tag": "img",
+          "alt": "ipdj logo",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp",
+      "category": "images",
+      "raw_bytes": 37746,
+      "sha256": "829b529f7dca88a420e80132e7013bedcbcc0ca46ffc304e93846a323174ab9a",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 298,
+        "height": 421,
+        "decoded_rgba_sha256": "f3fa12f291a1526603ed9c17ee7db9795ad66be2febc1478fb6ab0856edf9c96"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6109,
+          "tag": "img",
+          "alt": "AKF logo",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        },
+        {
+          "source": "wwwroot/index.html",
+          "line": 35,
+          "tag": "img",
+          "alt": "AKF Logo",
+          "loading": "unspecified",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/62cd82cda2a48a75f32f866c0d398a48.webp",
+      "category": "images",
+      "raw_bytes": 17724,
+      "sha256": "d26e5c7afa2446f50786ad92b2dbc4b93b068e6f1d38872c57b2e983c8e74271",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 503,
+        "height": 230,
+        "decoded_rgba_sha256": "e368eef33d35af8c141d7e1669ce25199e6c0f6a0cfcceff7d359adb49d6e397"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6851,
+          "tag": "img",
+          "alt": "cmf logo",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/67a155fec0f0fbe4033b836e703fe251.svg",
+      "category": "images",
+      "raw_bytes": 2459,
+      "sha256": "8ae4b3f7b90febd55f381241130e09feab12fde1b08da246765426f54959d474",
+      "brotli_bytes": 1161,
+      "gzip_bytes": 1350,
+      "image": {
+        "width": "227.6px",
+        "height": "260.2px",
+        "viewBox": "-0.8 -5.5 227.6 260.2"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6931,
+          "tag": "img",
+          "alt": "Illustration of Martial Artist",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/6a7fc0f9b3cb60808c94db6c22531491.svg",
+      "category": "images",
+      "raw_bytes": 1630,
+      "sha256": "b671cad260166d311495f318147a0669ac96394263029b4ef77f9ec07725086a",
+      "brotli_bytes": 741,
+      "gzip_bytes": 866,
+      "image": {
+        "width": "150",
+        "height": "150.7",
+        "viewBox": "0.0 0.0 150.0 150.7"
+      },
+      "image_references": []
+    },
+    {
+      "path": "akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg",
+      "category": "images",
+      "raw_bytes": 621,
+      "sha256": "21b7ebe6924fc16ef64a6740edbb1cf4e2d751ee5346df16dd88f4081550b9dd",
+      "brotli_bytes": 327,
+      "gzip_bytes": 396,
+      "image": {
+        "width": "200",
+        "height": "200",
+        "viewBox": "0.0 0.0 200.0 200.0"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6162,
+          "tag": "img",
+          "alt": "Gradient that fades to transparency",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/79717934caf58111364b93f4960bff72.webp",
+      "category": "images",
+      "raw_bytes": 10842,
+      "sha256": "a06d57efb3999f6479ff879bf7d2198947defe438521883be62292c6af45900b",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 1200,
+        "height": 801,
+        "decoded_rgba_sha256": "fe0aa7716ab8e5b6644c65075343ba58ab5cdc9d515c5c25aa4ae1cd6941ea4f"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6509,
+          "tag": "img",
+          "alt": "Imagem de fundo horário",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "1200w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/82a895dede0e574a39843ccf8d1bae2c.webp",
+      "category": "images",
+      "raw_bytes": 405518,
+      "sha256": "94153288e0dee4a76544ab52c354fd4b61a9e92e4026269bf8a828a6995bdf85",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 1799,
+        "height": 1201,
+        "decoded_rgba_sha256": "a49fa235e0631413baa7659377acbcd193f433ae2ccab2db3532cefe7fca30b5"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6509,
+          "tag": "img",
+          "alt": "Imagem de fundo horário",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        },
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6509,
+          "tag": "img",
+          "alt": "Imagem de fundo horário",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "1799w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg",
+      "category": "images",
+      "raw_bytes": 621,
+      "sha256": "eb6711681d01c43885ebe2a545cb8ef515bbc6521b5355e30a8ce44e2aaa3e13",
+      "brotli_bytes": 324,
+      "gzip_bytes": 396,
+      "image": {
+        "width": "200",
+        "height": "200",
+        "viewBox": "0.0 0.0 200.0 200.0"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6145,
+          "tag": "img",
+          "alt": "Gradient that fades to transparency",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/91fe4618ee42ca7c857aa17245af8834.webp",
+      "category": "images",
+      "raw_bytes": 42110,
+      "sha256": "6ccdb995be0d97471a3e6abd2f0800f0ae3d161dfeb543dd0cbb422db81197e6",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 820,
+        "height": 615,
+        "decoded_rgba_sha256": "8f7a7ad1eb565dcb2e627ad0b60a45a0252dab59a940fd1e26ab30d4400c36ff"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6321,
+          "tag": "img",
+          "alt": "Imagem Ginásio GymnoLixa",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        },
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6321,
+          "tag": "img",
+          "alt": "Imagem Ginásio GymnoLixa",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "820w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/953704569063fc59c9908e432ebf8208.webp",
+      "category": "images",
+      "raw_bytes": 26546,
+      "sha256": "7cf1293eda0c144abadcbb492565391def2030273bc456e3cb582101989fc349",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 228,
+        "height": 306,
+        "decoded_rgba_sha256": "bc67c37ce5b955e02365a714a71613d87708a778e564a8cbea357d6f7852b8bd"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6883,
+          "tag": "img",
+          "alt": "uksp logo",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        },
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6883,
+          "tag": "img",
+          "alt": "uksp logo",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "228w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/98c912127462378f863148f592d842ab.webp",
+      "category": "images",
+      "raw_bytes": 39372,
+      "sha256": "1455a844eee104833de9c6276c32dba775564cd0d333bca287d532d4c7c75cc9",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 410,
+        "height": 308,
+        "decoded_rgba_sha256": "7b6a945d253abc71ba8f8fa7527c8306168756cb405e3181142f005269af8a07"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6321,
+          "tag": "img",
+          "alt": "Imagem Ginásio GymnoLixa",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "410w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.jpg",
+      "category": "images",
+      "raw_bytes": 503422,
+      "sha256": "c6dcb42d8de7081f297f51e6f8c2b443550ff6926e479e7ecf85e5d7ff2c1b62",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 1613,
+        "height": 1210,
+        "decoded_rgba_sha256": "ef1aa5159971e328b82ee35deb8164575ed11ae2113652f6ed5a3d491dc68da2"
+      },
+      "image_references": []
+    },
+    {
+      "path": "akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.webp",
+      "category": "images",
+      "raw_bytes": 1127394,
+      "sha256": "d36613ed2b2c178b0e0f2a19f04e02cf8537b6b7cc83cfa49261a52b727d9aa8",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 1613,
+        "height": 1210,
+        "decoded_rgba_sha256": "ef1aa5159971e328b82ee35deb8164575ed11ae2113652f6ed5a3d491dc68da2"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6127,
+          "tag": "img",
+          "alt": "Imagem Dojo Escola Secundária de Felgueiras",
+          "loading": "eager",
+          "fetchpriority": "high",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        },
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6127,
+          "tag": "img",
+          "alt": "Imagem Dojo Escola Secundária de Felgueiras",
+          "loading": "eager",
+          "fetchpriority": "high",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "1613w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp",
+      "category": "images",
+      "raw_bytes": 72312,
+      "sha256": "e5f0c51c42bf0ead241bf3471b5a9dd32e86fefaa49f5a97a66382a27b9ad9fa",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 2000,
+        "height": 1414,
+        "decoded_rgba_sha256": "5f35a8aa15506e5b49a0327a29e089df5668dc2b732c6e8a9df1de84a3cacdc2"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6489,
+          "tag": "img",
+          "alt": "Horário e Locais",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        },
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6489,
+          "tag": "img",
+          "alt": "Horário e Locais",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "509w"
+        },
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6489,
+          "tag": "img",
+          "alt": "Horário e Locais",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "1018w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/e161bbf4f05e189caf839f9e901ae17a.webp",
+      "category": "images",
+      "raw_bytes": 93172,
+      "sha256": "ceb705fc6f20ce4124cba02d55536c4fbee3f1c124fdb2ab1d49e1d58fd650e4",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 807,
+        "height": 605,
+        "decoded_rgba_sha256": "aefc212371802e603670d1535639786abd73bd0001fa756939d0332a1fed60b8"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6127,
+          "tag": "img",
+          "alt": "Imagem Dojo Escola Secundária de Felgueiras",
+          "loading": "eager",
+          "fetchpriority": "high",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "srcset",
+          "descriptor": "807w"
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/e29c4648041d6430fb7374098ecb92a0.webp",
+      "category": "images",
+      "raw_bytes": 15926,
+      "sha256": "cc6c6a74eba81b7cf32256d807026ee0d4645afc92c1ce451302a3abbccb6943",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 222,
+        "height": 105,
+        "decoded_rgba_sha256": "7266e916fe977ee4371291413c82a74aeca159480d3f335c6af19b12b9d60e1f"
+      },
+      "image_references": [
+        {
+          "source": "Pages/CustomPage.razor",
+          "line": 6867,
+          "tag": "img",
+          "alt": "jka logo",
+          "loading": "lazy",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "akaratefelgueiras/horarios.pdf",
+      "category": "pdf",
+      "raw_bytes": 66657,
+      "sha256": "d2095edb5db93349be7111696e6d133bd7b3375572f0de798eb711c00aac2119",
+      "brotli_bytes": null,
+      "gzip_bytes": null
+    },
+    {
+      "path": "akaratefelgueiras/lcb-soft-devel.webp",
+      "category": "images",
+      "raw_bytes": 11364,
+      "sha256": "d39577efb340c95f156efb66424ba4762fb8af30a7f70168e10c485e16eca485",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 400,
+        "height": 250,
+        "decoded_rgba_sha256": "d1bddd9e55aa202af39a19ec01a2cd50d7accc8435466a85eb2969fb562d51ed"
+      },
+      "image_references": [
+        {
+          "source": "Shared/CustomFooter.razor",
+          "line": 4,
+          "tag": "mudimage",
+          "alt": "Logo LCB Soft Develop",
+          "loading": "unspecified",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "src",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "css/app.css",
+      "category": "css",
+      "raw_bytes": 3320,
+      "sha256": "c00b88ca485f5639f1d83aaf607ef1049b4dd5de8b1b102af584070ac3602f90",
+      "brotli_bytes": 1545,
+      "gzip_bytes": 1798
+    },
+    {
+      "path": "favicon-akf.webp",
+      "category": "images",
+      "raw_bytes": 35894,
+      "sha256": "0db01ff419c6817554e7ef030972a6171bba49fbc795812e533a35721b602969",
+      "brotli_bytes": null,
+      "gzip_bytes": null,
+      "image": {
+        "width": 280,
+        "height": 280,
+        "decoded_rgba_sha256": "1886132104caeeaf6da0097aea71b0fac297fc71ea4e2631898c0680c9fdde47"
+      },
+      "image_references": [
+        {
+          "source": "wwwroot/index.html",
+          "line": 16,
+          "tag": "link",
+          "alt": null,
+          "loading": "unspecified",
+          "fetchpriority": "unspecified",
+          "width_attribute": null,
+          "height_attribute": null,
+          "role": "favicon",
+          "descriptor": null
+        }
+      ]
+    },
+    {
+      "path": "index.html",
+      "category": "html",
+      "raw_bytes": 1696,
+      "sha256": "79cf3f1d559503d34566a0b055399904aa5427f1f57a92a0f92660457342acb9",
+      "brotli_bytes": 615,
+      "gzip_bytes": 862
+    },
+    {
+      "path": "js/download.js",
+      "category": "javascript",
+      "raw_bytes": 622,
+      "sha256": "b8743523aa85574d26e326bbc4bb9afaa3cf3805fbdef5cc8e60baa5df458548",
+      "brotli_bytes": 258,
+      "gzip_bytes": 321
+    }
+  ]
+}
