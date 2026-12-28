@@ -1,29 +1,71 @@
+/* AKF design tokens. Keep the existing identity; see docs/DESIGN_TOKENS.md. */
+:root {
+    /* Brand palette as found in the institutional design. */
+    --akf-color-navy: #1f2a47;
+    --akf-color-slate: #27324a;
+    --akf-color-red: #e30417;
+    --akf-color-action-red: #e20014;
+    --akf-color-white: #ffffff;
+    --akf-color-off-white: #fafafa;
+    --akf-color-soft-white: #f1eeee;
+    --akf-color-gray: #d9d9d9;
+    --akf-color-black: #000000;
+    --akf-color-nav-text: #263238;
+    --akf-color-footer-link: #222222;
+    --akf-color-footer-surface: rgba(0, 0, 0, 0.02);
+    --akf-color-footer-overlay: rgba(0, 0, 0, 0.2);
+
+    /* Semantic aliases for reuse in new site components. */
+    --akf-color-text: var(--akf-color-navy);
+    --akf-color-surface: var(--akf-color-off-white);
+    --akf-color-primary: var(--akf-color-red);
+    --akf-color-on-primary: var(--akf-color-white);
+    --akf-color-link: var(--akf-color-action-red);
+    --akf-color-focus-light: var(--akf-color-white);
+    --akf-color-focus-dark: var(--akf-color-navy);
+
+    --akf-font-family: system-ui;
+    --akf-font-family-shell: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --akf-font-weight-bold: 700;
+    --akf-font-weight-semibold: 600;
+    --akf-font-weight-medium: 450;
+
+    /* Legacy REMs intentionally preserve the Canva page's fluid root scale. */
+    --akf-space-xs: 0.25rem;
+    --akf-space-sm: 0.5rem;
+    --akf-space-md: 1rem;
+    --akf-space-lg: 1.5rem;
+    --akf-legacy-canvas-width: 100rem;
+    --akf-legacy-root-font-cap: 13.66px;
+    --akf-loading-logo-max-width: 200px;
+    --akf-loading-logo-width: 50vw;
+    --akf-loading-offset: 20vh;
+    --akf-shadow-loading-logo: 0 4px 24px rgba(0, 0, 0, 0.25);
+    --akf-mobile-scroll-offset: 280px;
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: var(--akf-font-family-shell);
 }
 
 @media (max-width: 600px) {
     html, body {
-        scroll-padding-top: 280px;
+        scroll-padding-top: var(--akf-mobile-scroll-offset);
     }
 }
 
-h1:focus {
-    outline: none;
-}
-
 a, .btn-link {
-    color: #e20014;
+    color: var(--akf-color-link);
 }
 
 .btn-primary {
-    color: #fff;
-    background-color: #e20014;
-    border-color: #e20014;
+    color: var(--akf-color-white);
+    background-color: var(--akf-color-action-red);
+    border-color: var(--akf-color-action-red);
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #e20014;
+  box-shadow: 0 0 0 0.1rem var(--akf-color-white), 0 0 0 0.25rem var(--akf-color-action-red);
 }
 
 .content {
@@ -74,10 +116,10 @@ a, .btn-link {
 /* Ecra de carregamento logo CSS */
 .loading-logo {
     display: block;
-    margin: 20vh auto 0 auto;
-    max-width: 200px;
-    width: 50vw;
-    filter: drop-shadow(0 4px 24px rgba(0,0,0,0.25));
+    margin: var(--akf-loading-offset) auto 0 auto;
+    max-width: var(--akf-loading-logo-max-width);
+    width: var(--akf-loading-logo-width);
+    filter: drop-shadow(var(--akf-shadow-loading-logo));
     animation: fadeIn 1s ease;
 }
 
@@ -86,3 +128,43 @@ a, .btn-link {
     to { opacity: 1; }
 }
 
+
+/* Native controls and links, including MudBlazor's rendered controls. A two-tone
+   indicator is visible on both dark and light backgrounds. */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--akf-color-focus-light);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--akf-color-focus-dark);
+}
+
+.akf-skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 2000;
+    transform: translateY(calc(-100% - 16px));
+    padding: 8px 16px;
+    font: 700 16px/1.5 var(--akf-font-family);
+    color: var(--akf-color-white);
+    background-color: var(--akf-color-navy);
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+.akf-skip-link:focus {
+    transform: none;
+    color: var(--akf-color-white);
+    outline: 2px solid var(--akf-color-focus-light);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--akf-color-focus-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    .loading-logo {
+        animation: none;
+    }
+}

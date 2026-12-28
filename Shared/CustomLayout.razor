@@ -2,7 +2,12 @@
 
 <ErrorBoundary>
     <MudPopoverProvider />
+    <a class="akf-skip-link" href="#main-content">Saltar para o conteúdo</a>
     <CustomNavMenu />
-    @Body
-    <CustomFooter />
+    <main id="main-content" tabindex="-1">
+        @Body
+    </main>
+    <footer>
+        <CustomFooter />
+    </footer>
 </ErrorBoundary>

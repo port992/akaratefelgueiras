@@ -1,0 +1,75 @@
+name: Design foundations validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'wwwroot/css/**'
+      - 'wwwroot/index.html'
+      - 'Shared/**'
+      - 'Pages/**'
+      - 'scripts/check-design-foundations.py'
+      - '.github/workflows/design-foundations.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    name: Compare Release layouts in Chrome
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout base
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+
+      - name: Checkout candidate
+        uses: actions/checkout@v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/.dotnet
+        with:
+          dotnet-version: '10.0.116'
+          skip-lts-prepass: true
+
+      - name: Publish both revisions
+        run: |
+          set -euo pipefail
+          test "$(dotnet --version)" = '10.0.116'
+          for revision in baseline candidate; do
+            (
+              cd "$revision"
+              dotnet restore AKarateFelgueiras.csproj -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1900,NU1903,NU1904,NU1905
+              dotnet publish AKarateFelgueiras.csproj -c Release -o release --no-restore --nologo
+            )
+          done
+
+      - name: Compare rendered sites
+        run: |
+          set -euo pipefail
+          chrome=$(command -v google-chrome || command -v chromium)
+          "$chrome" --version
+          python3 -m venv "$RUNNER_TEMP/design-venv"
+          "$RUNNER_TEMP/design-venv/bin/pip" install --disable-pip-version-check playwright==1.62.0 Pillow==13.0.0
+          "$RUNNER_TEMP/design-venv/bin/python" candidate/scripts/check-design-foundations.py \
+            --before baseline/release/wwwroot --after candidate/release/wwwroot \
+            --chrome "$chrome" --output design-evidence
+
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: design-evidence
+          path: design-evidence/
+          retention-days: 7
+          if-no-files-found: warn
