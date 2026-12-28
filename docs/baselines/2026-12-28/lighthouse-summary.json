@@ -1,0 +1,2844 @@
+{
+  "profiles": {
+    "desktop": {
+      "boot_sha256": "788244762934c607cb9aa079c16f654ea3506bf18e2b007d8a8a4ff4ed30c3c7",
+      "environment": [
+        "URL=https://akaratefelgueiras.pt/",
+        "profile=desktop",
+        "runner=Linux/X64",
+        "runner_image=ubuntu26/20261214.36.1",
+        "started_at=2026-12-28T22:09:00Z",
+        "v24.24.0",
+        "Google Chrome 159.0.8154.58 ",
+        "4"
+      ],
+      "median_metrics": {
+        "bootup-time": 947.5119999999989,
+        "cumulative-layout-shift": 0.1408239700374532,
+        "first-contentful-paint": 2240.9030000000002,
+        "largest-contentful-paint": 3218.721,
+        "mainthread-work-breakdown": 1174.0089999999861,
+        "performance_score": 52.0,
+        "speed-index": 2240.9030000000002,
+        "total-blocking-time": 288,
+        "total-byte-weight": 4770581
+      },
+      "runs": [
+        {
+          "benchmark_index": 2616,
+          "config": {
+            "formFactor": "desktop",
+            "screenEmulation": {
+              "deviceScaleFactor": 1,
+              "disabled": false,
+              "height": 940,
+              "mobile": false,
+              "width": 1350
+            },
+            "throttling": {
+              "cpuSlowdownMultiplier": 1,
+              "downloadThroughputKbps": 0,
+              "requestLatencyMs": 0,
+              "rttMs": 40,
+              "throughputKbps": 10240,
+              "uploadThroughputKbps": 0
+            },
+            "throttlingMethod": "simulate"
+          },
+          "dom": {
+            "maxChildren": 15,
+            "maxDepth": 17,
+            "totalElements": 541
+          },
+          "fetch_time": "2026-12-28T22:09:09.360Z",
+          "layout_shift_audit": [
+            {
+              "possible_causes": [],
+              "score": 0.1408239700374532,
+              "selector": "body"
+            }
+          ],
+          "layout_shift_events": [
+            {
+              "impacted_nodes": [
+                {
+                  "new_rect": [
+                    0,
+                    0,
+                    1335,
+                    940
+                  ],
+                  "node_id": 7,
+                  "old_rect": [
+                    0,
+                    188,
+                    1335,
+                    283
+                  ]
+                }
+              ],
+              "is_main_frame": true,
+              "score": 0.1408239700374532,
+              "timestamp_us": 65474843,
+              "weighted_score_delta": 0.1408239700374532
+            }
+          ],
+          "lcp": {
+            "discoverability": {
+              "eagerlyLoaded": true,
+              "priorityHinted": true,
+              "requestDiscoverable": false
+            },
+            "element": {
+              "boundingRect": {
+                "bottom": 963,
+                "height": 877,
+                "left": 272,
+                "right": 1441,
+                "top": 86,
+                "width": 1170
+              },
+              "nodeLabel": "Imagem Dojo Escola Secund\u00e1ria de Felgueiras",
+              "selector": "div#sfbdRrdvhv3Ijz2z > div#t0AzYrfHFydBWGSC > div#RcQrFCTompv043nZ > img"
+            },
+            "metrics_debug": {
+              "lcpLoadDelay": 1460,
+              "lcpLoadDuration": 1572,
+              "observedLargestContentfulPaint": 1765,
+              "observedLargestContentfulPaintTs": 65553517,
+              "observedNavigationStartTs": 63788455,
+              "timeToFirstByte": 220
+            },
+            "observed_phases_ms": {
+              "elementRenderDelay": 232.54299999999256,
+              "resourceLoadDelay": 1422.608,
+              "resourceLoadDuration": 53.13000000000745,
+              "timeToFirstByte": 56.781
+            }
+          },
+          "lighthouse_version": "13.9.1",
+          "longest_tasks": [
+            {
+              "duration": 669.9999999999998,
+              "startTime": 2025.8859999999997,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "duration": 139,
+              "startTime": 1886.8859999999997,
+              "url": "https://akaratefelgueiras.pt/"
+            },
+            {
+              "duration": 93,
+              "startTime": 670.9019999999999,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.js"
+            },
+            {
+              "duration": 67,
+              "startTime": 871.9359999999999,
+              "url": "https://www.googletagmanager.com/gtag/js"
+            }
+          ],
+          "main_thread_groups_ms": {
+            "garbageCollection": 16.558,
+            "other": 339.85599999999766,
+            "paintCompositeRender": 16.348000000000003,
+            "parseHTML": 22.085999999999995,
+            "scriptEvaluation": 1172.3539999999841,
+            "scriptParseCompile": 9.732000000000003,
+            "styleLayout": 110.39800000000002
+          },
+          "metrics": {
+            "bootup-time": 1163.9699999999941,
+            "cumulative-layout-shift": 0.1408239700374532,
+            "first-contentful-paint": 417.83399999999995,
+            "largest-contentful-paint": 3252.4039999999995,
+            "mainthread-work-breakdown": 1687.3319999999817,
+            "performance_score": 49.0,
+            "speed-index": 1231.8757611399562,
+            "total-blocking-time": 750.6609999999998,
+            "total-byte-weight": 4770480
+          },
+          "network_groups": {
+            "framework": {
+              "requests": 47,
+              "transfer_bytes": 3151360
+            },
+            "images": {
+              "requests": 9,
+              "transfer_bytes": 1305548
+            },
+            "mudblazor_static": {
+              "requests": 2,
+              "transfer_bytes": 86734
+            },
+            "other_first_party": {
+              "requests": 5,
+              "transfer_bytes": 40728
+            },
+            "third_party": {
+              "requests": 2,
+              "transfer_bytes": 186110
+            }
+          },
+          "opportunities": {
+            "image-delivery-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 1127394,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.webp",
+                  "wastedBytes": 956371
+                },
+                {
+                  "totalBytes": 72312,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp",
+                  "wastedBytes": 51125
+                },
+                {
+                  "totalBytes": 37746,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp",
+                  "wastedBytes": 28328
+                },
+                {
+                  "totalBytes": 42110,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91fe4618ee42ca7c857aa17245af8834.webp",
+                  "wastedBytes": 22109
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 700
+              }
+            },
+            "render-blocking-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 1984,
+                  "url": "https://akaratefelgueiras.pt/css/app.css"
+                },
+                {
+                  "totalBytes": 490,
+                  "url": "https://akaratefelgueiras.pt/js/download.js"
+                },
+                {
+                  "totalBytes": 69794,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 0
+              }
+            },
+            "unused-css-rules": {
+              "estimated_savings_bytes": 96035,
+              "estimated_savings_ms": 70,
+              "items": [
+                {
+                  "totalBytes": 69633,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedBytes": 68792,
+                  "wastedPercent": 98.79288697106956
+                },
+                {
+                  "totalBytes": 33665,
+                  "url": "inline CSS",
+                  "wastedBytes": 27243,
+                  "wastedPercent": 80.92369477911646
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 50,
+                "LCP": 50
+              }
+            },
+            "unused-javascript": {
+              "estimated_savings_bytes": 121986,
+              "estimated_savings_ms": 40,
+              "items": [
+                {
+                  "totalBytes": 185228,
+                  "url": "https://www.googletagmanager.com/gtag/js",
+                  "wastedBytes": 77589,
+                  "wastedPercent": 41.888293298430646
+                },
+                {
+                  "totalBytes": 35017,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js",
+                  "wastedBytes": 22397,
+                  "wastedPercent": 63.95932437090658
+                },
+                {
+                  "totalBytes": 56914,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js",
+                  "wastedBytes": 22000,
+                  "wastedPercent": 38.6545540849665
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 50
+              }
+            }
+          },
+          "run": 1,
+          "selected_requests": [
+            {
+              "networkEndTime": 149.26100000000588,
+              "networkRequestTime": 106.04399999999441,
+              "resourceSize": 610885,
+              "resourceType": "Stylesheet",
+              "statusCode": 200,
+              "transferSize": 69794,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+            },
+            {
+              "networkEndTime": 207.7890000000043,
+              "networkRequestTime": 106.34100000000035,
+              "resourceSize": 37746,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 38100,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp"
+            },
+            {
+              "networkEndTime": 278.83400000000256,
+              "networkRequestTime": 160.7890000000043,
+              "resourceSize": 75407,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 16940,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.js"
+            },
+            {
+              "networkEndTime": 261.91799999999057,
+              "networkRequestTime": 256.07300000000396,
+              "resourceSize": 51892,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 15846,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.js"
+            },
+            {
+              "networkEndTime": 387.75,
+              "networkRequestTime": 360.5900000000038,
+              "resourceSize": 198031,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 57053,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js"
+            },
+            {
+              "networkEndTime": 379.1429999999964,
+              "networkRequestTime": 360.8420000000042,
+              "resourceSize": 145050,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 35186,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "networkEndTime": 521.4880000000048,
+              "networkRequestTime": 361.54699999999866,
+              "resourceSize": 3002854,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 1198458,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.brtyf2p7t5.wasm"
+            },
+            {
+              "networkEndTime": 716.426999999996,
+              "networkRequestTime": 457.5909999999931,
+              "resourceSize": 385813,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 142171,
+              "url": "https://akaratefelgueiras.pt/_framework/MudBlazor.6mfkcpkha1.wasm"
+            },
+            {
+              "networkEndTime": 620.2339999999967,
+              "networkRequestTime": 463.84999999999127,
+              "resourceSize": 550832,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 197271,
+              "url": "https://akaratefelgueiras.pt/_framework/icudt_EFIGS.tptq2av103.dat"
+            },
+            {
+              "networkEndTime": 1527.2620000000097,
+              "networkRequestTime": 1474.6570000000065,
+              "resourceSize": 1127394,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 1128170,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.webp"
+            },
+            {
+              "networkEndTime": 1503.994000000006,
+              "networkRequestTime": 1474.9919999999984,
+              "resourceSize": 11364,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11688,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp"
+            },
+            {
+              "networkEndTime": 1794.4449999999924,
+              "networkRequestTime": 1695.8589999999967,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 537,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg"
+            },
+            {
+              "networkEndTime": 1731.837999999996,
+              "networkRequestTime": 1696.172000000006,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 554,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg"
+            },
+            {
+              "networkEndTime": 1793.9259999999922,
+              "networkRequestTime": 1696.3709999999992,
+              "resourceSize": 653,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 531,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/2dc493e0a801ee5194a44420e7a2f164.svg"
+            },
+            {
+              "networkEndTime": 1718.731000000007,
+              "networkRequestTime": 1696.560000000005,
+              "resourceSize": 42110,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 42287,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91fe4618ee42ca7c857aa17245af8834.webp"
+            },
+            {
+              "networkEndTime": 1720.994000000006,
+              "networkRequestTime": 1696.7079999999987,
+              "resourceSize": 72312,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 72530,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp"
+            },
+            {
+              "networkEndTime": 1720.7060000000056,
+              "networkRequestTime": 1698.002999999997,
+              "resourceSize": 10842,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11151,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/79717934caf58111364b93f4960bff72.webp"
+            }
+          ],
+          "source_sha256": {
+            "devtools_log": "d99bc69255334eb3ad68f7b48fef9f5d83d03d57209438f5d442db2421645636",
+            "report": "70c7e6c646eed86bdedd634a5b12573b199dc02e4850c3b069699ce8f56ad36e",
+            "trace": "23a36d0d7004b1fec58835ef97ebe6a7dc9adb43a90b44626cde6d4ff6d868e3"
+          },
+          "third_parties": [
+            {
+              "entity": "Google Tag Manager",
+              "mainThreadTime": 96.506,
+              "transferSize": 185559
+            },
+            {
+              "entity": "Google Analytics",
+              "mainThreadTime": 0,
+              "transferSize": 551
+            }
+          ]
+        },
+        {
+          "benchmark_index": 2807,
+          "config": {
+            "formFactor": "desktop",
+            "screenEmulation": {
+              "deviceScaleFactor": 1,
+              "disabled": false,
+              "height": 940,
+              "mobile": false,
+              "width": 1350
+            },
+            "throttling": {
+              "cpuSlowdownMultiplier": 1,
+              "downloadThroughputKbps": 0,
+              "requestLatencyMs": 0,
+              "rttMs": 40,
+              "throughputKbps": 10240,
+              "uploadThroughputKbps": 0
+            },
+            "throttlingMethod": "simulate"
+          },
+          "dom": {
+            "maxChildren": 15,
+            "maxDepth": 17,
+            "totalElements": 541
+          },
+          "fetch_time": "2026-12-28T22:09:20.402Z",
+          "layout_shift_audit": [
+            {
+              "possible_causes": [],
+              "score": 0.1408239700374532,
+              "selector": "body"
+            }
+          ],
+          "layout_shift_events": [
+            {
+              "impacted_nodes": [
+                {
+                  "new_rect": [
+                    0,
+                    0,
+                    1335,
+                    940
+                  ],
+                  "node_id": 6,
+                  "old_rect": [
+                    0,
+                    188,
+                    1335,
+                    283
+                  ]
+                }
+              ],
+              "is_main_frame": true,
+              "score": 0.1408239700374532,
+              "timestamp_us": 75828101,
+              "weighted_score_delta": 0.1408239700374532
+            }
+          ],
+          "lcp": {
+            "discoverability": {
+              "eagerlyLoaded": true,
+              "priorityHinted": true,
+              "requestDiscoverable": false
+            },
+            "element": {
+              "boundingRect": {
+                "bottom": 963,
+                "height": 877,
+                "left": 272,
+                "right": 1441,
+                "top": 86,
+                "width": 1170
+              },
+              "nodeLabel": "Imagem Dojo Escola Secund\u00e1ria de Felgueiras",
+              "selector": "div#sfbdRrdvhv3Ijz2z > div#t0AzYrfHFydBWGSC > div#RcQrFCTompv043nZ > img"
+            },
+            "metrics_debug": {
+              "lcpLoadDelay": 1401,
+              "lcpLoadDuration": 1620,
+              "observedLargestContentfulPaint": 1192,
+              "observedLargestContentfulPaintTs": 75891726,
+              "observedNavigationStartTs": 74699779,
+              "timeToFirstByte": 188
+            },
+            "observed_phases_ms": {
+              "elementRenderDelay": 217.693,
+              "resourceLoadDelay": 918.132,
+              "resourceLoadDuration": 18.427,
+              "timeToFirstByte": 37.695
+            }
+          },
+          "lighthouse_version": "13.9.1",
+          "longest_tasks": [
+            {
+              "duration": 650,
+              "startTime": 1948.9030000000002,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "duration": 121,
+              "startTime": 1827.9030000000002,
+              "url": "https://akaratefelgueiras.pt/"
+            }
+          ],
+          "main_thread_groups_ms": {
+            "garbageCollection": 5.089999999999994,
+            "other": 160.33199999999826,
+            "paintCompositeRender": 3.323999999999998,
+            "parseHTML": 14.611000000000002,
+            "scriptEvaluation": 933.7749999999855,
+            "scriptParseCompile": 10.434,
+            "styleLayout": 24.001999999999995
+          },
+          "metrics": {
+            "bootup-time": 925.1229999999993,
+            "cumulative-layout-shift": 0.1408239700374532,
+            "first-contentful-paint": 2240.9030000000002,
+            "largest-contentful-paint": 3208.9030000000002,
+            "mainthread-work-breakdown": 1151.5679999999836,
+            "performance_score": 52.0,
+            "speed-index": 2240.9030000000002,
+            "total-blocking-time": 288,
+            "total-byte-weight": 4770581
+          },
+          "network_groups": {
+            "framework": {
+              "requests": 47,
+              "transfer_bytes": 3151434
+            },
+            "images": {
+              "requests": 9,
+              "transfer_bytes": 1305547
+            },
+            "mudblazor_static": {
+              "requests": 2,
+              "transfer_bytes": 86641
+            },
+            "other_first_party": {
+              "requests": 5,
+              "transfer_bytes": 40840
+            },
+            "third_party": {
+              "requests": 2,
+              "transfer_bytes": 186119
+            }
+          },
+          "opportunities": {
+            "image-delivery-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 1127394,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.webp",
+                  "wastedBytes": 956371
+                },
+                {
+                  "totalBytes": 72312,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp",
+                  "wastedBytes": 51125
+                },
+                {
+                  "totalBytes": 37746,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp",
+                  "wastedBytes": 28328
+                },
+                {
+                  "totalBytes": 42110,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91fe4618ee42ca7c857aa17245af8834.webp",
+                  "wastedBytes": 22109
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 700
+              }
+            },
+            "render-blocking-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 69836,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+                },
+                {
+                  "totalBytes": 491,
+                  "url": "https://akaratefelgueiras.pt/js/download.js"
+                },
+                {
+                  "totalBytes": 1940,
+                  "url": "https://akaratefelgueiras.pt/css/app.css"
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 0
+              }
+            },
+            "unused-css-rules": {
+              "estimated_savings_bytes": 96035,
+              "estimated_savings_ms": 80,
+              "items": [
+                {
+                  "totalBytes": 69633,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedBytes": 68792,
+                  "wastedPercent": 98.79288697106956
+                },
+                {
+                  "totalBytes": 33665,
+                  "url": "inline CSS",
+                  "wastedBytes": 27243,
+                  "wastedPercent": 80.92369477911646
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 100,
+                "LCP": 100
+              }
+            },
+            "unused-javascript": {
+              "estimated_savings_bytes": 122635,
+              "estimated_savings_ms": 40,
+              "items": [
+                {
+                  "totalBytes": 185228,
+                  "url": "https://www.googletagmanager.com/gtag/js",
+                  "wastedBytes": 78238,
+                  "wastedPercent": 42.23858738253381
+                },
+                {
+                  "totalBytes": 35017,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js",
+                  "wastedBytes": 22397,
+                  "wastedPercent": 63.95932437090658
+                },
+                {
+                  "totalBytes": 56914,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js",
+                  "wastedBytes": 22000,
+                  "wastedPercent": 38.6545540849665
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 50,
+                "LCP": 50
+              }
+            }
+          },
+          "run": 2,
+          "selected_requests": [
+            {
+              "networkEndTime": 84.71300000000338,
+              "networkRequestTime": 66.99799999999232,
+              "resourceSize": 610885,
+              "resourceType": "Stylesheet",
+              "statusCode": 200,
+              "transferSize": 69836,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+            },
+            {
+              "networkEndTime": 83.7670000000071,
+              "networkRequestTime": 67.59700000000885,
+              "resourceSize": 37746,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 38090,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp"
+            },
+            {
+              "networkEndTime": 93.40799999999581,
+              "networkRequestTime": 84.41000000000349,
+              "resourceSize": 75407,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 16805,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.js"
+            },
+            {
+              "networkEndTime": 101.18200000001525,
+              "networkRequestTime": 94.93300000000454,
+              "resourceSize": 51892,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 15806,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.js"
+            },
+            {
+              "networkEndTime": 138.36100000000442,
+              "networkRequestTime": 112.11900000000605,
+              "resourceSize": 198031,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 57097,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js"
+            },
+            {
+              "networkEndTime": 138.73500000000058,
+              "networkRequestTime": 112.33400000000256,
+              "resourceSize": 145050,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 35196,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "networkEndTime": 206.4670000000042,
+              "networkRequestTime": 113.35899999999674,
+              "resourceSize": 3002854,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 1198435,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.brtyf2p7t5.wasm"
+            },
+            {
+              "networkEndTime": 196.0500000000029,
+              "networkRequestTime": 122.17799999999988,
+              "resourceSize": 385813,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 142182,
+              "url": "https://akaratefelgueiras.pt/_framework/MudBlazor.6mfkcpkha1.wasm"
+            },
+            {
+              "networkEndTime": 210.45799999999872,
+              "networkRequestTime": 127.46700000000419,
+              "resourceSize": 550832,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 197296,
+              "url": "https://akaratefelgueiras.pt/_framework/icudt_EFIGS.tptq2av103.dat"
+            },
+            {
+              "networkEndTime": 973.2989999999991,
+              "networkRequestTime": 955.390000000014,
+              "resourceSize": 1127394,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 1128220,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.webp"
+            },
+            {
+              "networkEndTime": 963.5169999999925,
+              "networkRequestTime": 955.6840000000084,
+              "resourceSize": 11364,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11575,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp"
+            },
+            {
+              "networkEndTime": 1135.4500000000116,
+              "networkRequestTime": 1130.0219999999972,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 651,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg"
+            },
+            {
+              "networkEndTime": 1136.5669999999955,
+              "networkRequestTime": 1130.781999999992,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 611,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg"
+            },
+            {
+              "networkEndTime": 1135.794000000009,
+              "networkRequestTime": 1130.9240000000136,
+              "resourceSize": 653,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 517,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/2dc493e0a801ee5194a44420e7a2f164.svg"
+            },
+            {
+              "networkEndTime": 1139.7890000000043,
+              "networkRequestTime": 1131.051999999996,
+              "resourceSize": 42110,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 42271,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91fe4618ee42ca7c857aa17245af8834.webp"
+            },
+            {
+              "networkEndTime": 1140.1940000000031,
+              "networkRequestTime": 1131.1790000000037,
+              "resourceSize": 72312,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 72570,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp"
+            },
+            {
+              "networkEndTime": 1137.6050000000105,
+              "networkRequestTime": 1131.343000000008,
+              "resourceSize": 10842,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11042,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/79717934caf58111364b93f4960bff72.webp"
+            }
+          ],
+          "source_sha256": {
+            "devtools_log": "02f483d6844358f3b308973957f5b2e797e55b9209c632cc4361d0cacc54cb6e",
+            "report": "862b5759f8574927ca341c7dd16351208fd792d0a4ef12ea29d9f26051441458",
+            "trace": "488fcec37e5ea57add125ff2a38397d3eddb12ec81c98c1d8c54876a57294db4"
+          },
+          "third_parties": [
+            {
+              "entity": "Google Tag Manager",
+              "mainThreadTime": 51.01,
+              "transferSize": 185559
+            },
+            {
+              "entity": "Google Analytics",
+              "mainThreadTime": 0,
+              "transferSize": 560
+            }
+          ]
+        },
+        {
+          "benchmark_index": 2895.5,
+          "config": {
+            "formFactor": "desktop",
+            "screenEmulation": {
+              "deviceScaleFactor": 1,
+              "disabled": false,
+              "height": 940,
+              "mobile": false,
+              "width": 1350
+            },
+            "throttling": {
+              "cpuSlowdownMultiplier": 1,
+              "downloadThroughputKbps": 0,
+              "requestLatencyMs": 0,
+              "rttMs": 40,
+              "throughputKbps": 10240,
+              "uploadThroughputKbps": 0
+            },
+            "throttlingMethod": "simulate"
+          },
+          "dom": {
+            "maxChildren": 15,
+            "maxDepth": 17,
+            "totalElements": 541
+          },
+          "fetch_time": "2026-12-28T22:09:30.484Z",
+          "layout_shift_audit": [
+            {
+              "possible_causes": [],
+              "score": 0.1408239700374532,
+              "selector": "body"
+            }
+          ],
+          "layout_shift_events": [
+            {
+              "impacted_nodes": [
+                {
+                  "new_rect": [
+                    0,
+                    0,
+                    1335,
+                    940
+                  ],
+                  "node_id": 6,
+                  "old_rect": [
+                    0,
+                    188,
+                    1335,
+                    283
+                  ]
+                }
+              ],
+              "is_main_frame": true,
+              "score": 0.1408239700374532,
+              "timestamp_us": 86551050,
+              "weighted_score_delta": 0.1408239700374532
+            }
+          ],
+          "lcp": {
+            "discoverability": {
+              "eagerlyLoaded": true,
+              "priorityHinted": true,
+              "requestDiscoverable": false
+            },
+            "element": {
+              "boundingRect": {
+                "bottom": 963,
+                "height": 877,
+                "left": 272,
+                "right": 1441,
+                "top": 86,
+                "width": 1170
+              },
+              "nodeLabel": "Imagem Dojo Escola Secund\u00e1ria de Felgueiras",
+              "selector": "div#sfbdRrdvhv3Ijz2z > div#t0AzYrfHFydBWGSC > div#RcQrFCTompv043nZ > img"
+            },
+            "metrics_debug": {
+              "lcpLoadDelay": 1401,
+              "lcpLoadDuration": 1620,
+              "observedLargestContentfulPaint": 1185,
+              "observedLargestContentfulPaintTs": 86616874,
+              "observedNavigationStartTs": 85431649,
+              "timeToFirstByte": 198
+            },
+            "observed_phases_ms": {
+              "elementRenderDelay": 233.761,
+              "resourceLoadDelay": 921.0159999999851,
+              "resourceLoadDuration": 11.891,
+              "timeToFirstByte": 18.557000000014902
+            }
+          },
+          "lighthouse_version": "13.9.1",
+          "longest_tasks": [
+            {
+              "duration": 656,
+              "startTime": 1961.721,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "duration": 124,
+              "startTime": 1837.721,
+              "url": "https://akaratefelgueiras.pt/"
+            },
+            {
+              "duration": 51,
+              "startTime": 252.721,
+              "url": "unattributed"
+            }
+          ],
+          "main_thread_groups_ms": {
+            "garbageCollection": 2.991999999999998,
+            "other": 158.8909999999986,
+            "paintCompositeRender": 3.446999999999998,
+            "parseHTML": 15.233999999999998,
+            "scriptEvaluation": 956.5649999999877,
+            "scriptParseCompile": 12.547,
+            "styleLayout": 24.332999999999995
+          },
+          "metrics": {
+            "bootup-time": 947.5119999999989,
+            "cumulative-layout-shift": 0.1408239700374532,
+            "first-contentful-paint": 2259.721,
+            "largest-contentful-paint": 3218.721,
+            "mainthread-work-breakdown": 1174.0089999999861,
+            "performance_score": 52.0,
+            "speed-index": 2259.721,
+            "total-blocking-time": 288,
+            "total-byte-weight": 4770618
+          },
+          "network_groups": {
+            "framework": {
+              "requests": 47,
+              "transfer_bytes": 3151435
+            },
+            "images": {
+              "requests": 9,
+              "transfer_bytes": 1305581
+            },
+            "mudblazor_static": {
+              "requests": 2,
+              "transfer_bytes": 86628
+            },
+            "other_first_party": {
+              "requests": 5,
+              "transfer_bytes": 40855
+            },
+            "third_party": {
+              "requests": 2,
+              "transfer_bytes": 186119
+            }
+          },
+          "opportunities": {
+            "image-delivery-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 1127394,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.webp",
+                  "wastedBytes": 956371
+                },
+                {
+                  "totalBytes": 72312,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp",
+                  "wastedBytes": 51125
+                },
+                {
+                  "totalBytes": 37746,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp",
+                  "wastedBytes": 28328
+                },
+                {
+                  "totalBytes": 42110,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91fe4618ee42ca7c857aa17245af8834.webp",
+                  "wastedBytes": 22109
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 700
+              }
+            },
+            "render-blocking-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 69821,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+                },
+                {
+                  "totalBytes": 1937,
+                  "url": "https://akaratefelgueiras.pt/css/app.css"
+                },
+                {
+                  "totalBytes": 495,
+                  "url": "https://akaratefelgueiras.pt/js/download.js"
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 0
+              }
+            },
+            "unused-css-rules": {
+              "estimated_savings_bytes": 96035,
+              "estimated_savings_ms": 80,
+              "items": [
+                {
+                  "totalBytes": 69633,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedBytes": 68792,
+                  "wastedPercent": 98.79288697106956
+                },
+                {
+                  "totalBytes": 33665,
+                  "url": "inline CSS",
+                  "wastedBytes": 27243,
+                  "wastedPercent": 80.92369477911646
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 100,
+                "LCP": 100
+              }
+            },
+            "unused-javascript": {
+              "estimated_savings_bytes": 122520,
+              "estimated_savings_ms": 40,
+              "items": [
+                {
+                  "totalBytes": 185228,
+                  "url": "https://www.googletagmanager.com/gtag/js",
+                  "wastedBytes": 78123,
+                  "wastedPercent": 42.176493909227666
+                },
+                {
+                  "totalBytes": 35017,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js",
+                  "wastedBytes": 22397,
+                  "wastedPercent": 63.95932437090658
+                },
+                {
+                  "totalBytes": 56914,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js",
+                  "wastedBytes": 22000,
+                  "wastedPercent": 38.6545540849665
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 50,
+                "LCP": 50
+              }
+            }
+          },
+          "run": 3,
+          "selected_requests": [
+            {
+              "networkEndTime": 43.1310000000085,
+              "networkRequestTime": 31.630000000004657,
+              "resourceSize": 610885,
+              "resourceType": "Stylesheet",
+              "statusCode": 200,
+              "transferSize": 69821,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+            },
+            {
+              "networkEndTime": 40.90800000001036,
+              "networkRequestTime": 32,
+              "resourceSize": 37746,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 38096,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp"
+            },
+            {
+              "networkEndTime": 51.36600000000908,
+              "networkRequestTime": 43.73500000000058,
+              "resourceSize": 75407,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 16807,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.js"
+            },
+            {
+              "networkEndTime": 60.30800000000454,
+              "networkRequestTime": 54.803000000014435,
+              "resourceSize": 51892,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 15780,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.js"
+            },
+            {
+              "networkEndTime": 84.84100000000035,
+              "networkRequestTime": 73.54300000000512,
+              "resourceSize": 198031,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 57096,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js"
+            },
+            {
+              "networkEndTime": 83.50500000000466,
+              "networkRequestTime": 73.85800000000745,
+              "resourceSize": 145050,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 35200,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "networkEndTime": 187.90700000000652,
+              "networkRequestTime": 74.34700000000885,
+              "resourceSize": 3002854,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 1198434,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.brtyf2p7t5.wasm"
+            },
+            {
+              "networkEndTime": 168.11900000000605,
+              "networkRequestTime": 87.64400000000023,
+              "resourceSize": 385813,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 142282,
+              "url": "https://akaratefelgueiras.pt/_framework/MudBlazor.6mfkcpkha1.wasm"
+            },
+            {
+              "networkEndTime": 188.40200000000186,
+              "networkRequestTime": 95.21300000000338,
+              "resourceSize": 550832,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 197314,
+              "url": "https://akaratefelgueiras.pt/_framework/icudt_EFIGS.tptq2av103.dat"
+            },
+            {
+              "networkEndTime": 950.5200000000041,
+              "networkRequestTime": 939.1520000000164,
+              "resourceSize": 1127394,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 1128179,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d2d9fca1d86d3b22425d4c58a58d674d.webp"
+            },
+            {
+              "networkEndTime": 946.3600000000006,
+              "networkRequestTime": 939.4350000000122,
+              "resourceSize": 11364,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11588,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp"
+            },
+            {
+              "networkEndTime": 1130.3080000000045,
+              "networkRequestTime": 1121.3210000000108,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 675,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg"
+            },
+            {
+              "networkEndTime": 1132.997000000003,
+              "networkRequestTime": 1121.642000000007,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 553,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg"
+            },
+            {
+              "networkEndTime": 1130.7510000000038,
+              "networkRequestTime": 1121.7720000000118,
+              "resourceSize": 653,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 533,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/2dc493e0a801ee5194a44420e7a2f164.svg"
+            },
+            {
+              "networkEndTime": 1132.117000000013,
+              "networkRequestTime": 1125.5220000000118,
+              "resourceSize": 42110,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 42370,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91fe4618ee42ca7c857aa17245af8834.webp"
+            },
+            {
+              "networkEndTime": 1134.0109999999986,
+              "networkRequestTime": 1125.683000000019,
+              "resourceSize": 72312,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 72594,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp"
+            },
+            {
+              "networkEndTime": 1132.4430000000139,
+              "networkRequestTime": 1125.8150000000023,
+              "resourceSize": 10842,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 10993,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/79717934caf58111364b93f4960bff72.webp"
+            }
+          ],
+          "source_sha256": {
+            "devtools_log": "c585b366f01eb3daf7d449f9fda2349cb9ae898bdf5130610698d7db586f9cef",
+            "report": "9822f832756cab2027f212e54c0e764a322d7462ba105e147e82e89f5bebb850",
+            "trace": "eda8059bbf6d6b93c4d7f04475ff5f6f348d73e9f212031fa732abaec6bb580d"
+          },
+          "third_parties": [
+            {
+              "entity": "Google Tag Manager",
+              "mainThreadTime": 57.957,
+              "transferSize": 185559
+            },
+            {
+              "entity": "Google Analytics",
+              "mainThreadTime": 0,
+              "transferSize": 560
+            }
+          ]
+        }
+      ]
+    },
+    "mobile": {
+      "boot_sha256": "788244762934c607cb9aa079c16f654ea3506bf18e2b007d8a8a4ff4ed30c3c7",
+      "environment": [
+        "URL=https://akaratefelgueiras.pt/",
+        "profile=mobile",
+        "runner=Linux/X64",
+        "runner_image=ubuntu26/20261214.36.1",
+        "started_at=2026-12-28T22:09:07Z",
+        "v24.24.0",
+        "Google Chrome 159.0.8154.58 ",
+        "4"
+      ],
+      "median_metrics": {
+        "bootup-time": 4508.515999999988,
+        "cumulative-layout-shift": 0,
+        "first-contentful-paint": 10325.408,
+        "largest-contentful-paint": 14636.408,
+        "mainthread-work-breakdown": 5544.479999999926,
+        "performance_score": 28.999999999999996,
+        "speed-index": 10325.408,
+        "total-blocking-time": 1765,
+        "total-byte-weight": 3826734
+      },
+      "runs": [
+        {
+          "benchmark_index": 1999,
+          "config": {
+            "formFactor": "mobile",
+            "screenEmulation": {
+              "deviceScaleFactor": 1.75,
+              "disabled": false,
+              "height": 823,
+              "mobile": true,
+              "width": 412
+            },
+            "throttling": {
+              "cpuSlowdownMultiplier": 4,
+              "downloadThroughputKbps": 1474.5600000000002,
+              "requestLatencyMs": 562.5,
+              "rttMs": 150,
+              "throughputKbps": 1638.4,
+              "uploadThroughputKbps": 675
+            },
+            "throttlingMethod": "simulate"
+          },
+          "dom": {
+            "maxChildren": 15,
+            "maxDepth": 17,
+            "totalElements": 561
+          },
+          "fetch_time": "2026-12-28T22:09:19.149Z",
+          "layout_shift_audit": [],
+          "layout_shift_events": [],
+          "lcp": {
+            "discoverability": {
+              "eagerlyLoaded": true,
+              "priorityHinted": true,
+              "requestDiscoverable": false
+            },
+            "element": {
+              "boundingRect": {
+                "bottom": 463,
+                "height": 285,
+                "left": 72,
+                "right": 453,
+                "top": 177,
+                "width": 381
+              },
+              "nodeLabel": "Imagem Dojo Escola Secund\u00e1ria de Felgueiras",
+              "selector": "div#sfbdRrdvhv3Ijz2z > div#t0AzYrfHFydBWGSC > div#RcQrFCTompv043nZ > img"
+            },
+            "metrics_debug": {
+              "lcpLoadDelay": 7656,
+              "lcpLoadDuration": 4864,
+              "observedLargestContentfulPaint": 1927,
+              "observedLargestContentfulPaintTs": 360025529,
+              "observedNavigationStartTs": 358098941,
+              "timeToFirstByte": 608
+            },
+            "observed_phases_ms": {
+              "elementRenderDelay": 114.256,
+              "resourceLoadDelay": 1759.971,
+              "resourceLoadDuration": 7.645,
+              "timeToFirstByte": 44.716
+            }
+          },
+          "lighthouse_version": "13.9.1",
+          "longest_tasks": [
+            {
+              "duration": 1786,
+              "startTime": 10838.7615,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "duration": 804,
+              "startTime": 10034.7615,
+              "url": "https://akaratefelgueiras.pt/"
+            },
+            {
+              "duration": 510,
+              "startTime": 2654.6575000000003,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.js"
+            },
+            {
+              "duration": 334,
+              "startTime": 4091.0455,
+              "url": "https://www.googletagmanager.com/gtag/js"
+            },
+            {
+              "duration": 307,
+              "startTime": 3694.0455,
+              "url": "unattributed"
+            }
+          ],
+          "main_thread_groups_ms": {
+            "garbageCollection": 83.50000000000001,
+            "other": 1726.98799999999,
+            "paintCompositeRender": 84.584,
+            "parseHTML": 110.63999999999997,
+            "scriptEvaluation": 5815.815999999893,
+            "scriptParseCompile": 42.30800000000001,
+            "styleLayout": 610.0119999999997
+          },
+          "metrics": {
+            "bootup-time": 5847.259999999985,
+            "cumulative-layout-shift": 0,
+            "first-contentful-paint": 1367.0755,
+            "largest-contentful-paint": 13127.5225,
+            "mainthread-work-breakdown": 8473.847999999884,
+            "performance_score": 42.0,
+            "speed-index": 4453.413070379079,
+            "total-blocking-time": 4010.9080000000013,
+            "total-byte-weight": 3826592
+          },
+          "network_groups": {
+            "framework": {
+              "requests": 47,
+              "transfer_bytes": 3151600
+            },
+            "images": {
+              "requests": 14,
+              "transfer_bytes": 361388
+            },
+            "mudblazor_static": {
+              "requests": 2,
+              "transfer_bytes": 86610
+            },
+            "other_first_party": {
+              "requests": 5,
+              "transfer_bytes": 40879
+            },
+            "third_party": {
+              "requests": 2,
+              "transfer_bytes": 186115
+            }
+          },
+          "opportunities": {
+            "image-delivery-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 72312,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp",
+                  "wastedBytes": 67058
+                },
+                {
+                  "totalBytes": 93172,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e161bbf4f05e189caf839f9e901ae17a.webp",
+                  "wastedBytes": 37683
+                },
+                {
+                  "totalBytes": 39372,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/98c912127462378f863148f592d842ab.webp",
+                  "wastedBytes": 31407
+                },
+                {
+                  "totalBytes": 27736,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/4c47014fa82eac20af853cdd9c4000f0.webp",
+                  "wastedBytes": 20507
+                },
+                {
+                  "totalBytes": 37746,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp",
+                  "wastedBytes": 16836
+                },
+                {
+                  "totalBytes": 15926,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e29c4648041d6430fb7374098ecb92a0.webp",
+                  "wastedBytes": 12041
+                },
+                {
+                  "totalBytes": 17724,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/62cd82cda2a48a75f32f866c0d398a48.webp",
+                  "wastedBytes": 11562
+                },
+                {
+                  "totalBytes": 16126,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/21574107d123c385b6b22854c4ddacda.webp",
+                  "wastedBytes": 10958
+                },
+                {
+                  "totalBytes": 11364,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp",
+                  "wastedBytes": 9888
+                },
+                {
+                  "totalBytes": 14702,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/20f2d6b51af1d3f9b778607ec44e986e.webp",
+                  "wastedBytes": 6169
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 150
+              }
+            },
+            "render-blocking-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 680,
+                  "url": "https://akaratefelgueiras.pt/js/download.js"
+                },
+                {
+                  "totalBytes": 69809,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedMs": 309
+                },
+                {
+                  "totalBytes": 1940,
+                  "url": "https://akaratefelgueiras.pt/css/app.css",
+                  "wastedMs": 154
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 150,
+                "LCP": 0
+              }
+            },
+            "unused-css-rules": {
+              "estimated_savings_bytes": 96190,
+              "estimated_savings_ms": 20,
+              "items": [
+                {
+                  "totalBytes": 69633,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedBytes": 68881,
+                  "wastedPercent": 98.92073553027686
+                },
+                {
+                  "totalBytes": 33665,
+                  "url": "inline CSS",
+                  "wastedBytes": 27309,
+                  "wastedPercent": 81.11855706851074
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 0
+              }
+            },
+            "unused-javascript": {
+              "estimated_savings_bytes": 122788,
+              "estimated_savings_ms": 310,
+              "items": [
+                {
+                  "totalBytes": 185223,
+                  "url": "https://www.googletagmanager.com/gtag/js",
+                  "wastedBytes": 78391,
+                  "wastedPercent": 42.322585550504805
+                },
+                {
+                  "totalBytes": 35017,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js",
+                  "wastedBytes": 22397,
+                  "wastedPercent": 63.95932437090658
+                },
+                {
+                  "totalBytes": 56914,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js",
+                  "wastedBytes": 22000,
+                  "wastedPercent": 38.6545540849665
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 300
+              }
+            }
+          },
+          "run": 1,
+          "selected_requests": [
+            {
+              "networkEndTime": 192.22399999998743,
+              "networkRequestTime": 152.65299999993294,
+              "resourceSize": 610885,
+              "resourceType": "Stylesheet",
+              "statusCode": 200,
+              "transferSize": 69809,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+            },
+            {
+              "networkEndTime": 187.8759999999893,
+              "networkRequestTime": 153.00399999995716,
+              "resourceSize": 37746,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 37937,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp"
+            },
+            {
+              "networkEndTime": 227.56399999995483,
+              "networkRequestTime": 212.420999999973,
+              "resourceSize": 75407,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 16801,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.js"
+            },
+            {
+              "networkEndTime": 269.53999999997905,
+              "networkRequestTime": 253.70899999997346,
+              "resourceSize": 51892,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 15965,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.js"
+            },
+            {
+              "networkEndTime": 356.4189999999944,
+              "networkRequestTime": 345.780999999959,
+              "resourceSize": 198031,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 57067,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js"
+            },
+            {
+              "networkEndTime": 354.82299999997485,
+              "networkRequestTime": 346.00499999994645,
+              "resourceSize": 145050,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 35172,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "networkEndTime": 551.1129999999539,
+              "networkRequestTime": 347.11999999993714,
+              "resourceSize": 3002854,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 1198601,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.brtyf2p7t5.wasm"
+            },
+            {
+              "networkEndTime": 507.75599999993574,
+              "networkRequestTime": 469.9429999999702,
+              "resourceSize": 385813,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 142185,
+              "url": "https://akaratefelgueiras.pt/_framework/MudBlazor.6mfkcpkha1.wasm"
+            },
+            {
+              "networkEndTime": 519.1739999999409,
+              "networkRequestTime": 477.15499999996973,
+              "resourceSize": 550832,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 197300,
+              "url": "https://akaratefelgueiras.pt/_framework/icudt_EFIGS.tptq2av103.dat"
+            },
+            {
+              "networkEndTime": 1805.0319999999483,
+              "networkRequestTime": 1797.9469999999274,
+              "resourceSize": 93172,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 93418,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e161bbf4f05e189caf839f9e901ae17a.webp"
+            },
+            {
+              "networkEndTime": 1803.9459999999963,
+              "networkRequestTime": 1798.3859999999404,
+              "resourceSize": 11364,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11690,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp"
+            },
+            {
+              "networkEndTime": 1910.1139999999432,
+              "networkRequestTime": 1896.375999999931,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 575,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg"
+            },
+            {
+              "networkEndTime": 1914.341999999946,
+              "networkRequestTime": 1896.6719999999623,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 596,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg"
+            },
+            {
+              "networkEndTime": 1914.616999999911,
+              "networkRequestTime": 1896.8729999999632,
+              "resourceSize": 653,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 620,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/2dc493e0a801ee5194a44420e7a2f164.svg"
+            },
+            {
+              "networkEndTime": 1915.0999999999767,
+              "networkRequestTime": 1897.0439999999944,
+              "resourceSize": 39372,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 39638,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/98c912127462378f863148f592d842ab.webp"
+            },
+            {
+              "networkEndTime": 1916.7149999999674,
+              "networkRequestTime": 1897.2219999999506,
+              "resourceSize": 72312,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 72523,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp"
+            },
+            {
+              "networkEndTime": 1915.3689999999478,
+              "networkRequestTime": 1898.0529999999562,
+              "resourceSize": 10842,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 10993,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/79717934caf58111364b93f4960bff72.webp"
+            },
+            {
+              "networkEndTime": 1916.0299999999697,
+              "networkRequestTime": 1898.2770000000019,
+              "resourceSize": 27736,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 28007,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/4c47014fa82eac20af853cdd9c4000f0.webp"
+            },
+            {
+              "networkEndTime": 1910.4289999999455,
+              "networkRequestTime": 1898.484999999986,
+              "resourceSize": 14702,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 14933,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/20f2d6b51af1d3f9b778607ec44e986e.webp"
+            },
+            {
+              "networkEndTime": 1916.2529999999679,
+              "networkRequestTime": 1898.691999999981,
+              "resourceSize": 17724,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 17968,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/62cd82cda2a48a75f32f866c0d398a48.webp"
+            },
+            {
+              "networkEndTime": 1986.755999999994,
+              "networkRequestTime": 1898.908999999985,
+              "resourceSize": 15926,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 16177,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e29c4648041d6430fb7374098ecb92a0.webp"
+            },
+            {
+              "networkEndTime": 1916.4319999999716,
+              "networkRequestTime": 1899.1049999999232,
+              "resourceSize": 16126,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 16313,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/21574107d123c385b6b22854c4ddacda.webp"
+            }
+          ],
+          "source_sha256": {
+            "devtools_log": "ae1cb5081d57ba212e15fb64bdd9686a09219f89afdb864c9318f2d77f9a9e4d",
+            "report": "7578ece25806bac03fb6b99ffd3c7e31a911b99c683cd4463018b4f89affd947",
+            "trace": "4de89c7bd3aca7ac98bbe8999600ad390dc204ef344a2513fce41fbdd1d5d49a"
+          },
+          "third_parties": [
+            {
+              "entity": "Google Tag Manager",
+              "mainThreadTime": 107.79,
+              "transferSize": 185555
+            },
+            {
+              "entity": "Google Analytics",
+              "mainThreadTime": 0,
+              "transferSize": 560
+            }
+          ]
+        },
+        {
+          "benchmark_index": 2463,
+          "config": {
+            "formFactor": "mobile",
+            "screenEmulation": {
+              "deviceScaleFactor": 1.75,
+              "disabled": false,
+              "height": 823,
+              "mobile": true,
+              "width": 412
+            },
+            "throttling": {
+              "cpuSlowdownMultiplier": 4,
+              "downloadThroughputKbps": 1474.5600000000002,
+              "requestLatencyMs": 562.5,
+              "rttMs": 150,
+              "throughputKbps": 1638.4,
+              "uploadThroughputKbps": 675
+            },
+            "throttlingMethod": "simulate"
+          },
+          "dom": {
+            "maxChildren": 15,
+            "maxDepth": 17,
+            "totalElements": 561
+          },
+          "fetch_time": "2026-12-28T22:09:31.064Z",
+          "layout_shift_audit": [],
+          "layout_shift_events": [],
+          "lcp": {
+            "discoverability": {
+              "eagerlyLoaded": true,
+              "priorityHinted": true,
+              "requestDiscoverable": false
+            },
+            "element": {
+              "boundingRect": {
+                "bottom": 463,
+                "height": 285,
+                "left": 72,
+                "right": 453,
+                "top": 177,
+                "width": 381
+              },
+              "nodeLabel": "Imagem Dojo Escola Secund\u00e1ria de Felgueiras",
+              "selector": "div#sfbdRrdvhv3Ijz2z > div#t0AzYrfHFydBWGSC > div#RcQrFCTompv043nZ > img"
+            },
+            "metrics_debug": {
+              "lcpLoadDelay": 8260,
+              "lcpLoadDuration": 4950,
+              "observedLargestContentfulPaint": 1341,
+              "observedLargestContentfulPaintTs": 371148320,
+              "observedNavigationStartTs": 369807286,
+              "timeToFirstByte": 637
+            },
+            "observed_phases_ms": {
+              "elementRenderDelay": 105.98,
+              "resourceLoadDelay": 1201.0600000000595,
+              "resourceLoadDuration": 9.608,
+              "timeToFirstByte": 24.385999999940395
+            }
+          },
+          "lighthouse_version": "13.9.1",
+          "longest_tasks": [
+            {
+              "duration": 1545,
+              "startTime": 10720.408,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "duration": 633,
+              "startTime": 10087.408,
+              "url": "https://akaratefelgueiras.pt/"
+            },
+            {
+              "duration": 333,
+              "startTime": 3723.379,
+              "url": "unattributed"
+            },
+            {
+              "duration": 180,
+              "startTime": 3499.379,
+              "url": "https://www.googletagmanager.com/gtag/js"
+            },
+            {
+              "duration": 127,
+              "startTime": 3372.379,
+              "url": "https://www.googletagmanager.com/gtag/js"
+            }
+          ],
+          "main_thread_groups_ms": {
+            "garbageCollection": 26.96399999999997,
+            "other": 771.3119999999885,
+            "paintCompositeRender": 22.087999999999994,
+            "parseHTML": 67.38399999999994,
+            "scriptEvaluation": 4472.283999999939,
+            "scriptParseCompile": 59.775999999999996,
+            "styleLayout": 124.672
+          },
+          "metrics": {
+            "bootup-time": 4508.515999999988,
+            "cumulative-layout-shift": 0,
+            "first-contentful-paint": 10325.408,
+            "largest-contentful-paint": 14636.408,
+            "mainthread-work-breakdown": 5544.479999999926,
+            "performance_score": 28.999999999999996,
+            "speed-index": 10325.408,
+            "total-blocking-time": 1765,
+            "total-byte-weight": 3826734
+          },
+          "network_groups": {
+            "framework": {
+              "requests": 47,
+              "transfer_bytes": 3151593
+            },
+            "images": {
+              "requests": 14,
+              "transfer_bytes": 361325
+            },
+            "mudblazor_static": {
+              "requests": 2,
+              "transfer_bytes": 86620
+            },
+            "other_first_party": {
+              "requests": 5,
+              "transfer_bytes": 40868
+            },
+            "third_party": {
+              "requests": 2,
+              "transfer_bytes": 186328
+            }
+          },
+          "opportunities": {
+            "image-delivery-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 72312,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp",
+                  "wastedBytes": 67058
+                },
+                {
+                  "totalBytes": 93172,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e161bbf4f05e189caf839f9e901ae17a.webp",
+                  "wastedBytes": 37683
+                },
+                {
+                  "totalBytes": 39372,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/98c912127462378f863148f592d842ab.webp",
+                  "wastedBytes": 31407
+                },
+                {
+                  "totalBytes": 27736,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/4c47014fa82eac20af853cdd9c4000f0.webp",
+                  "wastedBytes": 20507
+                },
+                {
+                  "totalBytes": 37746,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp",
+                  "wastedBytes": 16836
+                },
+                {
+                  "totalBytes": 15926,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e29c4648041d6430fb7374098ecb92a0.webp",
+                  "wastedBytes": 12041
+                },
+                {
+                  "totalBytes": 17724,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/62cd82cda2a48a75f32f866c0d398a48.webp",
+                  "wastedBytes": 11562
+                },
+                {
+                  "totalBytes": 16126,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/21574107d123c385b6b22854c4ddacda.webp",
+                  "wastedBytes": 10958
+                },
+                {
+                  "totalBytes": 11364,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp",
+                  "wastedBytes": 9888
+                },
+                {
+                  "totalBytes": 14702,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/20f2d6b51af1d3f9b778607ec44e986e.webp",
+                  "wastedBytes": 6169
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 150
+              }
+            },
+            "render-blocking-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 69812,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedMs": 300
+                },
+                {
+                  "totalBytes": 548,
+                  "url": "https://akaratefelgueiras.pt/js/download.js"
+                },
+                {
+                  "totalBytes": 1942,
+                  "url": "https://akaratefelgueiras.pt/css/app.css",
+                  "wastedMs": 150
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 450,
+                "LCP": 0
+              }
+            },
+            "unused-css-rules": {
+              "estimated_savings_bytes": 96190,
+              "estimated_savings_ms": 300,
+              "items": [
+                {
+                  "totalBytes": 69633,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedBytes": 68881,
+                  "wastedPercent": 98.92073553027686
+                },
+                {
+                  "totalBytes": 33665,
+                  "url": "inline CSS",
+                  "wastedBytes": 27309,
+                  "wastedPercent": 81.11855706851074
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 300,
+                "LCP": 300
+              }
+            },
+            "unused-javascript": {
+              "estimated_savings_bytes": 122840,
+              "estimated_savings_ms": 300,
+              "items": [
+                {
+                  "totalBytes": 185445,
+                  "url": "https://www.googletagmanager.com/gtag/js",
+                  "wastedBytes": 78443,
+                  "wastedPercent": 42.2997133271236
+                },
+                {
+                  "totalBytes": 35017,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js",
+                  "wastedBytes": 22397,
+                  "wastedPercent": 63.95932437090658
+                },
+                {
+                  "totalBytes": 56914,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js",
+                  "wastedBytes": 22000,
+                  "wastedPercent": 38.6545540849665
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 300,
+                "LCP": 300
+              }
+            }
+          },
+          "run": 2,
+          "selected_requests": [
+            {
+              "networkEndTime": 77.66300000000047,
+              "networkRequestTime": 63.87800000002608,
+              "resourceSize": 610885,
+              "resourceType": "Stylesheet",
+              "statusCode": 200,
+              "transferSize": 69812,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+            },
+            {
+              "networkEndTime": 73.72000000003027,
+              "networkRequestTime": 65.12599999998929,
+              "resourceSize": 37746,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 38037,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp"
+            },
+            {
+              "networkEndTime": 81.33699999999953,
+              "networkRequestTime": 75.34399999998277,
+              "resourceSize": 75407,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 16808,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.js"
+            },
+            {
+              "networkEndTime": 96.00599999999395,
+              "networkRequestTime": 90.07799999997951,
+              "resourceSize": 51892,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 15868,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.js"
+            },
+            {
+              "networkEndTime": 147.9089999999851,
+              "networkRequestTime": 113.20600000000559,
+              "resourceSize": 198031,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 57097,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js"
+            },
+            {
+              "networkEndTime": 144.91499999997905,
+              "networkRequestTime": 113.67999999999302,
+              "resourceSize": 145050,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 35172,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "networkEndTime": 247.09699999995064,
+              "networkRequestTime": 114.5910000000149,
+              "resourceSize": 3002854,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 1198528,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.brtyf2p7t5.wasm"
+            },
+            {
+              "networkEndTime": 231.83600000001024,
+              "networkRequestTime": 125.99499999999534,
+              "resourceSize": 385813,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 142222,
+              "url": "https://akaratefelgueiras.pt/_framework/MudBlazor.6mfkcpkha1.wasm"
+            },
+            {
+              "networkEndTime": 244.09700000000885,
+              "networkRequestTime": 132.62300000002142,
+              "resourceSize": 550832,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 197433,
+              "url": "https://akaratefelgueiras.pt/_framework/icudt_EFIGS.tptq2av103.dat"
+            },
+            {
+              "networkEndTime": 1234.0630000000237,
+              "networkRequestTime": 1224.9930000000168,
+              "resourceSize": 93172,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 93437,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e161bbf4f05e189caf839f9e901ae17a.webp"
+            },
+            {
+              "networkEndTime": 1232.6770000000251,
+              "networkRequestTime": 1225.3609999999753,
+              "resourceSize": 11364,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11591,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp"
+            },
+            {
+              "networkEndTime": 1385.0670000000391,
+              "networkRequestTime": 1316.3580000000075,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 575,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg"
+            },
+            {
+              "networkEndTime": 1389.6520000000019,
+              "networkRequestTime": 1316.6849999999977,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 607,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg"
+            },
+            {
+              "networkEndTime": 1383.103999999992,
+              "networkRequestTime": 1323.494000000006,
+              "resourceSize": 653,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 624,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/2dc493e0a801ee5194a44420e7a2f164.svg"
+            },
+            {
+              "networkEndTime": 1392.640000000014,
+              "networkRequestTime": 1323.7019999999902,
+              "resourceSize": 39372,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 39638,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/98c912127462378f863148f592d842ab.webp"
+            },
+            {
+              "networkEndTime": 1393.564000000013,
+              "networkRequestTime": 1323.9029999999912,
+              "resourceSize": 72312,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 72563,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp"
+            },
+            {
+              "networkEndTime": 1388.1730000000098,
+              "networkRequestTime": 1324.0659999999916,
+              "resourceSize": 10842,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11016,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/79717934caf58111364b93f4960bff72.webp"
+            },
+            {
+              "networkEndTime": 1394.6699999999837,
+              "networkRequestTime": 1324.271000000008,
+              "resourceSize": 27736,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 27945,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/4c47014fa82eac20af853cdd9c4000f0.webp"
+            },
+            {
+              "networkEndTime": 1386.808000000019,
+              "networkRequestTime": 1324.8420000000042,
+              "resourceSize": 14702,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 14922,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/20f2d6b51af1d3f9b778607ec44e986e.webp"
+            },
+            {
+              "networkEndTime": 1384.1520000000019,
+              "networkRequestTime": 1325.0920000000042,
+              "resourceSize": 17724,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 17954,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/62cd82cda2a48a75f32f866c0d398a48.webp"
+            },
+            {
+              "networkEndTime": 1385.9070000000065,
+              "networkRequestTime": 1325.8099999999977,
+              "resourceSize": 15926,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 16134,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e29c4648041d6430fb7374098ecb92a0.webp"
+            },
+            {
+              "networkEndTime": 1397.3859999999986,
+              "networkRequestTime": 1326.0050000000047,
+              "resourceSize": 16126,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 16282,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/21574107d123c385b6b22854c4ddacda.webp"
+            }
+          ],
+          "source_sha256": {
+            "devtools_log": "97cf35c50dfcd56a7ed76c113c69ab3ba1f4498daa0879528a08fe8d5ee1f0f1",
+            "report": "5d6dcbc6189042a29b9591cc4f92dee67de75370d0f195fec1cf260a224d52fa",
+            "trace": "431860e88397efd78f392e0449340f50840378a400fcd56d8060647bd32fac97"
+          },
+          "third_parties": [
+            {
+              "entity": "Google Tag Manager",
+              "mainThreadTime": 79.632,
+              "transferSize": 185777
+            },
+            {
+              "entity": "Google Analytics",
+              "mainThreadTime": 0,
+              "transferSize": 551
+            }
+          ]
+        },
+        {
+          "benchmark_index": 2417.5,
+          "config": {
+            "formFactor": "mobile",
+            "screenEmulation": {
+              "deviceScaleFactor": 1.75,
+              "disabled": false,
+              "height": 823,
+              "mobile": true,
+              "width": 412
+            },
+            "throttling": {
+              "cpuSlowdownMultiplier": 4,
+              "downloadThroughputKbps": 1474.5600000000002,
+              "requestLatencyMs": 562.5,
+              "rttMs": 150,
+              "throughputKbps": 1638.4,
+              "uploadThroughputKbps": 675
+            },
+            "throttlingMethod": "simulate"
+          },
+          "dom": {
+            "maxChildren": 15,
+            "maxDepth": 17,
+            "totalElements": 561
+          },
+          "fetch_time": "2026-12-28T22:09:41.829Z",
+          "layout_shift_audit": [
+            {
+              "possible_causes": [
+                {
+                  "cause": "Media element lacking an explicit size",
+                  "label": "Logo LCB Soft Develop",
+                  "selector": "div#app > div.mud-paper > div.mud-paper > img.mud-image"
+                }
+              ],
+              "score": 0.1999924058323208,
+              "selector": "body"
+            }
+          ],
+          "layout_shift_events": [
+            {
+              "impacted_nodes": [
+                {
+                  "new_rect": [
+                    0,
+                    0,
+                    412,
+                    823
+                  ],
+                  "node_id": 7,
+                  "old_rect": [
+                    0,
+                    165,
+                    412,
+                    282
+                  ]
+                }
+              ],
+              "is_main_frame": true,
+              "score": 0.1999924058323208,
+              "timestamp_us": 382525621,
+              "weighted_score_delta": 0.1999924058323208
+            }
+          ],
+          "lcp": {
+            "discoverability": {
+              "eagerlyLoaded": true,
+              "priorityHinted": true,
+              "requestDiscoverable": false
+            },
+            "element": {
+              "boundingRect": {
+                "bottom": 463,
+                "height": 285,
+                "left": 72,
+                "right": 453,
+                "top": 177,
+                "width": 381
+              },
+              "nodeLabel": "Imagem Dojo Escola Secund\u00e1ria de Felgueiras",
+              "selector": "div#sfbdRrdvhv3Ijz2z > div#t0AzYrfHFydBWGSC > div#RcQrFCTompv043nZ > img"
+            },
+            "metrics_debug": {
+              "lcpLoadDelay": 8480,
+              "lcpLoadDuration": 5025,
+              "observedLargestContentfulPaint": 1976,
+              "observedLargestContentfulPaintTs": 382550310,
+              "observedNavigationStartTs": 380574318,
+              "timeToFirstByte": 666
+            },
+            "observed_phases_ms": {
+              "elementRenderDelay": 101.554,
+              "resourceLoadDelay": 1802.205,
+              "resourceLoadDuration": 7.399,
+              "timeToFirstByte": 64.834
+            }
+          },
+          "lighthouse_version": "13.9.1",
+          "longest_tasks": [
+            {
+              "duration": 1546,
+              "startTime": 10781.411,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "duration": 665,
+              "startTime": 10116.411,
+              "url": "https://akaratefelgueiras.pt/"
+            },
+            {
+              "duration": 224,
+              "startTime": 1071.411,
+              "url": "unattributed"
+            },
+            {
+              "duration": 143,
+              "startTime": 3494.8179999999998,
+              "url": "https://www.googletagmanager.com/gtag/js"
+            },
+            {
+              "duration": 130,
+              "startTime": 892.4110000000001,
+              "url": "unattributed"
+            }
+          ],
+          "main_thread_groups_ms": {
+            "garbageCollection": 15.235999999999983,
+            "other": 706.8639999999851,
+            "paintCompositeRender": 24.588000000000005,
+            "parseHTML": 65.396,
+            "scriptEvaluation": 4485.619999999953,
+            "scriptParseCompile": 50.007999999999996,
+            "styleLayout": 123.69999999999997
+          },
+          "metrics": {
+            "bootup-time": 4506.73999999999,
+            "cumulative-layout-shift": 0.1999924058323208,
+            "first-contentful-paint": 10387.411,
+            "largest-contentful-paint": 14976.911,
+            "mainthread-work-breakdown": 5471.411999999937,
+            "performance_score": 19.0,
+            "speed-index": 10387.411,
+            "total-blocking-time": 1765,
+            "total-byte-weight": 3826738
+          },
+          "network_groups": {
+            "framework": {
+              "requests": 47,
+              "transfer_bytes": 3151962
+            },
+            "images": {
+              "requests": 14,
+              "transfer_bytes": 361208
+            },
+            "mudblazor_static": {
+              "requests": 2,
+              "transfer_bytes": 86593
+            },
+            "other_first_party": {
+              "requests": 5,
+              "transfer_bytes": 40856
+            },
+            "third_party": {
+              "requests": 2,
+              "transfer_bytes": 186119
+            }
+          },
+          "opportunities": {
+            "image-delivery-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 72312,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp",
+                  "wastedBytes": 67058
+                },
+                {
+                  "totalBytes": 93172,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e161bbf4f05e189caf839f9e901ae17a.webp",
+                  "wastedBytes": 37683
+                },
+                {
+                  "totalBytes": 39372,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/98c912127462378f863148f592d842ab.webp",
+                  "wastedBytes": 31407
+                },
+                {
+                  "totalBytes": 27736,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/4c47014fa82eac20af853cdd9c4000f0.webp",
+                  "wastedBytes": 20507
+                },
+                {
+                  "totalBytes": 37746,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp",
+                  "wastedBytes": 16836
+                },
+                {
+                  "totalBytes": 15926,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e29c4648041d6430fb7374098ecb92a0.webp",
+                  "wastedBytes": 12041
+                },
+                {
+                  "totalBytes": 17724,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/62cd82cda2a48a75f32f866c0d398a48.webp",
+                  "wastedBytes": 11562
+                },
+                {
+                  "totalBytes": 16126,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/21574107d123c385b6b22854c4ddacda.webp",
+                  "wastedBytes": 10958
+                },
+                {
+                  "totalBytes": 11364,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp",
+                  "wastedBytes": 9888
+                },
+                {
+                  "totalBytes": 14702,
+                  "url": "https://akaratefelgueiras.pt/akaratefelgueiras/20f2d6b51af1d3f9b778607ec44e986e.webp",
+                  "wastedBytes": 6169
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 0,
+                "LCP": 150
+              }
+            },
+            "render-blocking-insight": {
+              "estimated_savings_bytes": null,
+              "estimated_savings_ms": null,
+              "items": [
+                {
+                  "totalBytes": 69771,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedMs": 300
+                },
+                {
+                  "totalBytes": 669,
+                  "url": "https://akaratefelgueiras.pt/js/download.js"
+                },
+                {
+                  "totalBytes": 1925,
+                  "url": "https://akaratefelgueiras.pt/css/app.css",
+                  "wastedMs": 150
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 450,
+                "LCP": 0
+              }
+            },
+            "unused-css-rules": {
+              "estimated_savings_bytes": 96190,
+              "estimated_savings_ms": 450,
+              "items": [
+                {
+                  "totalBytes": 69633,
+                  "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css",
+                  "wastedBytes": 68881,
+                  "wastedPercent": 98.92073553027686
+                },
+                {
+                  "totalBytes": 33665,
+                  "url": "inline CSS",
+                  "wastedBytes": 27309,
+                  "wastedPercent": 81.11855706851074
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 450,
+                "LCP": 450
+              }
+            },
+            "unused-javascript": {
+              "estimated_savings_bytes": 122101,
+              "estimated_savings_ms": 300,
+              "items": [
+                {
+                  "totalBytes": 185228,
+                  "url": "https://www.googletagmanager.com/gtag/js",
+                  "wastedBytes": 77704,
+                  "wastedPercent": 41.95038677173679
+                },
+                {
+                  "totalBytes": 35017,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js",
+                  "wastedBytes": 22397,
+                  "wastedPercent": 63.95932437090658
+                },
+                {
+                  "totalBytes": 56914,
+                  "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js",
+                  "wastedBytes": 22000,
+                  "wastedPercent": 38.6545540849665
+                }
+              ],
+              "metric_savings_ms": {
+                "FCP": 300,
+                "LCP": 300
+              }
+            }
+          },
+          "run": 3,
+          "selected_requests": [
+            {
+              "networkEndTime": 151.2970000000205,
+              "networkRequestTime": 103.42499999998836,
+              "resourceSize": 610885,
+              "resourceType": "Stylesheet",
+              "statusCode": 200,
+              "transferSize": 69771,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.css"
+            },
+            {
+              "networkEndTime": 128.35700000001816,
+              "networkRequestTime": 103.95899999997346,
+              "resourceSize": 37746,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 37967,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/5cdc80c184087119d255cf9f629e95e8.webp"
+            },
+            {
+              "networkEndTime": 165.19799999997485,
+              "networkRequestTime": 129.1139999999432,
+              "resourceSize": 75407,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 16822,
+              "url": "https://akaratefelgueiras.pt/_content/MudBlazor/MudBlazor.min.js"
+            },
+            {
+              "networkEndTime": 240.23099999997066,
+              "networkRequestTime": 233.89299999998184,
+              "resourceSize": 51892,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 15944,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.js"
+            },
+            {
+              "networkEndTime": 393.295999999973,
+              "networkRequestTime": 335.0109999999404,
+              "resourceSize": 198031,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 57205,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.runtime.l54crp4aof.js"
+            },
+            {
+              "networkEndTime": 374.8209999999963,
+              "networkRequestTime": 335.2849999999744,
+              "resourceSize": 145050,
+              "resourceType": "Script",
+              "statusCode": 200,
+              "transferSize": 35240,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.bbiwzaak48.js"
+            },
+            {
+              "networkEndTime": 406.1329999999725,
+              "networkRequestTime": 336.05200000002515,
+              "resourceSize": 3002854,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 1198417,
+              "url": "https://akaratefelgueiras.pt/_framework/dotnet.native.brtyf2p7t5.wasm"
+            },
+            {
+              "networkEndTime": 447.1610000000219,
+              "networkRequestTime": 347.0529999999562,
+              "resourceSize": 385813,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 142304,
+              "url": "https://akaratefelgueiras.pt/_framework/MudBlazor.6mfkcpkha1.wasm"
+            },
+            {
+              "networkEndTime": 435.76699999999255,
+              "networkRequestTime": 353.2609999999986,
+              "resourceSize": 550832,
+              "resourceType": "Fetch",
+              "statusCode": 200,
+              "transferSize": 197296,
+              "url": "https://akaratefelgueiras.pt/_framework/icudt_EFIGS.tptq2av103.dat"
+            },
+            {
+              "networkEndTime": 1873.2739999999758,
+              "networkRequestTime": 1866.3609999999753,
+              "resourceSize": 93172,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 93445,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e161bbf4f05e189caf839f9e901ae17a.webp"
+            },
+            {
+              "networkEndTime": 1894.1469999999972,
+              "networkRequestTime": 1866.8310000000056,
+              "resourceSize": 11364,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11601,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/lcb-soft-devel.webp"
+            },
+            {
+              "networkEndTime": 1972.9890000000014,
+              "networkRequestTime": 1952.926999999967,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 600,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg"
+            },
+            {
+              "networkEndTime": 1973.4770000000135,
+              "networkRequestTime": 1953.2370000000228,
+              "resourceSize": 621,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 603,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg"
+            },
+            {
+              "networkEndTime": 1995.4780000000028,
+              "networkRequestTime": 1953.4830000000075,
+              "resourceSize": 653,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 566,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/2dc493e0a801ee5194a44420e7a2f164.svg"
+            },
+            {
+              "networkEndTime": 1960.5639999999548,
+              "networkRequestTime": 1953.7069999999367,
+              "resourceSize": 39372,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 39567,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/98c912127462378f863148f592d842ab.webp"
+            },
+            {
+              "networkEndTime": 1991.6869999999763,
+              "networkRequestTime": 1955.2449999999953,
+              "resourceSize": 72312,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 72552,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/d4b1ae05e7965609cea6a1edfbe62e69.webp"
+            },
+            {
+              "networkEndTime": 2030.5950000000303,
+              "networkRequestTime": 1955.5939999999828,
+              "resourceSize": 10842,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 11089,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/79717934caf58111364b93f4960bff72.webp"
+            },
+            {
+              "networkEndTime": 2085.331999999995,
+              "networkRequestTime": 1955.880999999994,
+              "resourceSize": 27736,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 27937,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/4c47014fa82eac20af853cdd9c4000f0.webp"
+            },
+            {
+              "networkEndTime": 1987.8269999999902,
+              "networkRequestTime": 1956.5089999999618,
+              "resourceSize": 14702,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 14948,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/20f2d6b51af1d3f9b778607ec44e986e.webp"
+            },
+            {
+              "networkEndTime": 1997.9079999999958,
+              "networkRequestTime": 1958.908999999985,
+              "resourceSize": 17724,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 17912,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/62cd82cda2a48a75f32f866c0d398a48.webp"
+            },
+            {
+              "networkEndTime": 2064.481000000029,
+              "networkRequestTime": 1959.2309999999707,
+              "resourceSize": 15926,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 16100,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/e29c4648041d6430fb7374098ecb92a0.webp"
+            },
+            {
+              "networkEndTime": 2173.591000000015,
+              "networkRequestTime": 1959.7239999999874,
+              "resourceSize": 16126,
+              "resourceType": "Image",
+              "statusCode": 200,
+              "transferSize": 16321,
+              "url": "https://akaratefelgueiras.pt/akaratefelgueiras/21574107d123c385b6b22854c4ddacda.webp"
+            }
+          ],
+          "source_sha256": {
+            "devtools_log": "6c37a04a262684c8dfde3da4cd41b6cdc04b0b7bd2cfcf3083e0652215009044",
+            "report": "8bb1bd4ba48b3960e49f15b05574efcd6182de0d211f6423c863476d022a43cb",
+            "trace": "5ee3f77a914bd67801e0dba71bbc2f6a7077fe32afbbe0daa9ad58d2c27d3535"
+          },
+          "third_parties": [
+            {
+              "entity": "Google Tag Manager",
+              "mainThreadTime": 68.265,
+              "transferSize": 185559
+            },
+            {
+              "entity": "Google Analytics",
+              "mainThreadTime": 0,
+              "transferSize": 560
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "schema_version": 1
+}
