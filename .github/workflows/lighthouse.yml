@@ -1,0 +1,81 @@
+name: Lighthouse production diagnostics
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/lighthouse.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-production-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  lighthouse:
+    name: Lighthouse (${{ matrix.profile }})
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [mobile, desktop]
+    env:
+      AUDIT_URL: https://akaratefelgueiras.pt/
+      PROFILE: ${{ matrix.profile }}
+      LIGHTHOUSE_VERSION: '13.9.1'
+
+    steps:
+      - name: Install pinned Lighthouse CLI
+        run: |
+          set -euo pipefail
+          node --version
+          test "$(node -p 'Number(process.versions.node.split(".")[0]) >= 22')" = true
+          npm install --prefix "$RUNNER_TEMP/akf-lighthouse" --ignore-scripts --no-audit --no-fund "lighthouse@$LIGHTHOUSE_VERSION"
+          test "$("$RUNNER_TEMP/akf-lighthouse/node_modules/.bin/lighthouse" --version)" = "$LIGHTHOUSE_VERSION"
+
+      - name: Measure deployed website (three cold navigations)
+        run: |
+          set -euo pipefail
+          mkdir -p lighthouse-results
+          chrome=$(command -v google-chrome || command -v chromium)
+          export CHROME_PATH="$chrome"
+          {
+            echo "URL=$AUDIT_URL"
+            echo "profile=$PROFILE"
+            echo "runner=$RUNNER_OS/$RUNNER_ARCH"
+            echo "runner_image=${ImageOS:-unknown}/${ImageVersion:-unknown}"
+            date -u +"started_at=%Y-%m-%dT%H:%M:%SZ"
+            node --version
+            "$chrome" --version
+            nproc
+          } > lighthouse-results/environment.txt
+          curl --fail --silent --show-error --compressed --retry 2 -D lighthouse-results/boot-before.headers "${AUDIT_URL}_framework/dotnet.js" -o lighthouse-results/boot-before.js
+          sha256sum lighthouse-results/boot-before.js | tee lighthouse-results/boot-before.sha256
+          args=()
+          if [[ "$PROFILE" == desktop ]]; then args+=(--preset=desktop); fi
+          for n in 1 2 3; do
+            "$RUNNER_TEMP/akf-lighthouse/node_modules/.bin/lighthouse" "$AUDIT_URL" \
+              "${args[@]}" --only-categories=performance --throttling-method=simulate \
+              --chrome-flags="--headless --disable-dev-shm-usage" --no-enable-error-reporting \
+              --output=json --output-path="lighthouse-results/$PROFILE-$n.json" --save-assets --quiet
+            sleep 2
+          done
+          curl --fail --silent --show-error --compressed --retry 2 -D lighthouse-results/boot-after.headers "${AUDIT_URL}_framework/dotnet.js" -o lighthouse-results/boot-after.js
+          sha256sum lighthouse-results/boot-after.js | tee lighthouse-results/boot-after.sha256
+          cmp lighthouse-results/boot-before.js lighthouse-results/boot-after.js
+          # Never publish a report if the measured release changed during that profile.
+          node -e 'const fs=require("node:fs"); for(let n=1;n<=3;n++){const l=JSON.parse(fs.readFileSync("lighthouse-results/"+process.env.PROFILE+"-"+n+".json")); if(l.runtimeError||l.categories?.performance?.score==null) throw Error(JSON.stringify(l.runtimeError||"Missing score")); console.log(process.env.PROFILE,n,l.categories.performance.score,l.audits["largest-contentful-paint"].numericValue,l.audits["total-blocking-time"].numericValue,l.audits["cumulative-layout-shift"].numericValue)}'
+
+      - name: Upload Lighthouse evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: lighthouse-${{ matrix.profile }}
+          path: lighthouse-results/
+          retention-days: 7
+          if-no-files-found: error
