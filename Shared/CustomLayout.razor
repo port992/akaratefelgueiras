@@ -1,15 +1,12 @@
 @inherits LayoutComponentBase
 
 <ErrorBoundary>
-    <MudPopoverProvider />
     <a class="akf-skip-link" href="#main-content" @onclick="FocusMainAsync" @onclick:preventDefault="true">Saltar para o conteúdo</a>
     <CustomNavMenu />
     <main id="main-content" tabindex="-1" @ref="_mainContent">
         @Body
     </main>
-    <footer>
-        <CustomFooter />
-    </footer>
+    <CustomFooter />
 </ErrorBoundary>
 
 @code {

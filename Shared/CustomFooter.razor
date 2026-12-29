@@ -1,26 +1,12 @@
-﻿<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged">
-    <MudPaper Elevation="0" Style="width:100%; background:var(--akf-color-footer-surface); margin-top: 0;">
-        <MudPaper Style="background:var(--akf-color-footer-overlay); width:100%; padding:var(--akf-space-md) 0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-            <MudImage Src="akaratefelgueiras/lcb-soft-devel.webp"
-                      Alt="Logo LCB Soft Develop"
-                      Style="@(IsMobile ? "max-height: 15%; max-width: 20%; margin-bottom:var(--akf-space-md);" : "max-height:10%; max-width: 15%;margin-bottom:var(--akf-space-sm);")" />
-            <MudText Typo="Typo.body1" Style="@($"font-family:var(--akf-font-family); font-weight:bolder; text-align:center; font-size:{(IsMobile ? "2.1rem" : "1.5rem")};")">
-                © 2023 - <b>@DateTime.UtcNow.Year</b> Copyright:
-                <MudLink Href="https://www.linkedin.com/in/luis-filipe-costa-brochado-62b63bb7/" Style="color:var(--akf-color-footer-link); font-weight:var(--akf-font-weight-semibold); text-decoration:none;" Target="_blank">
-                    Associação de Karaté de Felgueiras / Luis Costa Brochado
-                </MudLink>
-            </MudText>
-        </MudPaper>
-    </MudPaper>
-</MudBreakpointProvider>
-
-@code {
-    private MudBlazor.Breakpoint _currentBreakpoint;
-    private bool IsMobile => _currentBreakpoint < MudBlazor.Breakpoint.Sm;
-
-    private void OnBreakpointChanged(MudBlazor.Breakpoint breakpoint)
-    {
-        _currentBreakpoint = breakpoint;
-        StateHasChanged();
-    }
-}
+<footer class="akf-site-footer">
+    <div class="akf-footer-inner">
+        <img src="akaratefelgueiras/lcb-soft-devel.webp"
+             alt="Logo LCB Soft Develop" width="400" height="250" loading="lazy" />
+        <p>
+            © 2023 - <b>@DateTime.UtcNow.Year</b> Copyright:
+            <a href="https://www.linkedin.com/in/luis-filipe-costa-brochado-62b63bb7/" target="_blank" rel="noopener noreferrer">
+                Associação de Karaté de Felgueiras / Luis Costa Brochado
+            </a>
+        </p>
+    </div>
+</footer>

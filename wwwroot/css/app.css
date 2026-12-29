@@ -41,17 +41,34 @@
     --akf-loading-logo-width: 50vw;
     --akf-loading-offset: 20vh;
     --akf-shadow-loading-logo: 0 4px 24px rgba(0, 0, 0, 0.25);
-    --akf-mobile-scroll-offset: 280px;
+    /* Shared controls use stable physical CSS units while the legacy homepage
+       still scales its root font with viewport width. */
+    --akf-header-height: 72px;
+    --akf-layout-max-width: 1280px;
+    --akf-layout-gutter: clamp(16px, 2.5vw, 32px);
+    --akf-control-min-size: 44px;
+    --akf-control-radius: 6px;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
 }
 
 html, body {
+    margin: 0;
+    min-height: 100%;
     font-family: var(--akf-font-family-shell);
 }
 
-@media (max-width: 600px) {
-    html, body {
-        scroll-padding-top: var(--akf-mobile-scroll-offset);
-    }
+html {
+    scroll-padding-top: calc(var(--akf-header-height) + 12px);
+}
+
+/* Prevent the loading logo's top margin from collapsing through the app root
+   to body. The initial containing box remains viewport-sized at handover. */
+#app {
+    display: flow-root;
+    min-height: 100vh;
 }
 
 a, .btn-link {
@@ -119,6 +136,7 @@ a, .btn-link {
     margin: var(--akf-loading-offset) auto 0 auto;
     max-width: var(--akf-loading-logo-max-width);
     width: var(--akf-loading-logo-width);
+    height: auto;
     filter: drop-shadow(var(--akf-shadow-loading-logo));
     animation: fadeIn 1s ease;
 }
@@ -129,7 +147,7 @@ a, .btn-link {
 }
 
 
-/* Native controls and links, including MudBlazor's rendered controls. A two-tone
+/* Native controls and links. A two-tone
    indicator is visible on both dark and light backgrounds. */
 :is(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: 2px solid var(--akf-color-focus-light);
@@ -166,5 +184,234 @@ a, .btn-link {
 
     .loading-logo {
         animation: none;
+    }
+}
+
+/* Native shared layout — independent of the legacy page font/grid scale. */
+.akf-site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    color: var(--akf-color-nav-text);
+    background-color: var(--akf-color-surface);
+    font: 400 16px/1.35 var(--akf-font-family);
+    border-bottom: 1px solid var(--akf-color-gray);
+}
+
+.akf-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: calc(var(--akf-header-height) - 1px);
+    max-width: var(--akf-layout-max-width);
+    margin-inline: auto;
+    padding-inline: var(--akf-layout-gutter);
+}
+
+.akf-brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 10px;
+    color: var(--akf-color-text);
+    text-decoration: none;
+    font: var(--akf-font-weight-bold) 17px/1.2 var(--akf-font-family);
+}
+
+.akf-brand img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.akf-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.akf-icon-button, .akf-blog-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: var(--akf-control-min-size);
+    min-height: var(--akf-control-min-size);
+    border: 0;
+    border-radius: var(--akf-control-radius);
+    background: transparent;
+    color: var(--akf-color-nav-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.akf-menu-toggle {
+    font-size: 26px;
+}
+
+.akf-primary-nav {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    max-height: calc(100dvh - var(--akf-header-height));
+    overflow-y: auto;
+    background: var(--akf-color-surface);
+    border-bottom: 1px solid var(--akf-color-gray);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
+    padding: 8px var(--akf-layout-gutter) 16px;
+    font: 400 16px/1.35 var(--akf-font-family);
+}
+
+.akf-primary-nav.is-open {
+    display: block;
+}
+
+.akf-nav-list, .akf-blog-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.akf-nav-list a, .akf-blog-toggle {
+    display: flex;
+    align-items: center;
+    min-height: var(--akf-control-min-size);
+    padding: 10px 12px;
+    color: var(--akf-color-nav-text);
+    text-decoration: none;
+    font: var(--akf-font-weight-semibold) 15px/1.35 var(--akf-font-family);
+    border-radius: var(--akf-control-radius);
+}
+
+.akf-blog-toggle {
+    justify-content: space-between;
+    width: 100%;
+}
+
+.akf-blog-toggle .akf-icon {
+    transition: transform 150ms ease;
+}
+
+.akf-blog-toggle[aria-expanded="true"] .akf-icon {
+    transform: rotate(180deg);
+}
+
+.akf-blog-links {
+    padding-inline-start: 16px;
+}
+
+.akf-blog-links[hidden] {
+    display: none;
+}
+
+@media (hover: hover) {
+    .akf-nav-list a:hover, .akf-blog-toggle:hover, .akf-icon-button:hover {
+        background: var(--akf-color-gray);
+        color: var(--akf-color-text);
+    }
+}
+
+/* At smaller widths a disclosure menu avoids squeezing six section links
+   and the blog into one line or requiring JavaScript breakpoint observers. */
+@media (min-width: 1080px) {
+    .akf-menu-toggle {
+        display: none;
+    }
+
+    .akf-primary-nav, .akf-primary-nav.is-open {
+        display: block;
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .akf-nav-list {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .akf-nav-list a, .akf-blog-toggle {
+        white-space: nowrap;
+    }
+
+    .akf-blog-nav {
+        position: relative;
+    }
+
+    .akf-blog-links {
+        position: absolute;
+        top: calc(100% + 4px);
+        inset-inline-end: 0;
+        min-width: 180px;
+        padding: 6px;
+        background: var(--akf-color-surface);
+        border: 1px solid var(--akf-color-gray);
+        border-radius: var(--akf-control-radius);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
+    }
+}
+
+.akf-site-footer {
+    background-color: var(--akf-color-footer-surface);
+    text-align: center;
+    color: var(--akf-color-footer-link);
+    font: 400 14px/1.6 var(--akf-font-family);
+}
+
+.akf-footer-inner {
+    background-color: var(--akf-color-footer-overlay);
+    padding: 20px var(--akf-layout-gutter);
+}
+
+.akf-footer-inner img {
+    display: block;
+    width: clamp(72px, 12vw, 128px);
+    height: auto;
+    margin: 0 auto 8px;
+}
+
+.akf-footer-inner p {
+    margin: 0;
+    font: inherit;
+}
+
+.akf-footer-inner a {
+    color: var(--akf-color-footer-link);
+    font-weight: var(--akf-font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+
+.akf-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--akf-control-min-size);
+    max-width: 100%;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: var(--akf-control-radius);
+    background: var(--akf-color-primary);
+    color: var(--akf-color-on-primary);
+    font: var(--akf-font-weight-bold) 14px/1.3 var(--akf-font-family);
+    cursor: pointer;
+}
+
+.akf-contact-icon {
+    font-size: 2.1875rem;
+    color: var(--akf-color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .akf-blog-toggle .akf-icon {
+        transition: none;
     }
 }
