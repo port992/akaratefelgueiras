@@ -273,6 +273,8 @@ def verify_hero_preload(browser, root):
                     else:
                         page.locator("#contacto").wait_for(state="attached", timeout=60000)
                         hero = page.locator('#home img[fetchpriority="high"]')
+                        assert page.locator("#home .hero-image").count() == 1
+                        assert page.locator("#home .hero-slider-controls").count() == 0
                         assert preload.get_attribute("imagesrcset") == hero.get_attribute("srcset")
                         assert preload.get_attribute("imagesizes") == hero.get_attribute("sizes")
                         assert hero.get_attribute("loading") == "eager"
@@ -532,14 +534,13 @@ def verify_home_section_parity(browser, roots, output):
                         for result in entry.values():
                             assert result["inlineStyles"] == 0, result
                             assert not result["horizontalOverflow"], result
-                    history = history_snapshot(page, label == "candidate")
+                    history = history_snapshot(page, True)
                     evidence["history"].setdefault(str(width), {})[label] = history
                     with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                         for name, result in entry.items():
                             crop_section(image, result["section"], output / f"{name}-{width}-{label}.png")
                         crop_section(image, history["section"], output / f"history-{width}-{label}.png")
-                    if label == "candidate":
-                        verify_watermark_pixels(output / f"history-{width}-{label}.png", history)
+                    verify_watermark_pixels(output / f"history-{width}-{label}.png", history)
                     entries[label] = entry
                     # Check the new breakpoint on both sides and the smallest
                     # supported history layout without another Blazor startup.
@@ -556,7 +557,14 @@ def verify_home_section_parity(browser, roots, output):
                             print("HISTORY_LAYOUT", extra_width, json.dumps(extra, ensure_ascii=False), flush=True)
                 finally:
                     context.close()
-            print("HISTORY_LAYOUT", width, json.dumps(evidence["history"][str(width)], ensure_ascii=False), flush=True)
+            history_pair = evidence["history"][str(width)]
+            for key in ("section", "narrative", "milestones", "milestoneRects", "watermark"):
+                assert history_pair["baseline"][key] == history_pair["candidate"][key], (width, key)
+            history_diff = compare_images(output / f"history-{width}-baseline.png",
+                                          output / f"history-{width}-candidate.png")
+            assert history_diff["changed_pixels_percent"] is not None and history_diff["changed_pixels_percent"] <= 1.0, (width, history_diff)
+            history_pair["visual"] = history_diff
+            print("HISTORY_LAYOUT", width, json.dumps(history_pair, ensure_ascii=False), flush=True)
             for name, geometry_keys in sections.items():
                 before, after = entries["baseline"][name], entries["candidate"][name]
                 same_copy = re.sub(r"\s+", " ", before.pop("text")).strip() == re.sub(r"\s+", " ", after.pop("text")).strip()
@@ -615,22 +623,14 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # History is the only intentional copy/layout change. Sections
-                # following it may move by the delta in its height, not resize.
-                assert evidence[profile]["visible_copy_changed_sections"] == ["a-historia"], evidence[profile]
+                # The single-slide Hero must preserve every section's copy and geometry.
+                assert evidence[profile]["visible_copy_changed_sections"] == [], evidence[profile]
                 old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
-                shift = new_rects["a-historia"]["height"] - old_rects["a-historia"]["height"]
-                deltas = {}
-                for index, name in enumerate(SECTIONS):
-                    if name == "a-historia":
-                        continue
-                    a, b = old_rects[name], new_rects[name]
-                    deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
-                                       abs(a["height"] - b["height"]),
-                                       abs(b["y"] - a["y"] - (shift if index > 2 else 0)))
+                deltas = {name: max(abs(old_rects[name][axis] - new_rects[name][axis])
+                                   for axis in ("x", "y", "width", "height"))
+                          for name in SECTIONS}
                 assert max(deltas.values()) <= 2, (profile, deltas)
-                evidence[profile]["history_height_delta_px"] = shift
-                evidence[profile]["other_section_geometry_delta_px"] = deltas
+                evidence[profile]["section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
             evidence["startup_preload"] = verify_hero_preload(browser, args.after.resolve())
             parity = verify_home_section_parity(browser, {"baseline": args.before.resolve(), "candidate": args.after.resolve()}, args.output)

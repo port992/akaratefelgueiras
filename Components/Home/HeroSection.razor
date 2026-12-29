@@ -7,29 +7,7 @@
             </div>
         </div>
         <div class="hero-art">
-            <div class="hero-art-grid">
-                <div class="hero-photo">
-                    <div class="hero-photo-frame">
-                        <img class="hero-image" fetchpriority="high" loading="eager" width="1613" height="1210"
-                            sizes="(max-width: 375px) 90.55434038vw, (max-width: 480px) 92.40238815vw, (max-width: 768px) 90.7523455vw, (max-width: 1024px) 92.81489881vw, (min-width: 1366px) 1184px, 86.63996528vw"
-                            srcset="akaratefelgueiras/optimized/dojo-480.webp 480w, akaratefelgueiras/optimized/dojo-807.webp 807w, akaratefelgueiras/optimized/dojo-1200.webp 1200w, akaratefelgueiras/optimized/dojo-1613.webp 1613w"
-                            src="akaratefelgueiras/optimized/dojo-1613.webp"
-                            alt="Imagem Dojo Escola Secundária de Felgueiras" />
-                    </div>
-                </div>
-                <div class="hero-gradient hero-gradient-first" aria-hidden="true">
-                    <div class="hero-gradient-frame">
-                        <img src="akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg"
-                             alt="" width="200" height="200" loading="lazy" />
-                    </div>
-                </div>
-                <div class="hero-gradient hero-gradient-second" aria-hidden="true">
-                    <div class="hero-gradient-frame">
-                        <img src="akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg"
-                             alt="" width="200" height="200" loading="lazy" />
-                    </div>
-                </div>
-            </div>
+            <HeroSlider Slides="Slides" />
         </div>
         <div class="hero-copy">
             <div class="hero-copy-grid">
@@ -51,3 +29,8 @@
         </div>
     </div>
 </section>
+
+@code {
+    [Parameter]
+    public IReadOnlyList<HeroSlide> Slides { get; set; } = HeroContent.Slides;
+}

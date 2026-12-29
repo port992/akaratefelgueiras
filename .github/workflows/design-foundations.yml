@@ -15,6 +15,7 @@ on:
       - 'Components/**'
       - 'Pages/**'
       - 'scripts/check-design-foundations.py'
+      - 'scripts/check-hero-slider.py'
       - 'scripts/compare-layout-performance.py'
       - '.github/workflows/design-foundations.yml'
 
@@ -71,6 +72,22 @@ jobs:
           "$RUNNER_TEMP/design-venv/bin/python" candidate/scripts/check-design-foundations.py \
             --before baseline/release/wwwroot --after candidate/release/wwwroot \
             --chrome "$chrome" --output design-evidence
+
+      - name: Test Hero navigation with an isolated three-slide Release
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/hero-slider-fixture"
+          mkdir -p "$fixture"
+          git -C candidate archive HEAD | tar -xf - -C "$fixture"
+          python3 candidate/scripts/check-hero-slider.py --prepare "$fixture"
+          (
+            cd "$fixture"
+            dotnet restore AKarateFelgueiras.csproj -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1900,NU1903,NU1904,NU1905
+            dotnet publish AKarateFelgueiras.csproj -c Release -o release --no-restore --nologo
+          )
+          chrome=$(command -v google-chrome || command -v chromium)
+          "$RUNNER_TEMP/design-venv/bin/python" candidate/scripts/check-hero-slider.py \
+            --root "$fixture/release/wwwroot" --chrome "$chrome" --output design-evidence/hero-slider
 
       - name: Compare local Release performance
         run: |

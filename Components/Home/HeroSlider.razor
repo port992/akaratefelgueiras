@@ -1,0 +1,65 @@
+<div class="hero-art-grid" role="@(HasMultipleSlides ? "group" : null)"
+     aria-roledescription="@(HasMultipleSlides ? "carrossel" : null)"
+     aria-label="@(HasMultipleSlides ? "Fotografias da AKF" : null)">
+    <div class="hero-photo">
+        <div class="hero-photo-frame">
+            <img @key="_activeIndex" class="hero-image"
+                 fetchpriority="@(_activeIndex == 0 ? "high" : "auto")" loading="eager"
+                 width="@CurrentSlide.Width" height="@CurrentSlide.Height"
+                 sizes="@CurrentSlide.Sizes" srcset="@CurrentSlide.SourceSet"
+                 src="@CurrentSlide.Source" alt="@CurrentSlide.AlternativeText" />
+        </div>
+    </div>
+    <div class="hero-gradient hero-gradient-first" aria-hidden="true">
+        <div class="hero-gradient-frame">
+            <img src="akaratefelgueiras/91c788e0f2968b0324782ff61984cb76.svg"
+                 alt="" width="200" height="200" loading="lazy" />
+        </div>
+    </div>
+    <div class="hero-gradient hero-gradient-second" aria-hidden="true">
+        <div class="hero-gradient-frame">
+            <img src="akaratefelgueiras/6ba5226e0533b8b1b3f59ceeba15c4c8.svg"
+                 alt="" width="200" height="200" loading="lazy" />
+        </div>
+    </div>
+    @if (HasMultipleSlides)
+    {
+        <div class="hero-slider-controls" role="group" aria-label="Controlos do carrossel">
+            <button type="button" class="hero-slide-button" aria-label="Imagem anterior" @onclick="Previous">
+                <span aria-hidden="true">‹</span>
+            </button>
+            <span class="hero-slide-position" role="status">
+                <span class="hero-slide-status-prefix">Imagem </span>@(_activeIndex + 1) de @EffectiveSlides.Count
+            </span>
+            <button type="button" class="hero-slide-button" aria-label="Imagem seguinte" @onclick="Next">
+                <span aria-hidden="true">›</span>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<HeroSlide> Slides { get; set; } = HeroContent.Slides;
+
+    private int _activeIndex;
+
+    // A provider can temporarily return an empty collection; keep a valid Hero.
+    private IReadOnlyList<HeroSlide> EffectiveSlides =>
+        Slides is { Count: > 0 } ? Slides : HeroContent.Slides;
+
+    private HeroSlide CurrentSlide => EffectiveSlides[_activeIndex];
+    private bool HasMultipleSlides => EffectiveSlides.Count > 1;
+
+    protected override void OnParametersSet()
+    {
+        if (_activeIndex >= EffectiveSlides.Count)
+            _activeIndex = 0;
+    }
+
+    private void Previous() =>
+        _activeIndex = (_activeIndex + EffectiveSlides.Count - 1) % EffectiveSlides.Count;
+
+    private void Next() =>
+        _activeIndex = (_activeIndex + 1) % EffectiveSlides.Count;
+}
