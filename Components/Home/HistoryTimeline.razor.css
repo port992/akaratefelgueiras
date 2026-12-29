@@ -1,0 +1,85 @@
+.history-timeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    list-style: none;
+    padding: 0;
+    margin: clamp(36px, 5vw, 64px) 0 0;
+    text-align: left;
+}
+
+.timeline-milestone {
+    position: relative;
+    min-width: 0;
+    padding: 0 0 30px 30px;
+}
+
+.timeline-milestone:last-child {
+    padding-bottom: 0;
+}
+
+/* The connectors and red markers are decorative; the ordered list, year and
+   heading carry the chronology even with styles or graphics disabled. */
+.timeline-milestone:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: -8px;
+    left: 7px;
+    width: 2px;
+    background: var(--akf-color-gray);
+    opacity: .55;
+}
+
+.timeline-milestone::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--akf-color-white);
+    background-color: var(--akf-color-primary);
+}
+
+.timeline-date {
+    color: var(--akf-color-white);
+    font: var(--akf-font-weight-bold) clamp(28px, 3vw, 36px)/1.15 var(--akf-font-family);
+    font-variant-numeric: tabular-nums;
+}
+
+.timeline-milestone h3 {
+    margin: 8px 0;
+    color: var(--akf-color-white);
+    font: var(--akf-font-weight-semibold) 18px/1.35 var(--akf-font-family);
+}
+
+.timeline-milestone p {
+    margin: 0;
+    color: var(--akf-color-off-white);
+    font: 400 16px/1.55 var(--akf-font-family);
+    overflow-wrap: break-word;
+}
+
+@media (min-width: 960px) {
+    .history-timeline {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .timeline-milestone {
+        padding: 32px 24px 0 0;
+    }
+
+    .timeline-milestone:last-child {
+        padding-right: 0;
+    }
+
+    .timeline-milestone:not(:last-child)::before {
+        top: 7px;
+        left: 8px;
+        right: -8px;
+        bottom: auto;
+        width: auto;
+        height: 2px;
+    }
+}

@@ -170,6 +170,21 @@ def capture(browser, root, profile, label, output):
                 assert not nav.locator('a[href="/#contacto"]').is_visible()
                 page.keyboard.press("Enter")
                 page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'true'")
+            history_link = nav.locator('a[href="/#a-historia"]')
+            history_link.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_function("location.hash === '#a-historia' && document.activeElement.id === 'a-historia'", timeout=10000)
+            assert page.evaluate("""() => {
+                const r = document.getElementById('a-historia').getBoundingClientRect();
+                const h = document.querySelector('.akf-site-header').getBoundingClientRect();
+                return r.top >= h.bottom - 2 && r.top < innerHeight;
+            }""")
+            result["historyKeyboardNavigation"] = True
+            if profile == "mobile":
+                page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'false'")
+                menu.focus()
+                page.keyboard.press("Enter")
+                page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'true'")
             schedule_link = nav.locator('a[href="/#horarios-locais"]')
             schedule_link.focus()
             page.keyboard.press("Enter")
@@ -278,6 +293,111 @@ def verify_hero_preload(browser, root):
     return evidence
 
 
+HISTORY_MILESTONES = [
+    ["1979", "As origens", "1979-01-09"],
+    ["1986", "Uma nova etapa", "1986"],
+    ["1995", "O nascimento da AKF", "1995-06-15"],
+    ["Hoje", "A continuidade de um legado", None],
+]
+HISTORY_FACTS = (
+    "9 de janeiro de 1979",
+    "sucessivas mudanças de treinador e alguma intermitência na prática e nos treinos",
+    "Em 1986, inicia-se uma nova etapa com o surgimento do Shotokan Karate-do Felgueiras (SKF).",
+    "A posterior dissolução do SKF deu origem a vários clubes de karaté",
+    "15 de junho de 1995",
+    "Rui Filipe Brochado, José Duarte Pereira e José Luiz Mariño",
+    "linha JKA",
+)
+
+
+def history_snapshot(page, candidate):
+    """Check editorial content, semantic structure, readable type and responsive layout."""
+    result = page.evaluate("""candidate => {
+      const root = document.getElementById('a-historia');
+      const rect = e => {
+        const r = e.getBoundingClientRect();
+        return {x:r.x, y:r.y, width:r.width, height:r.height};
+      };
+      const ids = [root.id, ...[...root.querySelectorAll('[id]')].map(e => e.id)];
+      const result = {
+        section: rect(root),
+        nodes: root.querySelectorAll('*').length + 1,
+        inlineStyles: root.querySelectorAll('[style]').length + (root.hasAttribute('style') ? 1 : 0),
+        duplicateIds: ids.length - new Set(ids).size
+      };
+      if (!candidate) return result;
+      const title = root.querySelector('h2');
+      const timeline = root.querySelector('ol');
+      const milestones = [...timeline.querySelectorAll(':scope > li')];
+      const narrative = [...root.querySelectorAll('.history-narrative > p')];
+      const texts = [...narrative, ...milestones.flatMap(e => [...e.querySelectorAll('p,h3,.timeline-date')]), title];
+      const bounds = root.getBoundingClientRect();
+      const clipped = texts.some(e => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const box = e.getBoundingClientRect();
+        return [...range.getClientRects()].some(r =>
+            r.left < Math.max(bounds.left, box.left) - 1 ||
+            r.right > Math.min(bounds.right, box.right) + 1 ||
+            r.top < box.top - 2 || r.bottom > box.bottom + 2);
+      });
+      return {...result,
+        title: title.innerText.trim(),
+        h2Count: root.querySelectorAll('h2').length,
+        headingId: title.id,
+        labelledBy: root.getAttribute('aria-labelledby'),
+        focusTarget: root.tabIndex === -1,
+        timelineLabel: timeline.getAttribute('aria-label'),
+        narrative: narrative.map(e => e.innerText.trim()),
+        milestones: milestones.map(e => [
+            e.querySelector('.timeline-date').innerText.trim(),
+            e.querySelector('h3').innerText.trim(),
+            e.querySelector('time')?.getAttribute('datetime') ?? null]),
+        milestoneRects: milestones.map(rect),
+        minTextSize: Math.min(...texts.map(e => parseFloat(getComputedStyle(e).fontSize))),
+        clipped,
+        background: getComputedStyle(root).backgroundColor,
+        textColors: [...new Set(texts.map(e => getComputedStyle(e).color))],
+        historyOverflow: root.scrollWidth > root.clientWidth,
+        sectionWithinViewport: bounds.left >= -1 && bounds.right <= innerWidth + 1
+      };
+    }""", candidate)
+    if candidate:
+        assert result["title"] == "A nossa história", result
+        assert result["h2Count"] == 1 and result["headingId"] == result["labelledBy"] == "a-historia-title", result
+        assert result["focusTarget"] and result["timelineLabel"] == "Marcos históricos", result
+        assert result["milestones"] == HISTORY_MILESTONES, result
+        assert len(result["narrative"]) == 4, result
+        assert all(fact in " ".join(result["narrative"]) for fact in HISTORY_FACTS), result
+        assert result["inlineStyles"] == result["duplicateIds"] == 0, result
+        assert result["minTextSize"] >= 16, result
+        assert not result["clipped"] and not result["historyOverflow"] and result["sectionWithinViewport"], result
+        # The actual computed text and background colors, not just tokens.
+        def hex_color(value):
+            parts = re.findall(r"\d+", value)
+            assert len(parts) == 3, value
+            return "".join(f"{int(p):02x}" for p in parts)
+        result["minContrast"] = round(min(contrast(hex_color(result["background"]), hex_color(c))
+                                          for c in result["textColors"]), 2)
+        assert result["minContrast"] >= 4.5, result
+        rects = result["milestoneRects"]
+        width = page.viewport_size["width"]
+        if width >= 960:
+            assert all(abs(r["y"] - rects[0]["y"]) <= 1 for r in rects), result
+            assert all(a["x"] < b["x"] for a, b in zip(rects, rects[1:])), result
+        else:
+            assert all(abs(r["x"] - rects[0]["x"]) <= 1 for r in rects), result
+            assert all(a["y"] + a["height"] <= b["y"] + 1 for a, b in zip(rects, rects[1:])), result
+        result["direction"] = "horizontal" if width >= 960 else "vertical"
+    return result
+
+
+def crop_section(image, section, path):
+    image.crop((round(section['x']), round(section['y']),
+                round(section['x'] + section['width']),
+                round(section['y'] + section['height']))).save(path)
+
+
 def verify_home_section_parity(browser, roots, output):
     """Compare migrated sections at all five legacy layout ranges, plus wide desktop."""
     servers = {label: serve(root) for label, root in roots.items()}
@@ -286,6 +406,7 @@ def verify_home_section_parity(browser, roots, output):
         "mission": ("section", "title", "photo", "arrow", "missionCopy", "valuesCopy", "panel"),
     }
     evidence = {name: {} for name in sections}
+    evidence["history"] = {}
     try:
         for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
                               (1350, 940), (1600, 1000)):
@@ -356,15 +477,28 @@ def verify_home_section_parity(browser, roots, output):
                         for result in entry.values():
                             assert result["inlineStyles"] == 0, result
                             assert not result["horizontalOverflow"], result
+                    history = history_snapshot(page, label == "candidate")
+                    evidence["history"].setdefault(str(width), {})[label] = history
                     with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                         for name, result in entry.items():
-                            section = result["section"]
-                            image.crop((round(section['x']), round(section['y']),
-                                        round(section['x'] + section['width']),
-                                        round(section['y'] + section['height']))).save(output / f"{name}-{width}-{label}.png")
+                            crop_section(image, result["section"], output / f"{name}-{width}-{label}.png")
+                        crop_section(image, history["section"], output / f"history-{width}-{label}.png")
                     entries[label] = entry
+                    # Check the new breakpoint on both sides and the smallest
+                    # supported history layout without another Blazor startup.
+                    if label == "candidate" and width == 360:
+                        for extra_width, extra_height in ((320, 780), (959, 1000), (960, 1000)):
+                            page.set_viewport_size({"width": extra_width, "height": extra_height})
+                            page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+                            page.wait_for_timeout(100)
+                            extra = history_snapshot(page, True)
+                            evidence["history"][str(extra_width)] = {"candidate": extra}
+                            with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
+                                crop_section(image, extra["section"], output / f"history-{extra_width}-candidate.png")
+                            print("HISTORY_LAYOUT", extra_width, json.dumps(extra, ensure_ascii=False), flush=True)
                 finally:
                     context.close()
+            print("HISTORY_LAYOUT", width, json.dumps(evidence["history"][str(width)], ensure_ascii=False), flush=True)
             for name, geometry_keys in sections.items():
                 before, after = entries["baseline"][name], entries["candidate"][name]
                 same_copy = re.sub(r"\s+", " ", before.pop("text")).strip() == re.sub(r"\s+", " ", after.pop("text")).strip()
@@ -423,11 +557,28 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
+                # History is the only intentional copy/layout change. Sections
+                # following it may move by the delta in its height, not resize.
+                assert evidence[profile]["visible_copy_changed_sections"] == ["a-historia"], evidence[profile]
+                old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
+                shift = new_rects["a-historia"]["height"] - old_rects["a-historia"]["height"]
+                deltas = {}
+                for index, name in enumerate(SECTIONS):
+                    if name == "a-historia":
+                        continue
+                    a, b = old_rects[name], new_rects[name]
+                    deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
+                                       abs(a["height"] - b["height"]),
+                                       abs(b["y"] - a["y"] - (shift if index > 2 else 0)))
+                assert max(deltas.values()) <= 2, (profile, deltas)
+                evidence[profile]["history_height_delta_px"] = shift
+                evidence[profile]["other_section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
             evidence["startup_preload"] = verify_hero_preload(browser, args.after.resolve())
             parity = verify_home_section_parity(browser, {"baseline": args.before.resolve(), "candidate": args.after.resolve()}, args.output)
             evidence["hero_parity"] = parity["hero"]
             evidence["mission_parity"] = parity["mission"]
+            evidence["history_layout"] = parity["history"]
         finally:
             browser.close()
     (args.output / "design-check.json").write_text(json.dumps(evidence, indent=2) + "\n")

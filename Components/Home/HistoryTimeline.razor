@@ -1,0 +1,24 @@
+<ol class="history-timeline" role="list" aria-label="Marcos históricos">
+    @foreach (var milestone in Milestones)
+    {
+        <li class="timeline-milestone" @key="milestone.Label">
+            <div class="timeline-date">
+                @if (milestone.DateTime is { } date)
+                {
+                    <time datetime="@date">@milestone.Label</time>
+                }
+                else
+                {
+                    <span>@milestone.Label</span>
+                }
+            </div>
+            <h3>@milestone.Title</h3>
+            <p>@milestone.Description</p>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<HistoryMilestone> Milestones { get; set; } = [];
+}

@@ -3,10 +3,11 @@
 ## Approach
 
 One section per reviewed PR. Preserve the AKF palette, assets, visible copy,
-anchor destinations, crop, section geometry and responsiveness. Simplify the
+anchor destinations, crop, section geometry and responsiveness unless Luis explicitly
+approves a redesign of a particular section. Simplify the
 markup, add semantic structure, isolate component styles using Blazor's static
-CSS bundle, and then remove only the corresponding legacy selectors. Avoid a
-visual redesign, global typography changes, new libraries, CMS or changes to
+CSS bundle, and then remove only the corresponding legacy selectors. Avoid unapproved
+visual redesigns, global typography changes, new libraries, CMS or changes to
 hosting. Existing original images and PDF must remain unchanged. After each
 increment, compare same-runner Release layouts and Lighthouse; review visible
 regressions before merging. The complete responsive/semantic acceptance pass is
@@ -17,8 +18,8 @@ tracked in #6 and #32 remains open until all sections migrate.
 | Section | Component | Status in this PR |
 |---|---|---|
 | `#home` | `Components/Home/HeroSection.razor` | merged in #55 |
-| `#missao-valores` | `Components/Home/MissionValuesSection.razor` | implemented, awaiting validation |
-| `#a-historia` | `HistorySection.razor` | unchanged |
+| `#missao-valores` | `Components/Home/MissionValuesSection.razor` | merged in #56 |
+| `#a-historia` | `Components/Home/HistorySection.razor` + `HistoryTimeline.razor` | redesigned, awaiting validation |
 | `#horarios-locais` | `ScheduleLocationsSection.razor` | unchanged |
 | `#saiba-mais` | `ActivitiesSection.razor` | unchanged |
 | `#parceiros` | `PartnersSection.razor` | unchanged |
@@ -72,6 +73,33 @@ decorative red arrow, Japanese watermarks and their original grid positions.
 - Remove 185 Mission-only legacy rules. Use the same five responsive ranges as
   the Hero component. No new dependencies, assets, global styling or changes
   outside this section.
+
+## History redesign — approved exception to visual parity
+
+Starting point: merged #56 (`e9670a37c5cc08b4967aadc1917101f55ede131e`).
+Luis approved a revised editorial narrative and timeline: origins in 1979,
+continued but intermittent practice and successive changes of trainer, emergence
+of SKF in 1986, dissolution of SKF leading to several clubs including AKF,
+formal foundation on 15 June 1995 by Rui Filipe Brochado, José Duarte Pereira
+and José Luiz Mariño, and continuity today. These are the approved editorial
+facts, not independent historical research.
+
+- `HistorySection.razor` presents the four approved paragraphs. A reusable,
+  typed `HistoryTimeline.razor` displays the four chronological milestones.
+  `HistoryContent.cs` and `HistoryMilestone.cs` keep content separate from
+  rendering; a future content provider can replace the static data without
+  requiring the layout to change. No backend or CMS introduced.
+- Keep the navy slate and white/red palette, public `#a-historia` anchor,
+  accessible heading, decorative Japanese text and existing assets. Use a
+  normal-flow layout with legible 16px minimum text and a horizontal timeline
+  at 960px or above, vertical below it. No JS, runtime libraries or new images.
+  Remove 110 history-only legacy rules, including duplicated generated IDs.
+- The History copy and height deliberately differ from the baseline.
+  Verify the approved facts, order, dates, labelled timeline, headings,
+  computed contrast and minimum text size, fit and layout across nine widths
+  (including 320, 959 and 960 CSS px). Preserve unchanged copy and geometry of
+  other sections, accounting for the intentional downstream vertical shift;
+  retain Hero/Mission visual parity, navigation and download tests.
 
 ## Validation
 
