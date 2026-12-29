@@ -312,7 +312,7 @@ HISTORY_FACTS = (
 
 def history_snapshot(page, candidate):
     """Check editorial content, semantic structure, readable type and responsive layout."""
-    result = page.evaluate("""candidate => {
+    result = page.evaluate("""async candidate => {
       const root = document.getElementById('a-historia');
       const rect = e => {
         const r = e.getBoundingClientRect();
@@ -326,6 +326,13 @@ def history_snapshot(page, candidate):
         duplicateIds: ids.length - new Set(ids).size
       };
       if (!candidate) return result;
+      const watermark = root.querySelector('.history-watermark');
+      const kanji = watermark.querySelector('.history-watermark-kanji');
+      const inner = root.querySelector('.history-inner');
+      const kanjiStyle = getComputedStyle(kanji);
+      const watermarkStyle = getComputedStyle(watermark);
+      const loaded = await document.fonts.load('400 64px "AKF History Kanji"', '松涛館');
+      await document.fonts.ready;
       const title = root.querySelector('h2');
       const timeline = root.querySelector('ol');
       const milestones = [...timeline.querySelectorAll(':scope > li')];
@@ -357,6 +364,25 @@ def history_snapshot(page, candidate):
         minTextSize: Math.min(...texts.map(e => parseFloat(getComputedStyle(e).fontSize))),
         clipped,
         background: getComputedStyle(root).backgroundColor,
+        watermark: {
+          text: kanji.textContent.trim(),
+          hidden: watermark.getAttribute('aria-hidden') === 'true',
+          pointerEvents: watermarkStyle.pointerEvents,
+          position: watermarkStyle.position,
+          zIndex: Number(watermarkStyle.zIndex),
+          contentZIndex: Number(getComputedStyle(inner).zIndex),
+          family: kanjiStyle.fontFamily,
+          fontLoaded: loaded.length === 1 && loaded[0].status === 'loaded' &&
+              document.fonts.check('400 64px "AKF History Kanji"', '松涛館'),
+          writingMode: kanjiStyle.writingMode,
+          orientation: kanjiStyle.textOrientation,
+          color: kanjiStyle.color,
+          layer: rect(watermark),
+          glyphBox: rect(kanji),
+          fontRequests: performance.getEntriesByType('resource').filter(
+              e => new URL(e.name).pathname.endsWith('/fonts/akf-history-kanji.woff2')
+          ).length
+        },
         textColors: [...new Set(texts.map(e => getComputedStyle(e).color))],
         historyOverflow: root.scrollWidth > root.clientWidth,
         sectionWithinViewport: bounds.left >= -1 && bounds.right <= innerWidth + 1
@@ -377,11 +403,29 @@ def history_snapshot(page, candidate):
             parts = re.findall(r"\d+", value)
             assert len(parts) == 3, value
             return "".join(f"{int(p):02x}" for p in parts)
-        result["minContrast"] = round(min(contrast(hex_color(result["background"]), hex_color(c))
-                                          for c in result["textColors"]), 2)
+        watermark = result["watermark"]
+        result["minContrast"] = round(min(contrast(hex_color(bg), hex_color(c))
+                                          for c in result["textColors"]
+                                          for bg in (result["background"], watermark["color"])), 2)
         assert result["minContrast"] >= 4.5, result
+        assert watermark["text"] == "松涛館" and watermark["hidden"], watermark
+        assert watermark["pointerEvents"] == "none" and watermark["position"] == "absolute", watermark
+        assert watermark["contentZIndex"] > watermark["zIndex"], watermark
+        assert "AKF History Kanji" in watermark["family"] and watermark["fontLoaded"], watermark
+        assert watermark["fontRequests"] == 1, watermark
+        # The decorative layer neither affects layout nor spills out of the section.
+        assert all(abs(result["section"][key] - watermark["layer"][key]) <= 1
+                   for key in ("x", "y", "width", "height")), watermark
+        layer, glyph = watermark["layer"], watermark["glyphBox"]
+        assert glyph["width"] <= layer["width"] + 1 and glyph["height"] <= layer["height"] + 1, watermark
+        assert abs(glyph["x"] + glyph["width"]/2 - (layer["x"] + layer["width"]/2)) <= 1, watermark
+        assert abs(glyph["y"] + glyph["height"]/2 - (layer["y"] + layer["height"]/2)) <= 1, watermark
         rects = result["milestoneRects"]
         width = page.viewport_size["width"]
+        if width >= 960:
+            assert watermark["writingMode"] == "horizontal-tb" and glyph["width"] > glyph["height"], watermark
+        else:
+            assert watermark["writingMode"] == "vertical-rl" and watermark["orientation"] == "upright" and glyph["height"] > glyph["width"], watermark
         if width >= 960:
             assert all(abs(r["y"] - rects[0]["y"]) <= 1 for r in rects), result
             assert all(a["x"] < b["x"] for a, b in zip(rects, rects[1:])), result
@@ -396,6 +440,17 @@ def crop_section(image, section, path):
     image.crop((round(section['x']), round(section['y']),
                 round(section['x'] + section['width']),
                 round(section['y'] + section['height']))).save(path)
+
+
+def verify_watermark_pixels(path, result):
+    with Image.open(path) as image:
+        rgb = image.convert("RGB")
+        color = tuple(int(c) for c in re.findall(r"\d+", result["watermark"]["color"]))
+        count = next((count for count, value in rgb.getcolors(1 << 24) if value == color), 0)
+        fraction = count / (rgb.width * rgb.height)
+        # Exact navy pixels must occupy a visible part of the screenshot.
+        assert fraction >= .005, (path, fraction)
+        result["watermark"]["painted_pixels_percent"] = round(fraction * 100, 4)
 
 
 def verify_home_section_parity(browser, roots, output):
@@ -483,6 +538,8 @@ def verify_home_section_parity(browser, roots, output):
                         for name, result in entry.items():
                             crop_section(image, result["section"], output / f"{name}-{width}-{label}.png")
                         crop_section(image, history["section"], output / f"history-{width}-{label}.png")
+                    if label == "candidate":
+                        verify_watermark_pixels(output / f"history-{width}-{label}.png", history)
                     entries[label] = entry
                     # Check the new breakpoint on both sides and the smallest
                     # supported history layout without another Blazor startup.
@@ -495,6 +552,7 @@ def verify_home_section_parity(browser, roots, output):
                             evidence["history"][str(extra_width)] = {"candidate": extra}
                             with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                                 crop_section(image, extra["section"], output / f"history-{extra_width}-candidate.png")
+                            verify_watermark_pixels(output / f"history-{extra_width}-candidate.png", extra)
                             print("HISTORY_LAYOUT", extra_width, json.dumps(extra, ensure_ascii=False), flush=True)
                 finally:
                     context.close()

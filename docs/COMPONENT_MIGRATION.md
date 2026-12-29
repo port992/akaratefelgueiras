@@ -90,16 +90,21 @@ facts, not independent historical research.
   rendering; a future content provider can replace the static data without
   requiring the layout to change. No backend or CMS introduced.
 - Keep the navy slate and white/red palette, public `#a-historia` anchor,
-  accessible heading and existing assets. The decorative Japanese watermark was
-  removed from the redesigned History after visual review found missing glyphs
-  in Chrome without a Japanese font. Avoid introducing a font download solely
-  for decoration; other sections remain unchanged. Use a
+  accessible heading and existing assets. After review, restore the original
+  `松涛館` navy-on-slate watermark behind the entire section: horizontal at
+  960px or above, upright vertical below. The absolute clipped layer is
+  non-interactive and hidden from assistive technology. A locally hosted
+  4,032-byte WOFF2 subset of Noto Sans CJK JP Regular (renamed AKF History
+  Kanji; only those three code points) prevents missing glyphs without external
+  font services. The included OFL text documents provenance and licensing.
+  No changes to the earlier sections. Use a
   normal-flow layout with legible 16px minimum text and a horizontal timeline
   at 960px or above, vertical below it. No JS, runtime libraries or new images.
   Remove 110 history-only legacy rules, including duplicated generated IDs.
 - The History copy and height deliberately differ from the baseline.
   Verify the approved facts, order, dates, labelled timeline, headings,
-  computed contrast and minimum text size, fit and layout across nine widths
+  computed contrast on both navy shades, minimum text size, loaded watermark font,
+  orientation, painted glyphs, fit and layout across nine widths
   (including 320, 959 and 960 CSS px). Preserve unchanged copy and geometry of
   other sections, accounting for the intentional downstream vertical shift;
   retain Hero/Mission visual parity, navigation and download tests.

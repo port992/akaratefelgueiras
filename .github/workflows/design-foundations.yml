@@ -9,6 +9,7 @@ on:
       - 'App.razor'
       - 'wwwroot/akaratefelgueiras/**'
       - 'wwwroot/css/**'
+      - 'wwwroot/fonts/**'
       - 'wwwroot/index.html'
       - 'Shared/**'
       - 'Components/**'
