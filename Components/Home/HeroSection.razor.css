@@ -55,6 +55,11 @@
     transform: scaleY(-1);
 }
 
+/* The original second gradient flips horizontally, not vertically. */
+.hero-gradient-second .hero-gradient-frame {
+    transform: scaleX(-1);
+}
+
 .hero-logo-frame img, .hero-gradient-frame img {
     display: block;
     position: absolute;
