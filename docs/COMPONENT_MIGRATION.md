@@ -16,8 +16,8 @@ tracked in #6 and #32 remains open until all sections migrate.
 
 | Section | Component | Status in this PR |
 |---|---|---|
-| `#home` | `Components/Home/HeroSection.razor` | implemented, awaiting validation |
-| `#missao-valores` | `MissionValuesSection.razor` | unchanged |
+| `#home` | `Components/Home/HeroSection.razor` | merged in #55 |
+| `#missao-valores` | `Components/Home/MissionValuesSection.razor` | implemented, awaiting validation |
 | `#a-historia` | `HistorySection.razor` | unchanged |
 | `#horarios-locais` | `ScheduleLocationsSection.razor` | unchanged |
 | `#saiba-mais` | `ActivitiesSection.razor` | unchanged |
@@ -55,14 +55,32 @@ for ASP.NET Core 10](https://learn.microsoft.com/en-us/aspnet/core/blazor/compon
   current route, so later inter-page navigation needs coverage when news routes
   are introduced.
 
+## Mission and values refactor
+
+Starting point: deployed #55 (`18cb110db0a621c2933466f87dc1d911b02d7cb1`).
+Extract `#missao-valores` into `MissionValuesSection.razor` with its own
+isolated stylesheet. Retain the public anchor, focus target, navy and off-white
+palette, original heading and copy, gym image and responsive source set,
+decorative red arrow, Japanese watermarks and their original grid positions.
+
+- Replace generated IDs with descriptive classes and the stable section and
+  heading IDs. Introduce a labelled h2, strong labels and hide purely
+  decorative elements from assistive technologies.
+- Remove redundant background and image wrappers, replace five identical
+  rectangle SVGs with the panel's background color, and retain the original
+  sizing reservations and text margins to preserve responsive geometry.
+- Remove 185 Mission-only legacy rules. Use the same five responsive ranges as
+  the Hero component. No new dependencies, assets, global styling or changes
+  outside this section.
+
 ## Validation
 
 CI builds both revisions, checks original published asset hashes, existing
 functional interactions and responsive preloading, and compares local
-Lighthouse medians. Add six Hero screenshot comparisons (360, 412, 640, 900,
+Lighthouse medians. Use six Hero and Mission screenshot comparisons (360, 412, 640, 900,
 1350, 1600 CSS px); require same visible copy, one labelled h1, no inline styles,
-no horizontal overflow, maximum geometry delta 2 CSS px for hero/title/subtitle/
-image/logo, and at most 1% changed pixels (existing comparison threshold >8).
+no horizontal overflow, labelled h2 and unique Mission IDs, maximum geometry
+delta 2 CSS px for both sections and their measured elements, and at most 1% changed pixels (existing comparison threshold >8).
 Review actual cropped screenshots and record evidence in PR. Future deliberate
 visual changes must explicitly update these parity expectations. No production
 deployment from the branch. Local Lighthouse is not production PageSpeed or
