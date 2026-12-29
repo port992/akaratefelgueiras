@@ -1,140 +1,101 @@
-﻿<MudBreakpointProvider OnBreakpointChanged="OnBreakpointChanged">
-    <MudAppBar Style="color: var(--akf-color-nav-text); background:var(--akf-color-surface); position: sticky; top: 0; z-index: 1000;" Fixed="false">
-        @if (IsMobile)
-        {
-            <div class="mx-auto">
-                <MudStack>
-                    <MudButton OnClick="OnMainMobileMenuExpandCollapseClick" Style="min-width: 72px; min-height: 72px;">
-                        @if (_mainMobileMenuExpanded)
+<header class="akf-site-header" @onkeydown="OnKeyDownAsync">
+    <div class="akf-header-inner">
+        <a class="akf-brand" href="/#home" aria-label="Associação de Karaté de Felgueiras — início" @onclick="ActivateHomeAsync">
+            <img src="favicon-akf.webp" alt="" width="280" height="280" />
+            <span>Karaté Felgueiras</span>
+        </a>
+        <button type="button" class="akf-icon-button akf-menu-toggle" @ref="_menuToggle"
+                aria-label="@(_menuOpen ? "Fechar menu" : "Abrir menu")" aria-controls="akf-primary-links"
+                aria-expanded="@AriaExpanded(_menuOpen)" @onclick="ToggleMenu">
+            <AkfIcon Name="@(_menuOpen ? "close" : "menu")" />
+        </button>
+        <nav id="akf-primary-links" class="@($"akf-primary-nav{(_menuOpen ? " is-open" : "")}")"
+             aria-label="Navegação principal">
+            <ul class="akf-nav-list">
+                @foreach (var link in SectionLinks)
+                {
+                    <li><a href="@($"/{link.Href}")" @onclick="() => ActivateSectionAsync(link.Href)">@link.Label</a></li>
+                }
+                <li class="akf-blog-nav">
+                    <button type="button" class="akf-blog-toggle" @ref="_blogToggle" @onclick="ToggleBlog"
+                            aria-expanded="@AriaExpanded(_blogOpen)" aria-controls="akf-blog-links">
+                        Blogue <AkfIcon Name="chevron-down" />
+                    </button>
+                    <ul id="akf-blog-links" class="akf-blog-links" hidden="@(!_blogOpen)">
+                        @foreach (var article in BlogLinks)
                         {
-                            <MudIcon Icon="@(Icons.Material.Filled.Close)" Style="font-size: 9rem;" />
+                            <li><a href="@article.Href" @onclick="CloseMenus">@article.Label</a></li>
                         }
-                        else
-                        {
-                            <MudIcon Icon="@(Icons.Material.Filled.Menu)" Style="font-size: 9rem;" />
-                        }
-                    </MudButton>
-                    <MudCollapse Expanded="_mainMobileMenuExpanded">
-                        <MudDivider Style="margin: var(--akf-space-xs) 0;" />
-                        <MudNavLink Href="#missao-valores"
-                            Style="font-size: 3.5rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                            Missão e valores
-                        </MudNavLink>
-                        <MudNavLink Href="#a-historia"
-                            Style="font-size: 3.5rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                            História
-                        </MudNavLink>
-                        <MudNavLink Href="#horarios-locais"
-                            Style="font-size: 3.5rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                            Horários & Locais
-                        </MudNavLink>
-                        <MudNavLink Href="#saiba-mais"
-                            Style="font-size: 3.5rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                            Saiba mais
-                        </MudNavLink>
-                        <MudNavLink Href="#parceiros"
-                            Style="font-size: 3.5rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                            Parceiros
-                        </MudNavLink>
-                        <MudNavLink Href="#contacto"
-                            Style="font-size: 3.5rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                            Contacto
-                        </MudNavLink>
-                        <MudDivider Style="margin: var(--akf-space-xs) 0;" />
-                        <MudButton OnClick="OnMobileBlogMenuExpandCollapseClick" Style="min-width: 50px; min-height: 50;">
-                            @if (_mobileBlogMenuExpanded)
-                            {
-                                <MudText Style="font-size: 3.1rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">Blogue</MudText>
-                                <MudIcon Icon="@(Icons.Material.Filled.ExpandLess)" Style="font-size: 4.4rem;" />
-                            }
-                            else
-                            {
-                                <MudText Style="font-size: 3.1rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">Blogue</MudText>
-                                <MudIcon Icon="@(Icons.Material.Filled.ExpandMore)" Style="font-size: 4.4rem;" />
-                            }
-                        </MudButton>
-                        <MudCollapse Expanded="_mobileBlogMenuExpanded">
-                            <MudDivider Style="margin: var(--akf-space-xs) 0;" />
-                            <MudNavLink 
-                                Href="https://akaratefelgueiras.medium.com/a-pr%C3%B3xima-%C3%A9poca-desportiva-est%C3%A1-a%C3%AD-8b614e5755c1?source=friends_link&sk=994a9a94ca318c9043e678dc6812675b"
-                                Style="font-size: 3.1rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                                Época 25/26
-                            </MudNavLink>
-                            <MudNavLink 
-                                Href="https://akaratefelgueiras.medium.com/karat%C3%A9-kids-fde090c4da29"
-                                Style="font-size: 3.1rem; font-weight: var(--akf-font-weight-bold); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                                Karaté Kids
-                            </MudNavLink>
-                        </MudCollapse>
-                    </MudCollapse>
-                </MudStack>
-            </div>
-        }
-        else
-        {
-            <MudMenu Variant="Variant.Text" Size="Size.Medium" Icon="@Icons.Material.Filled.Menu">
-                <MudMenu Dense StartIcon="@Icons.Material.Filled.TextSnippet" Color="Color.Dark" Label="Blogue"
-                    Style="font-size: 1.35rem; font-weight: var(--akf-font-weight-medium); align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                    <MudMenuItem
-                        Href="https://akaratefelgueiras.medium.com/a-pr%C3%B3xima-%C3%A9poca-desportiva-est%C3%A1-a%C3%AD-8b614e5755c1?source=friends_link&sk=994a9a94ca318c9043e678dc6812675b"
-                        Icon="@Icons.Material.Filled.SportsMartialArts" IconColor="Color.Inherit" Label="Época 25/26"
-                        Style="font-size: 1.10rem; align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;" />
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</header>
 
-                    <MudDivider />
+@code {
+    private static readonly (string Href, string Label)[] SectionLinks =
+    [
+        ("#missao-valores", "Missão e valores"),
+        ("#a-historia", "História"),
+        ("#horarios-locais", "Horários & Locais"),
+        ("#saiba-mais", "Saiba mais"),
+        ("#parceiros", "Parceiros"),
+        ("#contacto", "Contacto")
+    ];
 
-                    <MudMenuItem Href="https://akaratefelgueiras.medium.com/karat%C3%A9-kids-fde090c4da29"
-                        Icon="@Icons.Material.Filled.ChildCare" IconColor="Color.Inherit" Label="Karaté Kids"
-                        Style="font-size: 1.10rem; align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;" />
-                </MudMenu>
-            </MudMenu>
-            <MudNavLink Href="#missao-valores"
-                Style="font-size: 1.45rem; align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                Missão e valores
-            </MudNavLink>
-            <MudNavLink Href="#a-historia"
-                Style="font-size: 1.45rem; align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                História
-            </MudNavLink>
-            <MudNavLink Href="#horarios-locais"
-                Style="font-size: 1.45rem; align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                Horários & Locais
-            </MudNavLink>
-            <MudNavLink Href="#saiba-mais"
-                Style="font-size: 1.45rem; align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                Saiba mais
-            </MudNavLink>
-            <MudNavLink Href="#parceiros"
-                Style="font-size: 1.45rem; align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                Parceiros
-            </MudNavLink>
-            <MudNavLink Href="#contacto"
-                Style="font-size: 1.45rem; align-items: center; color: var(--akf-color-nav-text); width: 100%; display: flex;">
-                Contacto
-            </MudNavLink>
-        }
-    </MudAppBar>
-</MudBreakpointProvider>
+    private static readonly (string Href, string Label)[] BlogLinks =
+    [
+        ("https://akaratefelgueiras.medium.com/a-pr%C3%B3xima-%C3%A9poca-desportiva-est%C3%A1-a%C3%AD-8b614e5755c1?source=friends_link&sk=994a9a94ca318c9043e678dc6812675b", "Época 25/26"),
+        ("https://akaratefelgueiras.medium.com/karat%C3%A9-kids-fde090c4da29", "Karaté Kids")
+    ];
 
-@code
-{
-    private MudBlazor.Breakpoint _currentBreakpoint;
-    private bool _mainMobileMenuExpanded = false;
-    private bool _mobileBlogMenuExpanded = false;
-    private bool IsMobile => _currentBreakpoint < MudBlazor.Breakpoint.Sm;
+    private ElementReference _menuToggle;
+    private ElementReference _blogToggle;
+    private bool _menuOpen;
+    private bool _blogOpen;
 
-    private void OnBreakpointChanged(MudBlazor.Breakpoint breakpoint)
+    private static string AriaExpanded(bool expanded) => expanded ? "true" : "false";
+
+    private void ToggleMenu()
     {
-        _currentBreakpoint = breakpoint;
-        StateHasChanged();
+        _menuOpen = !_menuOpen;
+        if (!_menuOpen)
+            _blogOpen = false;
     }
 
-    private void OnMainMobileMenuExpandCollapseClick()
+    private void ToggleBlog() => _blogOpen = !_blogOpen;
+
+    private void CloseMenus()
     {
-        _mainMobileMenuExpanded = !_mainMobileMenuExpanded;
+        _menuOpen = false;
+        _blogOpen = false;
     }
 
-    private void OnMobileBlogMenuExpandCollapseClick()
+    private Task ActivateHomeAsync() => ActivateSectionAsync("#home");
+
+    private async Task ActivateSectionAsync(string fragment)
     {
-        _mobileBlogMenuExpanded = !_mobileBlogMenuExpanded;
+        CloseMenus();
+        // Keep the genuine href for browser history and navigation from other
+        // routes; explicitly move focus when the target is already present.
+        await JSRuntime.InvokeVoidAsync("akfFocusSection", fragment[1..]);
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs args)
+    {
+        if (args.Key != "Escape")
+            return;
+
+        if (_blogOpen)
+        {
+            _blogOpen = false;
+            await _blogToggle.FocusAsync();
+        }
+        else if (_menuOpen)
+        {
+            _menuOpen = false;
+            await _menuToggle.FocusAsync();
+        }
     }
 }

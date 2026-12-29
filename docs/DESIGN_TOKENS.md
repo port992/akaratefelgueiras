@@ -4,9 +4,9 @@
 
 Use CSS custom properties with the `--akf-` prefix in
 [`wwwroot/css/app.css`](../wwwroot/css/app.css). No new frontend package,
-font download or stylesheet request is required. Existing MudBlazor styles
-and component behavior remain; incremental replacement belongs to #38.
-This is extraction, not a visual redesign. Reference source revision:
+font download or stylesheet request is required. #3 extracted the existing
+identity without redesigning it. #38 replaces the shared MudBlazor layout
+with native Razor and CSS; institutional colours and originals remain. Reference source revision:
 `882b6fc5545378bd2c38f29f467b57ffd72426e0` (post-security patch #50).
 
 The original [design reference](https://akaratefelgueiras.my.canva.site/) is
@@ -82,16 +82,18 @@ further review in #38, #32, #6 and #43.
   layout is replaced; do not make that global geometry change in #3.
 - Legacy responsive ranges: <=375px; 375.05–480px; 480.05–768px;
   768.05–1024px; >=1024.05px. Existing fractional boundaries are retained.
-  MudBlazor mobile menu/footer use Breakpoint.Sm (600px), while shell
-  scroll-padding applies at max-width:600px (inclusive). These separate
-  legacy behaviors are documented, not conflated.
+  The former MudBlazor menu/footer used Breakpoint.Sm (600px); the native
+  shared layout now switches to the desktop nav at 1080px, where all links
+  fit. The native sticky header height and scroll offset are independent
+  of the legacy viewport-scaled root font.
 - CSS custom properties cannot replace the values directly in normal media
   query conditions. For new shared layout (#38), use mobile-first media
   queries and document any consolidated breakpoints here.
 - Keyboard focus uses a white outline and navy outer ring; a skip link
   exposes the main landmark on focus. Respect reduced-motion preference
-  for loading animation and smooth scrolling. No change to loading-logo
-  positioning in this issue; the CLS hypothesis from #30 remains for layout work.
+  for loading animation and smooth scrolling. #38 prevents loading-logo
+  margin collapse through the app root and reserves the footer image ratio.
+  Validate CLS rather than assuming it is solved.
 
 ## Logo assets
 
@@ -113,7 +115,7 @@ favicon MIME type now matches WebP; loading image alt text is in Portuguese.
 The static document owns metadata and declares `lang="pt-PT"`. The homepage
 no longer emits duplicated head/body elements; the generated CSS and section
 IDs/order remain. The shared layout provides a main landmark and footer,
-with the existing sticky MudBlazor navbar left in place for #38.
+with a sticky native header, an accessible nav disclosure and a native footer.
 Content, routes, images, download handler, telemetry and hosting remain.
 Root title is standardized to the correctly spelled full association name.
 
@@ -127,5 +129,6 @@ representative geometry, text parity and screenshot differences for review;
 it does not require pixel-identical images for all future design work.
 Artifacts are retained for seven days, no deployment is performed. This
 is a browser smoke/visual comparison, not a full accessibility or Lighthouse
-benchmark. The original Lighthouse baseline (#30) should be used for
-performance comparisons after intentional optimization work.
+benchmark. The original production Lighthouse baseline (#30) should be used for
+post-deployment comparisons. #38 also adds a controlled local comparison
+when project dependencies change. See [layout evaluation](LAYOUT_EVALUATION.md).

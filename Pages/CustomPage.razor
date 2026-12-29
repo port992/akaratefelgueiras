@@ -6073,7 +6073,7 @@
 
   <div id="root">
 
-    <section id="home"
+    <section id="home" tabindex="-1"
       style="z-index:0;overflow:hidden;grid-template-columns:auto var(--akf-legacy-canvas-width) auto;display:grid;position:relative;align-items:center;">
       <div id="aXaZUH7laBJeZy1K"
         style="display:grid;min-height:100%;position:absolute;grid-area:1 / 1 / 2 / 4;min-width:100%;">
@@ -6187,7 +6187,7 @@
       </div>
     </section>
 
-    <section id="missao-valores"
+    <section id="missao-valores" tabindex="-1"
       style="z-index:0;overflow:hidden;grid-template-columns:auto var(--akf-legacy-canvas-width) auto;display:grid;margin-top:-1px;position:relative;align-items:center;">
       <div id="v85s49I6e03yhpgs"
         style="display:grid;min-height:100%;position:absolute;grid-area:1 / 1 / 2 / 4;min-width:100%;">
@@ -6373,7 +6373,7 @@
       </div>
     </section>
 
-    <section id="a-historia"
+    <section id="a-historia" tabindex="-1"
       style="z-index:0;overflow:hidden;grid-template-columns:auto var(--akf-legacy-canvas-width) auto;display:grid;margin-top:-1px;position:relative;align-items:center;">
       <div id="xdel5TTcBaOpTxfG"
         style="display:grid;min-height:100%;position:absolute;grid-area:1 / 1 / 2 / 4;min-width:100%;">
@@ -6443,7 +6443,7 @@
       </div>
     </section>
 
-    <section id="horarios-locais"
+    <section id="horarios-locais" tabindex="-1"
       style="z-index:0;overflow:hidden;grid-template-columns:auto var(--akf-legacy-canvas-width) auto;display:grid;margin-top:-1px;position:relative;align-items:center;">
       <div id="KyGBDude3q84ekUM"
         style="display:grid;min-height:100%;position:absolute;grid-area:1 / 1 / 2 / 4;min-width:100%;">
@@ -6515,7 +6515,7 @@
                       style="flex-direction:column;display:flex;width:100%;justify-content:center;opacity:1.0;box-sizing:border-box;height:100%;">
                       <p id="ExFdrJsAGKmUoSds"
                         style="text-transform:uppercase;color:var(--akf-color-slate);letter-spacing:0em;font-family:var(--akf-font-family);line-height:1.39283973em;text-align:center;">
-                        <MudButton Variant="Variant.Filled" OnClick="DownloadScheduleAsync" style="color:var(--akf-color-on-primary); background-color: var(--akf-color-primary); font-weight:var(--akf-font-weight-bold); font-family: var(--akf-font-family);" >Transferir Horários</MudButton><br>
+                        <button type="button" class="akf-button" @onclick="DownloadScheduleAsync">Transferir Horários</button><br>
                       </p>
                     </div>
                   </div>
@@ -6527,7 +6527,7 @@
       </div>
     </section>
 
-    <section id="saiba-mais"
+    <section id="saiba-mais" tabindex="-1"
       style="z-index:0;overflow:hidden;grid-template-columns:auto var(--akf-legacy-canvas-width) auto;display:grid;margin-top:-1px;position:relative;align-items:center;">
       <div id="Y9Fnqqikv1JfQcUf"
         style="display:grid;min-height:100%;position:absolute;grid-area:1 / 1 / 2 / 4;min-width:100%;">
@@ -6730,7 +6730,7 @@
       </div>
     </section>
 
-    <section id="parceiros"
+    <section id="parceiros" tabindex="-1"
       style="position:relative;overflow:hidden;display:grid;align-items:center;grid-template-columns:auto var(--akf-legacy-canvas-width) auto;z-index:0;margin-top:-1px;">
       <div id="kFv4iVFXfpc7lvec"
         style="grid-area:1 / 1 / 2 / 4;display:grid;position:absolute;min-height:100%;min-width:100%;">
@@ -6885,7 +6885,7 @@
       </div>
     </section>
 
-    <section id="contacto"
+    <section id="contacto" tabindex="-1"
       style="z-index:0;overflow:hidden;grid-template-columns:auto var(--akf-legacy-canvas-width) auto;display:grid;margin-top:-1px;position:relative;align-items:center;">
       <div id="aZctKaJBNwqzcbz9"
         style="display:grid;min-height:100%;position:absolute;grid-area:1 / 1 / 2 / 4;min-width:100%;">
@@ -6980,9 +6980,7 @@
               </div>
             </div>
             <div id="nQ83glfyfJ7P5D0T" style="z-index:5;">
-              <MudIcon Icon="@Icons.Material.Filled.MailOutline" 
-                                 Title="Mail" 
-                                 Size="Size.Large" />
+              <AkfIcon Name="mail" Class="akf-contact-icon" />
             </div>
             <div id="GGfKJJjJZmuJLNzC" style="z-index:6;">
               <div id="QHylsVuvnEKytBVH" style="transform:rotate(0deg);width:100%;box-sizing:border-box;height:100%;">
@@ -6995,9 +6993,7 @@
               </div>
             </div>
             <div id="LQU3ZgudJX542LUE" style="z-index:7;">
-              <MudIcon Icon="@Icons.Custom.Brands.Instagram" 
-                       Title="Instagram" 
-                       Size="Size.Large" />
+              <AkfIcon Name="instagram" Class="akf-contact-icon" />
             </div>
             <div id="id7fqqr1z7Co8nwM" style="z-index:8;">
               <div id="Hw5TuOYReCvj5WL9" style="transform:rotate(0deg);width:100%;box-sizing:border-box;height:100%;">
@@ -7010,9 +7006,7 @@
               </div>
             </div>
             <div id="z8KiXzlFv4Hmwxso" style="z-index:9;">
-              <MudIcon Icon="@Icons.Custom.Brands.Facebook" 
-                       Title="Facebook" 
-                       Size="Size.Large" />
+              <AkfIcon Name="facebook" Class="akf-contact-icon" />
             </div>
             <div id="lFEwEHWyalALB36o" style="z-index:10;">
               <div id="d3yZiSLyP6fX8l4b" style="transform:rotate(0deg);width:100%;box-sizing:border-box;height:100%;">
@@ -7025,9 +7019,7 @@
               </div>
             </div>
             <div id="vMpJzTyrH5y3FNuJ" style="z-index:4;">
-              <MudIcon Icon="@Icons.Material.Filled.LocalPhone" 
-                       Title="Phone" 
-                       Size="Size.Large" />
+              <AkfIcon Name="phone" Class="akf-contact-icon" />
             </div>
             <div id="OeaPcikHnhQc4ayb" style="z-index:11;">
               <div id="MP7GkayIWeg8o5ar" style="transform:rotate(0deg);width:100%;box-sizing:border-box;height:100%;">
@@ -7041,9 +7033,7 @@
               </div>
             </div>
             <div id="ky6uBxI9XdVYOwWn" style="z-index:12;">
-              <MudIcon Icon="@Icons.Material.Filled.Language" 
-                       Title="WWW" 
-                       Size="Size.Large" />
+              <AkfIcon Name="globe" Class="akf-contact-icon" />
             </div>
             <div id="D8PyfD0ctyJpwbTw" style="z-index:13;">
               <div id="n0o4dJm01FQ5k06L" style="transform:rotate(0deg);width:100%;box-sizing:border-box;height:100%;">

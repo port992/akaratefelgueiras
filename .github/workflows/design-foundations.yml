@@ -4,11 +4,13 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'AKarateFelgueiras.csproj'
       - 'wwwroot/css/**'
       - 'wwwroot/index.html'
       - 'Shared/**'
       - 'Pages/**'
       - 'scripts/check-design-foundations.py'
+      - 'scripts/compare-layout-performance.py'
       - '.github/workflows/design-foundations.yml'
 
 permissions:
@@ -19,7 +21,7 @@ jobs:
     name: Compare Release layouts in Chrome
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - name: Checkout base
         uses: actions/checkout@v7.0.1
@@ -64,6 +66,30 @@ jobs:
           "$RUNNER_TEMP/design-venv/bin/python" candidate/scripts/check-design-foundations.py \
             --before baseline/release/wwwroot --after candidate/release/wwwroot \
             --chrome "$chrome" --output design-evidence
+
+      - name: Compare local Release performance after dependency changes
+        run: |
+          set -euo pipefail
+          if cmp -s baseline/AKarateFelgueiras.csproj candidate/AKarateFelgueiras.csproj; then
+            echo "No project dependency change; use production Lighthouse diagnostics for visual-only revisions."
+            exit 0
+          fi
+          chrome=$(command -v google-chrome || command -v chromium)
+          npm install --prefix "$RUNNER_TEMP/akf-lighthouse" --ignore-scripts --no-audit --no-fund lighthouse@13.9.1
+          lh="$RUNNER_TEMP/akf-lighthouse/node_modules/.bin/lighthouse"
+          test "$("$lh" --version)" = "13.9.1"
+          python3 candidate/scripts/compare-layout-performance.py \
+            --before baseline/release/wwwroot --after candidate/release/wwwroot \
+            --chrome "$chrome" --lighthouse "$lh" --output performance-evidence
+
+      - name: Upload performance evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: layout-performance
+          path: performance-evidence/
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Upload visual evidence
         if: always()

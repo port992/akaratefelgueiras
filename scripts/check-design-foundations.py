@@ -8,6 +8,7 @@ pixel differences are reported, not a permanent ban on intentional redesigns.
 import argparse
 import functools
 import http.server
+import hashlib
 import json
 from pathlib import Path
 import threading
@@ -76,7 +77,7 @@ def capture(browser, root, profile, label, output):
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(origin + "/", wait_until="domcontentloaded")
         page.locator("#contacto").wait_for(state="attached", timeout=60000)
-        page.locator(".mud-appbar").wait_for(state="visible", timeout=15000)
+        page.locator(".akf-site-header, .mud-appbar").wait_for(state="visible", timeout=15000)
         # Compare completed content, not the loading shell or which lazy image
         # happened to be fetched by the screenshot operation.
         page.evaluate("""async () => {
@@ -97,7 +98,7 @@ def capture(browser, root, profile, label, output):
           })),
           mainSections: document.querySelectorAll('main#main-content section').length,
           footer: !!document.querySelector('footer'),
-          nav: (() => { const s = getComputedStyle(document.querySelector('.mud-appbar'));
+          nav: (() => { const s = getComputedStyle(document.querySelector('.akf-site-header, .mud-appbar'));
             return {color: s.color, background: s.backgroundColor, position: s.position}; })(),
           rootFont: getComputedStyle(document.documentElement).fontSize,
           hero: (() => { const e = document.querySelector('#home img[fetchpriority=high]');
@@ -138,13 +139,57 @@ def capture(browser, root, profile, label, output):
             # rendered page state and avoid an active skip link in screenshots.
             page.goto(origin + "/", wait_until="domcontentloaded")
             page.locator("#contacto").wait_for(state="attached", timeout=60000)
-            nav = page.locator(".mud-appbar")
+            nav = page.locator(".akf-site-header")
+            nav.locator('nav[aria-label="Navegação principal"]').wait_for(state="attached")
+            menu = nav.locator(".akf-menu-toggle")
+            blog = nav.locator(".akf-blog-toggle")
             if profile == "mobile":
-                nav.locator("button").first.click()
-            nav.locator('a[href="#contacto"]').wait_for(state="visible", timeout=10000)
+                menu.focus()
+                page.keyboard.press("Enter")
+                page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'true'")
+            else:
+                assert not menu.is_visible()
+            for section in SECTIONS[1:]:
+                nav.locator(f'a[href="/#{section}"]').wait_for(state="visible", timeout=10000)
             result["navigationVisible"] = True
+
+            blog.focus()
+            page.keyboard.press("Enter")
+            for title in ("Época 25/26", "Karaté Kids"):
+                nav.get_by_role("link", name=title).wait_for(state="visible", timeout=10000)
+            page.screenshot(path=str(output / f"{profile}-menu.png"), animations="disabled")
+            page.keyboard.press("Escape")
+            page.wait_for_function("document.querySelector('.akf-blog-toggle').getAttribute('aria-expanded') === 'false'")
+            assert blog.evaluate("e => e === document.activeElement")
             if profile == "mobile":
-                page.screenshot(path=str(output / "mobile-menu.png"), animations="disabled")
+                page.keyboard.press("Escape")
+                page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'false'")
+                assert menu.evaluate("e => e === document.activeElement")
+                assert not nav.locator('a[href="/#contacto"]').is_visible()
+                page.keyboard.press("Enter")
+                page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'true'")
+            schedule_link = nav.locator('a[href="/#horarios-locais"]')
+            schedule_link.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_function("location.hash === '#horarios-locais'", timeout=10000)
+            page.wait_for_function("document.activeElement.id === 'horarios-locais'", timeout=10000)
+            if profile == "mobile":
+                page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'false'")
+            assert page.evaluate("""() => {
+                const r = document.getElementById('horarios-locais').getBoundingClientRect();
+                const h = document.querySelector('.akf-site-header').getBoundingClientRect();
+                return r.top >= h.bottom - 2 && r.top < innerHeight;
+            }""")
+            result["keyboardNavigation"] = True
+            button = page.get_by_role("button", name="Transferir Horários")
+            with page.expect_download(timeout=15000) as download_info:
+                button.click()
+            download = download_info.value
+            assert download.suggested_filename == "horarios.pdf", download.suggested_filename
+            assert hashlib.sha256(Path(download.path()).read_bytes()).digest() == hashlib.sha256((root / "akaratefelgueiras/horarios.pdf").read_bytes()).digest()
+            result["scheduleDownloadVerified"] = True
+            assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+            assert not page.locator("footer img").evaluate("e => !e.width || !e.height")
             assert not errors, errors
         # Compare normalized user-visible copy, but do not store it in evidence.
         text_content = result.pop("text")
