@@ -1,0 +1,17 @@
+<section id="a-historia" class="history" tabindex="-1" aria-labelledby="a-historia-title">
+    <div class="history-inner">
+        <div class="history-heading">
+            <h2 id="a-historia-title">@HistoryContent.Title</h2>
+            <span class="history-watermark" lang="ja" aria-hidden="true">松涛館</span>
+        </div>
+
+        <div class="history-narrative">
+            @foreach (var paragraph in HistoryContent.Paragraphs)
+            {
+                <p>@paragraph</p>
+            }
+        </div>
+
+        <HistoryTimeline Milestones="HistoryContent.Milestones" />
+    </div>
+</section>
