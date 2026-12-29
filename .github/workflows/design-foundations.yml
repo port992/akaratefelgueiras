@@ -6,10 +6,12 @@ on:
     paths:
       - 'AKarateFelgueiras.csproj'
       - 'Program.cs'
+      - 'App.razor'
       - 'wwwroot/akaratefelgueiras/**'
       - 'wwwroot/css/**'
       - 'wwwroot/index.html'
       - 'Shared/**'
+      - 'Components/**'
       - 'Pages/**'
       - 'scripts/check-design-foundations.py'
       - 'scripts/compare-layout-performance.py'

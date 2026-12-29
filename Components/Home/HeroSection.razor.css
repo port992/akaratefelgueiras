@@ -1,0 +1,378 @@
+/* Preserve the original canvas geometry during the staged migration.
+   These selectors are isolated to HeroSection by Blazor at build time.
+   The legacy root REM scale remains shared until all sections are migrated. */
+.hero {
+    z-index: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: auto var(--akf-legacy-canvas-width) auto;
+    position: relative;
+    align-items: center;
+    background-color: var(--akf-color-off-white);
+}
+
+.hero-canvas {
+    display: grid;
+    position: relative;
+    grid-area: 1 / 2 / 2 / 3;
+}
+
+.hero-logo { z-index: 7; }
+.hero-logo-frame {
+    position: relative;
+    padding-top: 141.59292035%;
+    overflow: hidden;
+}
+
+.hero-art-grid, .hero-copy-grid {
+    display: grid;
+    position: relative;
+}
+
+.hero-photo { z-index: 1; }
+.hero-photo-frame {
+    position: relative;
+    padding-top: 55.65135642%;
+    overflow: hidden;
+}
+
+.hero-image {
+    display: block;
+    position: absolute;
+    top: -18.3943%;
+    left: 0;
+    width: 117.824%;
+    height: 158.789%;
+    object-fit: cover;
+}
+
+.hero-gradient-first { z-index: 2; }
+.hero-gradient-second { z-index: 6; }
+.hero-gradient-frame {
+    position: relative;
+    padding-top: 100%;
+    overflow: hidden;
+    transform: scaleY(-1);
+}
+
+.hero-logo-frame img, .hero-gradient-frame img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-heading-cell { z-index: 4; }
+.hero-subtitle-cell { z-index: 5; }
+.hero-heading-box, .hero-subtitle-box {
+    width: 100%;
+    height: 100%;
+}
+
+.hero-heading-content, .hero-subtitle-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: 100%;
+    height: 100%;
+}
+
+.hero-heading, .hero-subtitle {
+    margin: 0;
+    padding: 0;
+    font-weight: var(--akf-font-weight-bold);
+    font-family: var(--akf-font-family);
+    text-align: left;
+}
+
+.hero-heading {
+    text-transform: uppercase;
+    color: var(--akf-color-slate);
+    line-height: 1.28738137em;
+    text-shadow: var(--akf-color-white) 1px 1px 15px;
+}
+
+.hero-subtitle {
+    color: var(--akf-color-red);
+    line-height: 1.67079605em;
+}
+
+/* Desktop canvas and invariant grid placement. */
+.hero-logo {
+    position: relative;
+    grid-area: 4 / 4 / 6 / 6;
+}
+
+.hero-photo {
+    position: relative;
+    grid-area: 2 / 2 / 5 / 6;
+}
+
+.hero-gradient-first {
+    position: relative;
+    grid-area: 3 / 3 / 6 / 5;
+}
+
+.hero-gradient-second {
+    position: relative;
+    grid-area: 4 / 4 / 7 / 7;
+}
+
+.hero-art-grid {
+    grid-template-columns: 0 0 32.61107005rem 8.3112702rem 32.61107005rem 0;
+    grid-template-rows: 0 0 0 minmax(40.92234025rem, max-content) 0 0;
+}
+
+.hero-art {
+    position: relative;
+    grid-area: 5 / 5 / 11 / 9;
+}
+
+.hero-heading {
+    font-size: calc(4.50914348em - var(--ffsd));
+}
+
+.hero-heading-content {
+    --last-font-size: var(--first-font-size);
+    --first-font-size: 4.06914348em;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.hero-heading-box {
+    min-width: 50.02314192rem;
+}
+
+.hero-heading-cell {
+    position: relative;
+    grid-area: 2 / 3 / 3 / 5;
+}
+
+.hero-subtitle {
+    font-size: calc(1.80893851em - var(--ffsd));
+}
+
+.hero-subtitle-content {
+    --last-font-size: var(--first-font-size);
+    --first-font-size: 1.80893851em;
+    margin-top: calc(var(--first-font-size) * -0.1);
+    margin-bottom: calc(var(--last-font-size) * -0.1);
+}
+
+.hero-subtitle-box {
+    min-width: 35.21231564rem;
+}
+
+.hero-subtitle-cell {
+    position: relative;
+    grid-area: 4 / 2 / 5 / 4;
+}
+
+.hero-copy-grid {
+    grid-template-columns: 0 0.00949412rem 35.1662183rem 14.8203204rem;
+    grid-template-rows: 0 minmax(14.64860952rem, max-content) minmax(0.12377535rem, max-content) minmax(2.05084292rem, max-content);
+}
+
+.hero-copy {
+    position: relative;
+    grid-area: 7 / 3 / 10 / 7;
+}
+
+.hero-canvas {
+    grid-template-columns: 0 6.8936787rem 0 13.22932766rem 0.23529106rem 36.53141409rem 36.01658851rem 0.75011665rem 0.75011665rem 5.59346669rem;
+    grid-template-rows: 0 minmax(3.39261784rem, max-content) minmax(3.82842877rem, max-content) minmax(0.42905706rem, max-content) minmax(18.6358898rem, max-content) minmax(0.0712059rem, max-content) minmax(0.52939419rem, max-content) minmax(2.44936048rem, max-content) minmax(13.84447313rem, max-content) minmax(5.39201676rem, max-content) minmax(7.65010367rem, max-content);
+}
+
+.hero {
+    min-height: calc(17.06409904 * var(--1vh, 1vh));
+}
+
+@media (max-width: 1024px) {
+    .hero-logo {
+        grid-area: 4 / 3 / 6 / 6;
+    }
+
+    .hero-art-grid {
+        grid-template-columns: 0 0 34.93529986rem 8.90362433rem 34.93529986rem 0;
+        grid-template-rows: 0 0 0 minmax(43.83892419rem, max-content) 0 0;
+    }
+
+    .hero-heading {
+        font-size: calc(4.35915619em - var(--ffsd));
+    }
+
+    .hero-heading-content {
+        --first-font-size: 4.35915619em;
+    }
+
+    .hero-heading-box {
+        min-width: 53.59796697rem;
+    }
+
+    .hero-subtitle {
+        font-size: calc(1.83073659em - var(--ffsd));
+    }
+
+    .hero-subtitle-content {
+        --first-font-size: 1.83073659em;
+    }
+
+    .hero-subtitle-box {
+        min-width: 37.73155546rem;
+    }
+
+    .hero-copy-grid {
+        grid-template-columns: 0 0.01017078rem 37.67255656rem 15.87658229rem;
+        grid-template-rows: 0 minmax(15.69263337rem, max-content) minmax(0.13259697rem, max-content) minmax(2.19700894rem, max-content);
+    }
+
+    .hero-copy {
+        grid-area: 7 / 2 / 10 / 7;
+    }
+
+    .hero-canvas {
+        grid-template-columns: 3.125rem 0 0 14.1721976rem 0.25206053rem 39.13505149rem 38.58353367rem 0.80357835rem 0.80357835rem 0 3.125rem;
+        grid-template-rows: 0 minmax(11.8667819rem, max-content) minmax(5.10706416rem, max-content) minmax(0.45963647rem, max-content) minmax(19.96409187rem, max-content) minmax(0.07628082rem, max-content) minmax(0.56712475rem, max-content) minmax(2.62392931rem, max-content) minmax(14.83118522rem, max-content) minmax(5.77631222rem, max-content) minmax(13.33011876rem, max-content);
+    }
+
+    .hero {
+        min-height: calc(15.17880253 * var(--1vh, 1vh));
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-art-grid {
+        grid-template-columns: 0 0 34.15895986rem 8.70576601rem 34.15895986rem 0;
+        grid-template-rows: 0 0 0 minmax(42.86472587rem, max-content) 0 0;
+    }
+
+    .hero-heading {
+        font-size: calc(4.86228605em - var(--ffsd));
+    }
+
+    .hero-heading-content {
+        --first-font-size: 4.26228605em;
+    }
+
+    .hero-heading-box {
+        min-width: 52.42426215rem;
+    }
+
+    .hero-subtitle {
+        font-size: calc(2.790054em - var(--ffsd));
+    }
+
+    .hero-subtitle-content {
+        --first-font-size: 1.79005355em;
+    }
+
+    .hero-subtitle-box {
+        min-width: 36.91043756rem;
+    }
+
+    .hero-copy-grid {
+        grid-template-columns: 0 0.00994476rem 36.83538864rem 15.52376935rem;
+        grid-template-rows: 0 minmax(15.34390819rem, max-content) minmax(0.12965037rem, max-content) minmax(2.14818652rem, max-content);
+    }
+
+    .hero-canvas {
+        grid-template-columns: 4.16666667rem 0 0 13.85725988rem 0.24645919rem 38.26538368rem 37.72612181rem 0.78572106rem 0.78572106rem 0 4.16666667rem;
+        grid-template-rows: 0 minmax(14.97251475rem, max-content) minmax(6.80941887rem, max-content) minmax(0.44942232rem, max-content) minmax(19.52044538rem, max-content) minmax(0.0745857rem, max-content) minmax(0.55452197rem, max-content) minmax(2.56561977rem, max-content) minmax(14.50160333rem, max-content) minmax(5.64794972rem, max-content) minmax(17.77349167rem, max-content);
+    }
+
+    .hero {
+        min-height: calc(13.69119059 * var(--1vh, 1vh));
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-art-grid {
+        grid-template-columns: 0 0 34.78003186rem 8.86405266rem 34.78003186rem 0;
+        grid-template-rows: 0 0 0 minmax(43.64408452rem, max-content) 0 0;
+    }
+
+    .hero-heading {
+        font-size: calc(5.139782em - var(--ffsd));
+    }
+
+    .hero-heading-content {
+        --first-font-size: 4.33978216em;
+    }
+
+    .hero-heading-box {
+        min-width: 53.41530934rem;
+    }
+
+    .hero-subtitle {
+        font-size: calc(3.2226em - var(--ffsd));
+    }
+
+    .hero-subtitle-content {
+        --first-font-size: 1.82259998em;
+    }
+
+    .hero-subtitle-box {
+        min-width: 37.61941522rem;
+    }
+
+    .hero-copy-grid {
+        grid-template-columns: 0 0.01012557rem 37.50512298rem 15.8060197rem;
+        grid-template-rows: 0 minmax(15.62288834rem, max-content) minmax(0.13200765rem, max-content) minmax(2.18724446rem, max-content);
+    }
+
+    .hero-canvas {
+        grid-template-columns: 3.33333333rem 0 0 14.10921006rem 0.25094026rem 38.96111793rem 38.4120513rem 0.80000689rem 0.80000689rem 0 3.33333333rem;
+        grid-template-rows: 0 minmax(19.34789859rem, max-content) minmax(10.8950702rem, max-content) minmax(0.45759364rem, max-content) minmax(19.87536257rem, max-content) minmax(0.0759418rem, max-content) minmax(0.56460419rem, max-content) minmax(2.61226741rem, max-content) minmax(14.76526884rem, max-content) minmax(5.75063972rem, max-content) minmax(25.10425335rem, max-content);
+    }
+
+    .hero {
+        min-height: calc(11.78741709 * var(--1vh, 1vh));
+    }
+}
+
+@media (max-width: 375px) {
+    .hero-art-grid {
+        grid-template-columns: 0 0 34.08443122rem 8.68677161rem 34.08443122rem 0;
+        grid-template-rows: 0 0 0 minmax(42.77120283rem, max-content) 0 0;
+    }
+
+    .hero-heading {
+        font-size: calc(4.85298652em - var(--ffsd));
+    }
+
+    .hero-heading-content {
+        --first-font-size: 4.25298652em;
+    }
+
+    .hero-heading-box {
+        min-width: 52.37825315rem;
+    }
+
+    .hero-subtitle {
+        font-size: calc(2.786148em - var(--ffsd));
+    }
+
+    .hero-subtitle-content {
+        --first-font-size: 1.78614798em;
+    }
+
+    .hero-subtitle-box {
+        min-width: 36.89827691rem;
+    }
+
+    .hero-copy-grid {
+        grid-template-columns: 0 0.00992306rem 36.75502052rem 15.48989931rem;
+        grid-template-rows: 0 minmax(15.31043057rem, max-content) minmax(0.12936749rem, max-content) minmax(2.14349957rem, max-content);
+    }
+
+    .hero-canvas {
+        grid-template-columns: 4.26666667rem 0 0 13.82702586rem 0.24592146rem 38.18189557rem 37.64381027rem 0.78400676rem 0.78400676rem 0 4.26666667rem;
+        grid-template-rows: 0 minmax(24.05142686rem, max-content) minmax(13.94568986rem, max-content) minmax(0.44844177rem, max-content) minmax(19.47785532rem, max-content) minmax(0.07442296rem, max-content) minmax(0.55331211rem, max-content) minmax(2.56002206rem, max-content) minmax(14.46996346rem, max-content) minmax(5.63562692rem, max-content) minmax(32.13344428rem, max-content);
+    }
+
+    .hero {
+        min-height: calc(10.88611364 * var(--1vh, 1vh));
+    }
+}

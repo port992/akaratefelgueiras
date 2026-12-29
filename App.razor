@@ -3,7 +3,7 @@
 <Router AppAssembly="@typeof(App).Assembly">
     <Found Context="routeData">
         <RouteView RouteData="@routeData" DefaultLayout="@typeof(CustomLayout)" />
-        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+        <RouteFocusAfterNavigation RouteData="@routeData" />
     </Found>
     <NotFound>
         <PageTitle>Not found</PageTitle>
