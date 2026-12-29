@@ -1,7 +1,9 @@
 namespace AKarateFelgueiras.Components.Home;
 
-public sealed record HistoryMilestone(
-    string Label,
-    string Title,
-    string Description,
-    string? DateTime = null);
+public sealed class HistoryMilestone(string label, string title, string description, string? isoDate = null)
+{
+    public string Label { get; } = label;
+    public string Title { get; } = title;
+    public string Description { get; } = description;
+    public string? IsoDate { get; } = isoDate;
+}

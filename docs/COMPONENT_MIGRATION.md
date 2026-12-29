@@ -90,7 +90,10 @@ facts, not independent historical research.
   rendering; a future content provider can replace the static data without
   requiring the layout to change. No backend or CMS introduced.
 - Keep the navy slate and white/red palette, public `#a-historia` anchor,
-  accessible heading, decorative Japanese text and existing assets. Use a
+  accessible heading and existing assets. The decorative Japanese watermark was
+  removed from the redesigned History after visual review found missing glyphs
+  in Chrome without a Japanese font. Avoid introducing a font download solely
+  for decoration; other sections remain unchanged. Use a
   normal-flow layout with legible 16px minimum text and a horizontal timeline
   at 960px or above, vertical below it. No JS, runtime libraries or new images.
   Remove 110 history-only legacy rules, including duplicated generated IDs.

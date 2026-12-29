@@ -3,7 +3,7 @@
     {
         <li class="timeline-milestone" @key="milestone.Label">
             <div class="timeline-date">
-                @if (milestone.DateTime is { } date)
+                @if (milestone.IsoDate is { } date)
                 {
                     <time datetime="@date">@milestone.Label</time>
                 }
