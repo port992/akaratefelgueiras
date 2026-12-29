@@ -9,6 +9,7 @@ import argparse
 import functools
 import http.server
 import hashlib
+import re
 import json
 from pathlib import Path
 import threading
@@ -182,6 +183,18 @@ def capture(browser, root, profile, label, output):
             }""")
             result["keyboardNavigation"] = True
             button = page.get_by_role("button", name="Transferir Horários")
+            button.scroll_into_view_if_needed()
+            assert button.evaluate("""e => {
+                const b = e.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(e);
+                const t = range.getBoundingClientRect();
+                return b.height >= 44 && b.width >= 44 &&
+                    b.left >= 0 && b.right <= innerWidth &&
+                    t.left >= b.left && t.right <= b.right &&
+                    t.top >= b.top && t.bottom <= b.bottom;
+            }"""), "Schedule CTA is clipped or too small"
+            result["scheduleTargetVisible"] = True
             with page.expect_download(timeout=15000) as download_info:
                 button.click()
             download = download_info.value
@@ -229,6 +242,12 @@ def main():
                 evidence[profile] = {
                     "baseline": base, "candidate": candidate,
                     "institutional_copy_matches": old_text == new_text,
+                    "normalized_institutional_copy_matches": [
+                        re.sub(r"\s+", " ", x).strip().casefold() for x in old_text
+                    ] == [
+                        re.sub(r"\s+", " ", x).strip().casefold() for x in new_text
+                    ],
+                    "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)

@@ -22,7 +22,9 @@ Source base: cbf04f29289a28c6a1bdb648a726cc55a5897b56.
   genuine root/fragment hrefs and move focus to the existing section when it
   is present. The skip-to-main link from #3 remains.
 - Replace the remaining homepage MudButton and five decorative MudIcons with
-  the styled native schedule button and the reusable AkfIcon component.
+  the styled native schedule button and the reusable AkfIcon component. The
+  button uses a separate row outside the cramped legacy grid cell, and
+  contact icons retain a minimum readable size on mobile.
   Remove the library package, imports, service registration, provider and
   CSS/JS only because no other runtime use remains.
 - Keep the legacy institutional grid, fonts, content and image references

@@ -405,8 +405,26 @@ a, .btn-link {
     cursor: pointer;
 }
 
+/* The old generated grid cell cannot fit a readable 44px touch target on
+   mobile. Keep the existing schedule images and give the CTA its own row. */
+.akf-schedule-action {
+    grid-area: 2 / 1 / 3 / 4;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    padding: 12px var(--akf-layout-gutter) 20px;
+    background: var(--akf-color-primary);
+}
+
+.akf-schedule-action .akf-button {
+    min-width: min(180px, 100%);
+    background: var(--akf-color-white);
+    color: var(--akf-color-primary);
+    text-transform: uppercase;
+}
+
 .akf-contact-icon {
-    font-size: 2.1875rem;
+    font-size: clamp(22px, 2.1875rem, 32px);
     color: var(--akf-color-text);
 }
 
