@@ -10,7 +10,13 @@
                 Junte-se a nós e faça parte desta comunidade dedicada à prática e promoção do karaté Felgueirense!" />
     <title>Associação de Karaté de Felgueiras</title>
     <base href="/" />
+    <!-- Discover the responsive LCP image before Blazor starts. Keep both
+         responsive attributes in sync with the homepage image (checked in CI). -->
+    <link rel="preload" as="image" fetchpriority="high"
+          imagesizes="(max-width: 375px) 90.55434038vw, (max-width: 480px) 92.40238815vw, (max-width: 768px) 90.7523455vw, (max-width: 1024px) 92.81489881vw, (min-width: 1366px) 1184px, 86.63996528vw"
+          imagesrcset="akaratefelgueiras/optimized/dojo-480.webp 480w, akaratefelgueiras/optimized/dojo-807.webp 807w, akaratefelgueiras/optimized/dojo-1200.webp 1200w, akaratefelgueiras/optimized/dojo-1613.webp 1613w" />
     <link href="css/app.css" rel="stylesheet" />
+    <link href="css/institutional-legacy.css" rel="stylesheet" />
 
     <link rel="icon" type="image/webp" href="favicon-akf.webp" />
 

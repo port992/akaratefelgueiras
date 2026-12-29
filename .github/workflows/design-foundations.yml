@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'AKarateFelgueiras.csproj'
+      - 'Program.cs'
+      - 'wwwroot/akaratefelgueiras/**'
       - 'wwwroot/css/**'
       - 'wwwroot/index.html'
       - 'Shared/**'
@@ -67,13 +69,9 @@ jobs:
             --before baseline/release/wwwroot --after candidate/release/wwwroot \
             --chrome "$chrome" --output design-evidence
 
-      - name: Compare local Release performance after dependency changes
+      - name: Compare local Release performance
         run: |
           set -euo pipefail
-          if cmp -s baseline/AKarateFelgueiras.csproj candidate/AKarateFelgueiras.csproj; then
-            echo "No project dependency change; use production Lighthouse diagnostics for visual-only revisions."
-            exit 0
-          fi
           chrome=$(command -v google-chrome || command -v chromium)
           npm install --prefix "$RUNNER_TEMP/akf-lighthouse" --ignore-scripts --no-audit --no-fund lighthouse@13.9.1
           lh="$RUNNER_TEMP/akf-lighthouse/node_modules/.bin/lighthouse"
