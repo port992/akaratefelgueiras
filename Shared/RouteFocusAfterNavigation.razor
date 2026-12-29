@@ -1,0 +1,23 @@
+@if (_hasNavigated)
+{
+    <FocusOnNavigate RouteData="@RouteData" Selector="h1" />
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RouteData RouteData { get; set; } = default!;
+
+    private Type? _previousPageType;
+    private bool _hasNavigated;
+
+    protected override void OnParametersSet()
+    {
+        // On the initial document load, keep the natural tab order so the
+        // skip link and header are reachable before the new hero heading.
+        // For later page changes, use the framework's route-focus behavior.
+        if (_previousPageType is not null && _previousPageType != RouteData.PageType)
+            _hasNavigated = true;
+
+        _previousPageType = RouteData.PageType;
+    }
+}

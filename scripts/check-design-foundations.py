@@ -9,6 +9,7 @@ import argparse
 import functools
 import http.server
 import hashlib
+import io
 import re
 import json
 from pathlib import Path
@@ -277,6 +278,92 @@ def verify_hero_preload(browser, root):
     return evidence
 
 
+def verify_hero_parity(browser, roots, output):
+    """Keep the migrated hero visually equivalent at every legacy breakpoint.
+
+    Compare section, image, logo and text geometry, rendered copy and the
+    cropped section screenshots (no other sections influence the comparison).
+    """
+    servers = {label: serve(root) for label, root in roots.items()}
+    evidence = {}
+    try:
+        for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
+                              (1350, 940), (1600, 1000)):
+            entries = {}
+            for label, server in servers.items():
+                origin = f"http://127.0.0.1:{server.server_port}"
+                context = browser.new_context(viewport={"width": width, "height": height},
+                                              device_scale_factor=1, reduced_motion="reduce", locale="pt-PT")
+                try:
+                    context.route("**/*", lambda route: route.continue_()
+                                  if route.request.url.startswith(origin + "/")
+                                  or urlsplit(route.request.url).scheme in ("data", "blob") else route.abort())
+                    page = context.new_page()
+                    errors = []
+                    page.on("pageerror", lambda e: errors.append(str(e)))
+                    page.goto(origin + "/", wait_until="domcontentloaded")
+                    hero = page.locator("#home")
+                    hero.wait_for(state="visible", timeout=60000)
+                    page.evaluate("""async () => {
+                        for (const e of document.querySelectorAll('#home img')) e.loading = 'eager';
+                        await Promise.all([...document.querySelectorAll('#home img')].map(e => e.decode()));
+                        await document.fonts.ready;
+                        window.scrollTo({top: 0, behavior: 'instant'});
+                    }""")
+                    page.wait_for_timeout(150)
+                    entry = page.evaluate("""() => {
+                      const hero = document.getElementById('home');
+                      const textElement = phrase => [...hero.querySelectorAll('p,h1')]
+                        .find(e => e.textContent.trim() === phrase);
+                      const rect = e => {
+                        const r = e.getBoundingClientRect();
+                        return {x:r.x, y:r.y, width:r.width, height:r.height};
+                      };
+                      const title = textElement('Associação de Karaté de Felgueiras');
+                      const subtitle = textElement('Karaté-do Shotokan');
+                      return {text: hero.innerText.trim(), nodes: hero.querySelectorAll('*').length + 1,
+                        h1Count: document.querySelectorAll('h1').length, ariaLabelledBy: hero.getAttribute('aria-labelledby'),
+                        h1Id: hero.querySelector('h1')?.id, section: rect(hero),
+                        title: rect(title), subtitle: rect(subtitle),
+                        logo: rect(hero.querySelector('img[src$="5cdc80c184087119d255cf9f629e95e8.webp"]')),
+                        image: rect(hero.querySelector('img[fetchpriority="high"]')),
+                        inlineStyles: hero.querySelectorAll('[style]').length + (hero.hasAttribute('style') ? 1 : 0),
+                        horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth};
+                    }""")
+                    assert not errors, (width, label, errors)
+                    if label == "candidate":
+                        assert entry["h1Count"] == 1 and entry["h1Id"] == entry["ariaLabelledBy"] == "home-title", entry
+                        assert entry["inlineStyles"] == 0, entry
+                        assert not entry["horizontalOverflow"], entry
+                    section = entry["section"]
+                    filename = output / f"hero-{width}-{label}.png"
+                    with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
+                        image.crop((round(section['x']), round(section['y']),
+                                    round(section['x'] + section['width']),
+                                    round(section['y'] + section['height']))).save(filename)
+                    entries[label] = entry
+                finally:
+                    context.close()
+            before, after = entries["baseline"], entries["candidate"]
+            same_copy = re.sub(r"\s+", " ", before.pop("text")).strip() == re.sub(r"\s+", " ", after.pop("text")).strip()
+            max_delta = max(abs(before[k][v] - after[k][v]) for k in ("section", "title", "subtitle", "logo", "image")
+                            for v in ("x", "y", "width", "height"))
+            diff = compare_images(output / f"hero-{width}-baseline.png", output / f"hero-{width}-candidate.png")
+            entry = {"viewport": [width, height], "same_copy": same_copy,
+                     "max_geometry_delta_px": round(max_delta, 4), "visual": diff,
+                     "baseline": before, "candidate": after}
+            evidence[str(width)] = entry
+            print("HERO_PARITY", width, json.dumps(entry, ensure_ascii=False), flush=True)
+            assert same_copy, (width, "Hero visible copy changed")
+            assert max_delta <= 2, (width, "Hero geometry changed", max_delta)
+            assert diff["changed_pixels_percent"] is not None and diff["changed_pixels_percent"] <= 1.0, (width, "Hero visual difference", diff)
+    finally:
+        for server in servers.values():
+            server.shutdown()
+            server.server_close()
+    return evidence
+
+
 def compare_images(before, after):
     with Image.open(before) as a, Image.open(after) as b:
         if a.size != b.size:
@@ -316,6 +403,7 @@ def main():
                 }
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
             evidence["startup_preload"] = verify_hero_preload(browser, args.after.resolve())
+            evidence["hero_parity"] = verify_hero_parity(browser, {"baseline": args.before.resolve(), "candidate": args.after.resolve()}, args.output)
         finally:
             browser.close()
     (args.output / "design-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
