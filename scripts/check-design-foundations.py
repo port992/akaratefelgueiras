@@ -380,7 +380,7 @@ def history_snapshot(page, candidate):
           layer: rect(watermark),
           glyphBox: rect(kanji),
           fontRequests: performance.getEntriesByType('resource').filter(
-              e => new URL(e.name).pathname.endsWith('/fonts/akf-history-kanji.woff2')
+              e => e.name.endsWith('/fonts/akf-history-kanji.woff2')
           ).length
         },
         textColors: [...new Set(texts.map(e => getComputedStyle(e).color))],
