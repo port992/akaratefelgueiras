@@ -132,9 +132,9 @@ def capture(browser, root, profile, label, output):
             assert skip.get_attribute("href") == "#main-content"
             page.screenshot(path=str(output / f"{profile}-focus.png"), animations="disabled")
             page.keyboard.press("Enter")
-            page.wait_for_function("location.hash === '#main-content'", timeout=10000)
-            result["skipFocusedMain"] = page.evaluate("document.activeElement.id === 'main-content'")
-            # Escape the fragment; run navigation checks against freshly
+            page.wait_for_function("document.activeElement.id === 'main-content'", timeout=10000)
+            result["skipFocusedMain"] = True
+            # Run navigation checks against freshly
             # rendered page state and avoid an active skip link in screenshots.
             page.goto(origin + "/", wait_until="domcontentloaded")
             page.locator("#contacto").wait_for(state="attached", timeout=60000)

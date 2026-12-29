@@ -2,12 +2,21 @@
 
 <ErrorBoundary>
     <MudPopoverProvider />
-    <a class="akf-skip-link" href="#main-content">Saltar para o conteúdo</a>
+    <a class="akf-skip-link" href="#main-content" @onclick="FocusMainAsync" @onclick:preventDefault="true">Saltar para o conteúdo</a>
     <CustomNavMenu />
-    <main id="main-content" tabindex="-1">
+    <main id="main-content" tabindex="-1" @ref="_mainContent">
         @Body
     </main>
     <footer>
         <CustomFooter />
     </footer>
 </ErrorBoundary>
+
+@code {
+    private ElementReference _mainContent;
+
+    private async Task FocusMainAsync()
+    {
+        await _mainContent.FocusAsync();
+    }
+}
