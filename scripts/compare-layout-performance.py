@@ -113,6 +113,7 @@ def audit(lighthouse, chrome, url, profile, label, n, output):
         raise RuntimeError(f"Invalid report: {path}")
     audits = report["audits"]
     network = defaultdict(lambda: {"requests": 0, "bytes": 0})
+    hero_requests = []
     for request in audits["network-requests"]["details"]["items"]:
         parsed = urlsplit(request["url"])
         if parsed.hostname not in ("127.0.0.1", "localhost"):
@@ -127,12 +128,18 @@ def audit(lighthouse, chrome, url, profile, label, n, output):
                  "images" if request.get("resourceType") == "Image" else "other")
         network[group]["requests"] += 1
         network[group]["bytes"] += request.get("transferSize", 0)
+        if p.startswith("/akaratefelgueiras/optimized/dojo-") or p.rsplit("/", 1)[-1] in (
+                "d2d9fca1d86d3b22425d4c58a58d674d.webp", "e161bbf4f05e189caf839f9e901ae17a.webp"):
+            hero_requests.append({"path": p, "bytes": request.get("transferSize", 0),
+                                  "request_ms": request.get("networkRequestTime"),
+                                  "end_ms": request.get("networkEndTime")})
     metrics = {k: audits[k]["numericValue"] for k in METRICS}
     metrics["performance_score"] = round(report["categories"]["performance"]["score"] * 100)
     lcp = audits.get("lcp-discovery-insight", {}).get("details", {}).get("items", [])
     result = {
         "sample": n, "score_and_metrics": metrics, "network": dict(network),
         "version": report["lighthouseVersion"], "benchmark_index": report["environment"]["benchmarkIndex"],
+        "hero_requests": hero_requests,
         "hero_discoverable": next((x["items"]["requestDiscoverable"]["value"] for x in lcp
                                    if x.get("type") == "checklist" and "requestDiscoverable" in x.get("items", {})), None),
         "report_sha256": hashlib.sha256(path.read_bytes()).hexdigest()

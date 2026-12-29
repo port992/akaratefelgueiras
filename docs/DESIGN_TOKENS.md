@@ -131,4 +131,7 @@ Artifacts are retained for seven days, no deployment is performed. This
 is a browser smoke/visual comparison, not a full accessibility or Lighthouse
 benchmark. The original production Lighthouse baseline (#30) should be used for
 post-deployment comparisons. #38 also adds a controlled local comparison
-when project dependencies change. See [layout evaluation](LAYOUT_EVALUATION.md).
+for UI changes. See [layout evaluation](LAYOUT_EVALUATION.md) and
+[startup evaluation](STARTUP_EVALUATION.md). The legacy generated stylesheet
+now lives in `wwwroot/css/institutional-legacy.css` so the browser can parse
+it before the Blazor runtime starts.

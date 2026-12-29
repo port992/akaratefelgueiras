@@ -213,6 +213,70 @@ def capture(browser, root, profile, label, output):
         server.server_close()
 
 
+def verify_hero_preload(browser, root):
+    """Verify early responsive discovery and reuse without relying on Lighthouse's score.
+
+    A fresh context with the Blazor loader blocked must still fetch exactly
+    one hero variant; a normal cold navigation must select and reuse it.
+    """
+    server = serve(root)
+    origin = f"http://127.0.0.1:{server.server_port}"
+    evidence = {}
+    def is_hero(url):
+        return urlsplit(url).path.startswith("/akaratefelgueiras/optimized/dojo-")
+    try:
+        for profile, (width, height, dpr) in {
+            "small-mobile": (375, 812, 1), "mobile-hidpi": (412, 823, 2),
+            "tablet": (800, 1024, 1), "desktop": (1350, 940, 1),
+            "wide-hidpi": (1600, 1000, 2),
+        }.items():
+            requested = {}
+            for blocked in (True, False):
+                context = browser.new_context(viewport={"width": width, "height": height},
+                                              device_scale_factor=dpr, reduced_motion="reduce",
+                                              locale="pt-PT")
+                try:
+                    context.route("**/*", lambda route: route.abort() if (
+                        not route.request.url.startswith(origin + "/") and
+                        urlsplit(route.request.url).scheme not in ("data", "blob") or
+                        blocked and urlsplit(route.request.url).path == "/_framework/blazor.webassembly.js"
+                    ) else route.continue_())
+                    page = context.new_page()
+                    requests = []
+                    page.on("request", lambda request: requests.append(request.url) if is_hero(request.url) else None)
+                    page.goto(origin + "/", wait_until="domcontentloaded")
+                    preload = page.locator('link[rel="preload"][as="image"][imagesrcset]')
+                    assert preload.count() == 1, "Missing or ambiguous responsive hero preload"
+                    assert preload.get_attribute("fetchpriority") == "high"
+                    page.wait_for_function("""() => performance.getEntriesByType('resource').some(
+                        e => e.name.includes('/akaratefelgueiras/optimized/dojo-') && e.responseEnd > 0)""", timeout=15000)
+                    if blocked:
+                        assert page.locator("#home").count() == 0, "Blazor unexpectedly started"
+                        assert len(requests) == 1, (profile, requests)
+                        requested["before_blazor"] = requests[0]
+                    else:
+                        page.locator("#contacto").wait_for(state="attached", timeout=60000)
+                        hero = page.locator('#home img[fetchpriority="high"]')
+                        assert preload.get_attribute("imagesrcset") == hero.get_attribute("srcset")
+                        assert preload.get_attribute("imagesizes") == hero.get_attribute("sizes")
+                        assert hero.get_attribute("loading") == "eager"
+                        current = hero.evaluate("async e => { await e.decode(); return e.currentSrc; }")
+                        assert is_hero(current), (profile, current)
+                        assert current == requested["before_blazor"], (profile, current, requested)
+                        assert requests == [current], (profile, requests, current)
+                        requested["rendered_hero"] = current
+                finally:
+                    context.close()
+            evidence[profile] = {"viewport": [width, height], "dpr": dpr,
+                                 "early_and_reused": True,
+                                 "image": urlsplit(requested["rendered_hero"]).path}
+            print("HERO_PRELOAD", profile, json.dumps(evidence[profile]), flush=True)
+    finally:
+        server.shutdown()
+        server.server_close()
+    return evidence
+
+
 def compare_images(before, after):
     with Image.open(before) as a, Image.open(after) as b:
         if a.size != b.size:
@@ -251,6 +315,7 @@ def main():
                     "visual_comparison": compare_images(old_img, new_img),
                 }
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
+            evidence["startup_preload"] = verify_hero_preload(browser, args.after.resolve())
         finally:
             browser.close()
     (args.output / "design-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
