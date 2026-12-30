@@ -84,5 +84,5 @@
         .OrderBy(session => ((int)session.Day + 6) % 7)
         .ThenBy(session => session.Start);
 
-    private async Task PrintAsync() => await JSRuntime.InvokeVoidAsync("print");
+    private async Task PrintAsync() => await JSRuntime.InvokeVoidAsync("akfPrintSchedule");
 }

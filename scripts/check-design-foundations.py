@@ -194,12 +194,22 @@ def verify_schedule_interactions(page, map_requests, profile, output):
         assert root.locator("iframe").count() == 0
 
     # Exercise the actual Blazor click callback but intercept the native dialog in CI.
-    page.evaluate("window.__schedulePrintCalls = 0; window.print = () => window.__schedulePrintCalls++;")
+    page.evaluate("window.__schedulePrintCalls = 0; window.print = () => { window.__schedulePrintCalls++; };")
+    # Validate that the isolated JS adapter delegates to the browser's print
+    # function, then reset the counter before exercising the actual Razor button.
+    assert page.evaluate("() => { window.akfPrintSchedule(); const calls = window.__schedulePrintCalls; window.__schedulePrintCalls = 0; return calls; }") == 1
+    console_errors = []
+    page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
     button = root.get_by_role("button", name="Imprimir / guardar PDF", exact=True)
     button.scroll_into_view_if_needed()
     assert button.evaluate("e => {const b=e.getBoundingClientRect();return b.height>=44 && b.width>=44 && b.left>=0 && b.right<=innerWidth;}"), "Print CTA is clipped or too small"
     button.click()
-    page.wait_for_function("window.__schedulePrintCalls === 1")
+    try:
+        page.wait_for_function("window.__schedulePrintCalls > 0", timeout=10000)
+    except Exception as error:
+        print("PRINT_DIAGNOSTIC", page.evaluate("() => ({calls:window.__schedulePrintCalls, active:document.activeElement?.outerHTML, error:document.querySelector('#blazor-error-ui')?.innerText})"), console_errors, flush=True)
+        raise error
+    assert page.evaluate("window.__schedulePrintCalls") == 1
     page.emulate_media(media="print")
     try:
         assert root.locator(".schedule-session").count() == len(EXPECTED_SESSIONS)
