@@ -1,25 +1,25 @@
 <div class="schedule-panel">
     <div class="schedule-controls">
-        <label class="schedule-filter">
-            Modalidade
-            <select @bind="_disciplineFilter">
+        <div class="schedule-filter">
+            <label for="schedule-discipline">Modalidade</label>
+            <select id="schedule-discipline" @bind="_disciplineFilter">
                 <option value="">Todas as modalidades</option>
                 @foreach (var discipline in Enum.GetValues<TrainingDiscipline>())
                 {
                     <option value="@discipline.ToString()">@TrainingScheduleContent.DisciplineName(discipline)</option>
                 }
             </select>
-        </label>
-        <label class="schedule-filter">
-            Local
-            <select @bind="_locationFilter">
+        </div>
+        <div class="schedule-filter">
+            <label for="schedule-location">Local</label>
+            <select id="schedule-location" @bind="_locationFilter">
                 <option value="">Todos os locais</option>
                 @foreach (var location in TrainingScheduleContent.Locations)
                 {
                     <option value="@location.Id">@location.Name</option>
                 }
             </select>
-        </label>
+        </div>
         <button type="button" class="akf-button schedule-print-button" disabled="@(!FilteredSessions.Any())" @onclick="PrintAsync">
             Imprimir / guardar PDF
         </button>
