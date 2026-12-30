@@ -1,0 +1,37 @@
+<article class="training-location" data-location="@Location.Id">
+    <h4 class="location-heading">
+        <button type="button" class="location-toggle" id="@ToggleId" aria-expanded="@(_expanded ? "true" : "false")"
+                aria-controls="@PanelId" @onclick="Toggle">
+            <TrainingIcon Name="pin" />
+            <span class="location-name">@Location.Name</span>
+            <AkfIcon Name="chevron-down" Class="location-chevron" />
+        </button>
+    </h4>
+    <p class="location-address">@Location.Address</p>
+    @if (Location.IsReferenceOnly)
+    {
+        <p class="location-reference-note">Localização exata a confirmar; mapa de referência da Junta.</p>
+    }
+    <div class="location-panel" id="@PanelId" aria-labelledby="@ToggleId" hidden="@(!_expanded)">
+        @if (_expanded)
+        {
+            @* No iframe, URL request or Google Maps script exists until expansion. *@
+            <iframe src="@Location.GoogleMapsEmbedUrl" title="@Location.MapTitle"
+                    width="600" height="360" loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <a class="akf-button location-directions" href="@Location.MapLink" target="_blank" rel="noopener noreferrer">
+                @(Location.IsReferenceOnly ? "Ver referência no Google Maps" : "Obter direções")
+            </a>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public TrainingLocation Location { get; set; } = default!;
+
+    private bool _expanded;
+    private string ToggleId => $"location-{Location.Id}-toggle";
+    private string PanelId => $"location-{Location.Id}-map";
+
+    private void Toggle() => _expanded = !_expanded;
+}

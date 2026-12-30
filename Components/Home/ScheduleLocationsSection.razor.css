@@ -1,0 +1,73 @@
+.schedule-locations {
+    position: relative;
+    margin-top: -1px;
+    background: var(--akf-color-primary);
+    color: var(--akf-color-on-primary);
+    font: 400 clamp(16px, 1.3vw, 18px)/1.55 var(--akf-font-family);
+}
+
+.schedule-locations-inner {
+    max-width: var(--akf-layout-max-width);
+    margin-inline: auto;
+    padding: clamp(36px, 5vw, 72px) var(--akf-layout-gutter);
+}
+
+.schedule-locations h2 {
+    margin: 0 0 clamp(28px, 3.5vw, 44px);
+    font: var(--akf-font-weight-bold) clamp(28px, 3.4vw, 44px)/1.15 var(--akf-font-family);
+}
+
+.schedule-locations h3 {
+    margin: 0 0 16px;
+    font: var(--akf-font-weight-bold) clamp(22px, 2.4vw, 30px)/1.2 var(--akf-font-family);
+}
+
+.locations-subsection {
+    margin-top: clamp(32px, 5vw, 64px);
+}
+
+.locations-map-notice {
+    margin: 0 0 20px;
+    max-width: 70ch;
+}
+
+.location-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+@media (min-width: 760px) {
+    .location-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media print {
+    .schedule-locations {
+        margin: 0;
+        color: var(--akf-color-text);
+        background: white;
+        font-size: 12pt;
+    }
+
+    .schedule-locations-inner {
+        max-width: none;
+        padding: 0;
+    }
+
+    .schedule-locations h2 {
+        font-size: 22pt;
+        margin-bottom: 12pt;
+    }
+
+    .schedule-locations h3 {
+        font-size: 14pt;
+        margin-bottom: 8pt;
+    }
+
+    .locations-subsection {
+        display: none;
+    }
+}

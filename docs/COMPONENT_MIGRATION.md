@@ -18,9 +18,9 @@ tracked in #6 and #32 remains open until all sections migrate.
 | Section | Component | Status in this PR |
 |---|---|---|
 | `#home` | `Components/Home/HeroSection.razor` | merged in #55 |
-| `#missao-valores` | `Components/Home/MissionValuesSection.razor` | merged in #56 |
-| `#a-historia` | `Components/Home/HistorySection.razor` + `HistoryTimeline.razor` | redesigned, awaiting validation |
-| `#horarios-locais` | `ScheduleLocationsSection.razor` | unchanged |
+| `#missao-valores` | `Components/Home/MissionValuesSection.razor` | redesigned in merged #59 |
+| `#a-historia` | `Components/Home/HistorySection.razor` + `HistoryTimeline.razor` | merged in #57/#58 |
+| `#horarios-locais` | `ScheduleLocationsSection.razor` + `TrainingSchedule.razor` + `TrainingLocationCard.razor` | redesigned, awaiting review |
 | `#saiba-mais` | `ActivitiesSection.razor` | unchanged |
 | `#parceiros` | `PartnersSection.razor` | unchanged |
 | `#contacto` | `ContactSection.razor` | unchanged |
@@ -140,6 +140,58 @@ compare relative geometry, report unmodified cropped screenshots, and compare
 additional captures at a shared integer raster origin (at most half a CSS
 pixel translation for testing only). Require at most 1% changed pixels in
 the aligned captures; the live page is not modified by the test.
+
+## Schedule and training locations — approved redesign
+
+Starting with merged #59, replace the legacy image-based timetable with the
+nine approved sessions in `TrainingScheduleContent.cs` (typed `TrainingSession`,
+`TrainingDiscipline` and `TrainingLocation`). The original times/modalities are
+unchanged; Thursday and Saturday traditional karate move from Pavilhão do
+Ladário to the former primary school near the Junta of Vila Cova da Lixa.
+The other three locations are unchanged. Keep the red background, dark slate
+day headers, light surfaces and original karate/shield/clock/location icons.
+`TrainingIcon.razor` reuses the actual vector paths extracted from the original
+AKF timetable PDF, uniformly scaled into a 24-unit viewBox; no extra icon
+library, asset request, or tracing/replacement. Use one column on mobile,
+two from 560px, three from 800px, and six from 1200px. Filters combine location
+and discipline; the default shows every session in chronological order.
+
+The second subsection has independently expandable `TrainingLocationCard`
+components (two columns from 760px). Button/ARIA state supports keyboard
+activation. No Maps scripts or iframes are rendered at initial load or when all
+cards are closed; expansion creates only that location's lazy iframe, closure
+removes it. The user sees the third-party loading notice before expanding.
+Use the Google Maps Share → Embed a map URLs obtained from the four public
+Google listings, with no paid API, key, backend or map library. Location and
+embed data live in one record each, including Google Place ID/query for the
+external directions link. Three are exact POIs; the new school's **exact
+building remains unconfirmed**. The fourth explicitly embeds the nearby Junta
+as an approximate reference (not a directions link to the training venue).
+When the school pin is confirmed update its name/address as appropriate,
+GooglePlaceId, GoogleMapsQuery, GoogleMapsEmbedUrl, and IsReferenceOnly=false
+in `TrainingScheduleContent.cs`; no markup change is necessary. For future
+updates, replace the iframe src with the URL copied directly from Google Maps.
+
+Replace the old static PDF download with a browser print/Save as PDF action
+for the current filtered timetable (all nine sessions by default), using one
+data source and landscape A4 print CSS. Keep all original image/PDF files
+untouched in the repository as archival assets, but no longer request the
+old timetable graphic or download the outdated PDF from the UI; remove the
+unused download JS reference and implementation. Remove 60 schedule-only legacy
+CSS selectors; retain public #horarios-locais anchor and overall heading.
+This intentional layout/copy change may push following sections vertically;
+earlier sections and all other section dimensions must retain parity.
+
+CI compares six widths and extra responsive edges; verify every original
+session except the approved venue change, four location records, icon paths,
+semantic headings, readability, no clipping or horizontal overflow, filters,
+keyboard/ARIA disclosure, zero Google Maps requests before expansion, one
+request per opened card and iframe removal on close, and actual print CSS/JS
+callback. The network test fulfills the exact external map URLs with an
+isolated deterministic HTML fixture rather than contacting Google from CI.
+It is not a test of Google's live availability; the embed URLs were collected
+from the actual Maps UI. Check all original asset hashes and unchanged
+Hero/Mission/History screenshots, and retain slider and Lighthouse checks.
 
 ## Validation
 
