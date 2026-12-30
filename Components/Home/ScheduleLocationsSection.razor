@@ -9,11 +9,12 @@
 
         <div class="locations-subsection" aria-labelledby="training-locations-title">
             <h3 id="training-locations-title">Locais de treino</h3>
-            <p class="locations-map-notice">Expande um local para carregar o respetivo mapa do Google Maps.</p>
+            <p class="locations-map-notice">Expande uma localidade para carregar os mapas dos respetivos locais de treino.</p>
             <div class="location-grid">
-                @foreach (var location in TrainingScheduleContent.Locations)
+                @foreach (var locality in TrainingScheduleContent.Localities)
                 {
-                    <TrainingLocationCard @key="location.Id" Location="location" />
+                    <TrainingLocalityCard @key="locality" Locality="locality"
+                                          Locations="@(TrainingScheduleContent.Locations.Where(location => location.Locality == locality))" />
                 }
             </div>
         </div>

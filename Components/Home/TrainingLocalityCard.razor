@@ -1,0 +1,31 @@
+<article class="training-locality" data-locality="@Locality">
+    <h4 class="locality-heading">
+        <button type="button" class="locality-toggle" id="@ToggleId" aria-expanded="@(_expanded ? "true" : "false")"
+                aria-controls="@PanelId" @onclick="Toggle">
+            <TrainingIcon Name="pin" />
+            <span class="locality-name">@Locality</span>
+            <AkfIcon Name="chevron-down" Class="locality-chevron" />
+        </button>
+    </h4>
+    <div class="locality-panel" id="@PanelId" role="region" aria-labelledby="@ToggleId" hidden="@(!_expanded)">
+        @if (_expanded)
+        {
+            @* Instantiate the venues and their lazy Google Maps iframes only while this locality is open. *@
+            foreach (var location in Locations)
+            {
+                <TrainingLocationCard @key="location.Id" Location="location" />
+            }
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public string Locality { get; set; } = default!;
+    [Parameter, EditorRequired] public IEnumerable<TrainingLocation> Locations { get; set; } = [];
+
+    private bool _expanded;
+    private string ToggleId => $"locality-{Uri.EscapeDataString(Locality)}-toggle";
+    private string PanelId => $"locality-{Uri.EscapeDataString(Locality)}-maps";
+
+    private void Toggle() => _expanded = !_expanded;
+}
