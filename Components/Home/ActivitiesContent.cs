@@ -20,10 +20,10 @@ internal static class ActivitiesContent
             new("Treinadores com TPTD", true, Array.AsReadOnly(new TechnicalMember[]
             {
                 new("Rui Brochado", 5, "II"),
-                new(Marcio, 3),
-                new("Isabel Teixeira", 3),
-                new(Luis, 2),
-                new("Lara Sousa", 2),
+                new(Marcio, 3, "I"),
+                new("Isabel Teixeira", 3, "I"),
+                new(Luis, 2, "I"),
+                new("Lara Sousa", 2, "I"),
                 new("António Teixeira", 1, "I")
             })),
             new("Restantes membros do Conselho Técnico", false, Array.AsReadOnly(new TechnicalMember[]
