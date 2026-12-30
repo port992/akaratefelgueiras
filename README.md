@@ -1,2 +1,24 @@
 # akaratefelgueiras
 Página web da Associação de Karaté de Felgueiras
+
+## Exportação de horários
+
+O botão de descarga gera um PDF A4 no navegador, a partir de uma fotografia dos
+horários filtrados por localidade e modalidade. Não requer um backend, uma
+janela de impressão, uma API paga ou um PDF estático.
+
+- `Components/Home/TrainingScheduleContent.cs`: fonte única dos dados.
+- `Components/Home/TrainingSchedulePdfHtml.cs`: HTML autónomo e CSS de impressão.
+- `src/Pdf.Abstractions` e `src/Pdf.Peach`: contrato e adaptador PeachPDF
+  0.10.2 reutilizados do projeto curriculum-vitae.
+- `Services/BrowserPdfConverter.cs`: carrega o motor e as fontes locais apenas
+  quando é pedida a exportação; o JS apenas descarrega os bytes gerados em C#.
+- Ao atualizar o motor, sincronizar as entradas `BlazorWebAssemblyLazyLoad`
+  do csproj com a lista de assemblies do serviço e validar o arranque e a descarga.
+- As fontes Liberation Sans WOFF e os avisos de licença acompanham o site em
+  `wwwroot/fonts/` e `wwwroot/licenses/`.
+
+A conversão é feita no browser e pode bloquear brevemente a interface durante
+a composição do PDF. Não são incluídos mapas nem chamadas a fontes externas.
+Os testes de CI abrem o site publicado, validam as combinações dos filtros,
+descarregam PDFs e inspecionam o texto com Poppler.
