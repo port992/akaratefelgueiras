@@ -37,7 +37,7 @@ internal static class ActivitiesContent
         });
 
     internal const string ExecutiveIntroduction =
-        "A direção executiva assegura a gestão da associação. Os três dirigentes possuem o grau académico de mestre.";
+        "A direção executiva assegura a gestão da associação.";
 
     internal static IReadOnlyList<ExecutiveMember> ExecutiveMembers { get; } =
         Array.AsReadOnly(new ExecutiveMember[]
