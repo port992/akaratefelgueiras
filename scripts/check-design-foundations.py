@@ -194,10 +194,22 @@ def verify_schedule_interactions(page, map_requests, profile, output):
         assert root.locator("iframe").count() == 0
 
     # Exercise the actual Blazor click callback but intercept the native dialog in CI.
-    page.evaluate("window.__schedulePrintCalls = 0; window.print = () => { window.__schedulePrintCalls++; };")
-    # Validate that the isolated JS adapter delegates to the browser's print
-    # function, then reset the counter before exercising the actual Razor button.
-    assert page.evaluate("() => { window.akfPrintSchedule(); const calls = window.__schedulePrintCalls; window.__schedulePrintCalls = 0; return calls; }") == 1
+    # Use an explicit function body: evaluating an assignment expression
+    # ending in a function may itself invoke that function in Playwright.
+    # A closure avoids ambiguity with global counters and native print.
+    print_probe = page.evaluate("""() => {
+        let calls = 0;
+        const fakePrint = () => { calls += 1; };
+        Object.defineProperty(window, 'print', {
+            configurable: true, writable: true, value: fakePrint
+        });
+        window.__schedulePrintCalls = () => calls;
+        window.akfPrintSchedule();
+        const result = {calls, installed: window.print === fakePrint};
+        calls = 0;
+        return result;
+    }""")
+    assert print_probe == {"calls": 1, "installed": True}, print_probe
     console_errors = []
     page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
     button = root.get_by_role("button", name="Imprimir / guardar PDF", exact=True)
@@ -205,11 +217,11 @@ def verify_schedule_interactions(page, map_requests, profile, output):
     assert button.evaluate("e => {const b=e.getBoundingClientRect();return b.height>=44 && b.width>=44 && b.left>=0 && b.right<=innerWidth;}"), "Print CTA is clipped or too small"
     button.click()
     try:
-        page.wait_for_function("window.__schedulePrintCalls > 0", timeout=10000)
+        page.wait_for_function("window.__schedulePrintCalls() > 0", timeout=10000)
     except Exception as error:
-        print("PRINT_DIAGNOSTIC", page.evaluate("() => ({calls:window.__schedulePrintCalls, active:document.activeElement?.outerHTML, error:document.querySelector('#blazor-error-ui')?.innerText})"), console_errors, flush=True)
+        print("PRINT_DIAGNOSTIC", page.evaluate("() => ({calls:window.__schedulePrintCalls(), active:document.activeElement?.outerHTML, error:document.querySelector('#blazor-error-ui')?.innerText})"), console_errors, flush=True)
         raise error
-    assert page.evaluate("window.__schedulePrintCalls") == 1
+    assert page.evaluate("() => window.__schedulePrintCalls()") == 1
     page.emulate_media(media="print")
     try:
         assert root.locator(".schedule-session").count() == len(EXPECTED_SESSIONS)
@@ -969,6 +981,13 @@ def main():
         browser = playwright.chromium.launch(executable_path=args.chrome, headless=True,
                                               args=["--disable-dev-shm-usage"])
         try:
+            evidence["startup_preload"] = verify_hero_preload(browser, args.after.resolve())
+            parity = verify_home_section_parity(browser, {"baseline": args.before.resolve(), "candidate": args.after.resolve()}, args.output)
+            evidence["hero_parity"] = parity["hero"]
+            evidence["mission_layout"] = parity["mission"]
+            evidence["history_layout"] = parity["history"]
+            evidence["schedule_layout"] = parity["schedule"]
+            (args.output / "design-layout-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
             for profile in PROFILES:
                 base, old_text, old_img = capture(browser, args.before.resolve(), profile, "baseline", args.output)
                 candidate, new_text, new_img = capture(browser, args.after.resolve(), profile, "candidate", args.output)
@@ -1000,12 +1019,7 @@ def main():
                 evidence[profile]["schedule_height_delta_px"] = shift
                 evidence[profile]["other_section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
-            evidence["startup_preload"] = verify_hero_preload(browser, args.after.resolve())
-            parity = verify_home_section_parity(browser, {"baseline": args.before.resolve(), "candidate": args.after.resolve()}, args.output)
-            evidence["hero_parity"] = parity["hero"]
-            evidence["mission_layout"] = parity["mission"]
-            evidence["history_layout"] = parity["history"]
-            evidence["schedule_layout"] = parity["schedule"]
+
         finally:
             browser.close()
     (args.output / "design-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
