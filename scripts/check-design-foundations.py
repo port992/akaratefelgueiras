@@ -1045,11 +1045,125 @@ def activities_snapshot(page):
     return result
 
 
+PARTNER_LOGOS = [
+    ["IPDJ", "4c47014fa82eac20af853cdd9c4000f0.webp", 617, 159],
+    ["FNKP", "20f2d6b51af1d3f9b778607ec44e986e.webp", 320, 160],
+    ["Câmara Municipal de Felgueiras", "62cd82cda2a48a75f32f866c0d398a48.webp", 503, 230],
+    ["JKA", "e29c4648041d6430fb7374098ecb92a0.webp", 222, 105],
+    ["UKSP", "953704569063fc59c9908e432ebf8208.webp", 228, 306],
+]
+
+
+def partners_snapshot(page):
+    """The reduced-motion layout displays every original logo in a static grid."""
+    result = page.evaluate("""() => {
+        const root = document.querySelector('#parceiros');
+        const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+        const primary = root.querySelector('.partners-list-primary');
+        const clone = root.querySelector('.partners-list-clone');
+        const imgs = [...primary.querySelectorAll('img')];
+        return {
+            section:rect(root), title:root.querySelector('h2').innerText.trim(),
+            label:root.getAttribute('aria-labelledby'), focusTarget:root.tabIndex===-1,
+            logos:imgs.map(e=>[e.alt,e.getAttribute('src').split('/').pop(),
+                +e.getAttribute('width'),+e.getAttribute('height')]),
+            originalLoaded:imgs.every(e=>e.complete && e.naturalWidth>0),
+            originalLazy:imgs.every(e=>e.dataset.originalLoading==='lazy' || e.loading==='lazy'),
+            contain:imgs.every(e=>getComputedStyle(e).objectFit==='contain'),
+            cloneHidden:clone.getAttribute('aria-hidden')==='true' &&
+                getComputedStyle(clone).display==='none' && [...clone.querySelectorAll('img')].every(e=>e.alt===''),
+            copies:clone.querySelectorAll('img').length,
+            controlHidden:getComputedStyle(root.querySelector('.partners-pause')).display==='none',
+            animation:getComputedStyle(root.querySelector('.partners-track')).animationName,
+            background:getComputedStyle(root).backgroundColor,
+            surface:getComputedStyle(root.querySelector('.partners-viewport')).backgroundColor,
+            inlineStyles:root.querySelectorAll('[style]').length+(root.hasAttribute('style')?1:0),
+            overflow:root.scrollWidth>root.clientWidth || document.documentElement.scrollWidth>document.documentElement.clientWidth,
+            allVisible:imgs.every(e=>{
+                const b=e.getBoundingClientRect(),r=primary.getBoundingClientRect();
+                return b.width>0 && b.height>0 && b.left>=r.left-1 && b.right<=r.right+1
+                    && b.top>=r.top-1 && b.bottom<=r.bottom+1;
+            })
+        };
+    }""")
+    assert result["title"] == "Parceiros" and result["label"] == "parceiros-title" and result["focusTarget"], result
+    assert result["logos"] == PARTNER_LOGOS and result["copies"] == len(PARTNER_LOGOS), result
+    assert result["originalLoaded"] and result["originalLazy"] and result["contain"], result
+    assert result["cloneHidden"] and result["controlHidden"] and result["animation"] == "none", result
+    assert result["background"] == "rgb(227, 4, 23)" and result["surface"] == "rgb(255, 255, 255)", result
+    assert not result["overflow"] and result["allVisible"] and result["inlineStyles"] == 0, result
+    return result
+
+
+def verify_partners_motion(page, output, width):
+    """Check actual motion, the loop seam, manual pause, hover and reduced motion."""
+    page.emulate_media(reduced_motion="no-preference")
+    section = page.locator("#parceiros")
+    section.scroll_into_view_if_needed()
+    page.mouse.move(0, 0)
+    page.evaluate("""async () => {
+        const imgs = [...document.querySelectorAll('#parceiros img')];
+        for (const e of imgs) { e.dataset.originalLoading ||= e.loading; e.loading='eager'; }
+        await Promise.all(imgs.map(e=>e.decode()));
+    }""")
+    track = page.locator("#partners-track")
+    button = page.get_by_role("button", name="Pausar carrossel")
+    assert button.is_visible()
+    state = track.evaluate("""e => {
+        const style=getComputedStyle(e), groups=[...e.children], a=groups[0].getBoundingClientRect(), b=groups[1].getBoundingClientRect();
+        return {duration:style.animationDuration, timing:style.animationTimingFunction,
+            iterations:style.animationIterationCount, playState:style.animationPlayState,
+            width:a.width, cloneWidth:b.width, spacing:b.left-a.right, trackWidth:e.getBoundingClientRect().width,
+            viewport:e.parentElement.clientWidth, cloneHidden:groups[1].getAttribute('aria-hidden')==='true',
+            matching:[...groups[0].querySelectorAll('img')].every((img,i)=>
+                img.getAttribute('src')===groups[1].querySelectorAll('img')[i].getAttribute('src'))};
+    }""")
+    assert state["duration"]=="50s" and state["timing"]=="linear" and state["iterations"]=="infinite" and state["playState"]=="running", state
+    assert abs(state["width"]-state["cloneWidth"])<=1 and abs(state["spacing"])<=1, state
+    assert abs(state["trackWidth"]-2*state["width"])<=1 and state["width"]>=state["viewport"], state
+    assert state["cloneHidden"] and state["matching"], state
+    transform = "() => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#partners-track')).transform).m41"
+    x = page.evaluate(transform)
+    page.wait_for_function("(x) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#partners-track')).transform).m41-x)>1",
+                           arg=x, timeout=5000)
+    button.click()
+    page.get_by_role("button", name="Retomar carrossel").wait_for(state="visible")
+    page.wait_for_function("getComputedStyle(document.querySelector('#partners-track')).animationPlayState==='paused'")
+    paused_x=page.evaluate(transform)
+    page.wait_for_timeout(250)
+    assert abs(page.evaluate(transform)-paused_x)<0.5
+    seam = track.evaluate("""e => {
+        const animation=e.getAnimations()[0], duration=animation.effect.getTiming().duration;
+        animation.currentTime=duration-1;
+        const end=e.children[1].getBoundingClientRect().left;
+        animation.currentTime=0;
+        const start=e.children[0].getBoundingClientRect().left;
+        return {end,start,viewport:e.parentElement.getBoundingClientRect().left};
+    }""")
+    assert abs(seam["end"]-seam["start"])<=1 and abs(seam["start"]-seam["viewport"])<=1, seam
+    # Stable image of the normal-motion carousel's starting frame.
+    section.screenshot(path=str(output/f"partners-motion-{width}.png"), animations="allow")
+    page.get_by_role("button", name="Retomar carrossel").press("Enter")
+    page.wait_for_function("getComputedStyle(document.querySelector('#partners-track')).animationPlayState==='running'")
+    x = page.evaluate(transform)
+    page.wait_for_function("(x) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#partners-track')).transform).m41-x)>1",
+                           arg=x, timeout=5000)
+    if page.evaluate("matchMedia('(hover: hover)').matches"):
+        page.locator(".partners-viewport").hover()
+        page.wait_for_function("getComputedStyle(document.querySelector('#partners-track')).animationPlayState==='paused'")
+        page.mouse.move(0, 0)
+        page.wait_for_function("getComputedStyle(document.querySelector('#partners-track')).animationPlayState==='running'")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_function("getComputedStyle(document.querySelector('#partners-track')).animationName==='none'")
+    partners_snapshot(page)
+    return {**state, "seam":seam, "pauseAndResume":True, "reducedMotion":True}
+
+
 def verify_home_section_parity(browser, roots, output):
     """Check all six comparison widths and the three extra responsive edges."""
     servers = {label: serve(root) for label, root in roots.items()}
     keys = ("section", "title", "subtitle", "logo", "image")
-    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}, "activities": {}}
+    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}, "activities": {}, "partners": {}, "partners_motion": {}}
     try:
         for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
                               (1350, 940), (1600, 1000)):
@@ -1068,8 +1182,12 @@ def verify_home_section_parity(browser, roots, output):
                     page.goto(origin + "/", wait_until="domcontentloaded")
                     page.locator("#missao-valores").wait_for(state="visible", timeout=60000)
                     page.evaluate("""async () => {
-                        const images = [...document.querySelectorAll('#home img, #missao-valores img')];
-                        for (const e of images) e.loading = 'eager';
+                        const images = [...document.querySelectorAll('#home img, #missao-valores img, #parceiros img')]
+                            .filter(e=>!e.closest('[aria-hidden="true"]'));
+                        for (const e of images) {
+                            if (e.closest('#parceiros')) e.dataset.originalLoading = e.loading;
+                            e.loading = 'eager';
+                        }
                         await Promise.all(images.map(e => e.decode()));
                         await document.fonts.ready;
                         window.scrollTo({top: 0, behavior:'instant'});
@@ -1098,10 +1216,13 @@ def verify_home_section_parity(browser, roots, output):
                         schedule = schedule_snapshot(page)
                         evidence["schedule"].setdefault(str(width), {})[label] = schedule
                         crop_section(image,schedule["section"],output/f"schedule-{width}-{label}.png")
+                        activities = activities_snapshot(page)
+                        evidence["activities"].setdefault(str(width), {})[label] = activities
+                        crop_section(image,activities["section"],output/f"activities-{width}-{label}.png")
                         if label == "candidate":
-                            activities = activities_snapshot(page)
-                            evidence["activities"][str(width)] = activities
-                            crop_section(image,activities["section"],output/f"activities-{width}-candidate.png")
+                            partners = partners_snapshot(page)
+                            evidence["partners"][str(width)] = partners
+                            crop_section(image,partners["section"],output/f"partners-{width}-candidate.png")
                     verify_mission_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
                     verify_watermark_pixels(output/f"history-{width}-{label}.png",history)
                     capture_history_aligned(page, output/f"history-{width}-{label}-aligned.png")
@@ -1132,16 +1253,29 @@ def verify_home_section_parity(browser, roots, output):
                             schedule = schedule_snapshot(page)
                             evidence["schedule"][str(extra_width)] = {"candidate":schedule}
                             activities = activities_snapshot(page)
-                            evidence["activities"][str(extra_width)] = activities
+                            evidence["activities"][str(extra_width)] = {"candidate":activities}
+                            page.evaluate("""async () => {
+                                await Promise.all([...document.querySelectorAll('#parceiros .partners-list-primary img')].map(e=>e.decode()));
+                            }""")
+                            partners = partners_snapshot(page)
+                            evidence["partners"][str(extra_width)] = partners
                             with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                                 crop_section(image,schedule["section"],output/f"schedule-{extra_width}-candidate.png")
                                 crop_section(image,activities["section"],output/f"activities-{extra_width}-candidate.png")
+                                crop_section(image,partners["section"],output/f"partners-{extra_width}-candidate.png")
+                    if label == "candidate" and width in (412,1350):
+                        evidence["partners_motion"][str(width)] = verify_partners_motion(page, output, width)
+                    assert not errors, (width,label,errors)
                 finally:
                     context.close()
             schedule_pair = evidence["schedule"][str(width)]
             assert schedule_pair["baseline"] == schedule_pair["candidate"], (width, schedule_pair)
             schedule_pair["visual"] = compare_images(output/f"schedule-{width}-baseline.png",output/f"schedule-{width}-candidate.png")
             assert schedule_pair["visual"]["changed_pixels_percent"] is not None and schedule_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,schedule_pair["visual"])
+            activities_pair = evidence["activities"][str(width)]
+            assert activities_pair["baseline"] == activities_pair["candidate"], (width, activities_pair)
+            activities_pair["visual"] = compare_images(output/f"activities-{width}-baseline.png",output/f"activities-{width}-candidate.png")
+            assert activities_pair["visual"]["changed_pixels_percent"] is not None and activities_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,activities_pair["visual"])
             mission_pair = evidence["mission"][str(width)]
             base,candidate = mission_pair["baseline"],mission_pair["candidate"]
             assert base["paragraphs"] == candidate["paragraphs"], (width,"Mission editorial content changed")
@@ -1229,6 +1363,8 @@ def main():
             evidence["history_layout"] = parity["history"]
             evidence["schedule_layout"] = parity["schedule"]
             evidence["activities_layout"] = parity["activities"]
+            evidence["partners_layout"] = parity["partners"]
+            evidence["partners_motion"] = parity["partners_motion"]
             (args.output / "design-layout-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
             for profile in PROFILES:
                 base, old_text, old_img = capture(browser, args.before.resolve(), profile, "baseline", args.output)
@@ -1244,21 +1380,22 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # Saiba mais is the only intentional visual/copy change.
-                # Later sections may shift by its height delta, not resize.
-                assert evidence[profile]["visible_copy_changed_sections"] == ["saiba-mais"], evidence[profile]
+                # Partners is the only intentional visual change. The heading and
+                # all other visible copy remain unchanged in reduced-motion mode.
+                # The contact section may shift by the partners height delta.
+                assert evidence[profile]["visible_copy_changed_sections"] == [], evidence[profile]
                 old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
-                shift = new_rects["saiba-mais"]["height"] - old_rects["saiba-mais"]["height"]
+                shift = new_rects["parceiros"]["height"] - old_rects["parceiros"]["height"]
                 deltas = {}
                 for index, name in enumerate(SECTIONS):
-                    if name == "saiba-mais":
+                    if name == "parceiros":
                         continue
                     a, b = old_rects[name], new_rects[name]
                     deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
                                        abs(a["height"] - b["height"]),
-                                       abs(b["y"] - a["y"] - (shift if index > 4 else 0)))
+                                       abs(b["y"] - a["y"] - (shift if index > 5 else 0)))
                 assert max(deltas.values()) <= 2, (profile, deltas)
-                evidence[profile]["activities_height_delta_px"] = shift
+                evidence[profile]["partners_height_delta_px"] = shift
                 evidence[profile]["other_section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
 

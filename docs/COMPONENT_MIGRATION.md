@@ -218,6 +218,31 @@ required copy, layout, readable text and absence of clipping, and compares
 schedule layout/screenshots against the merged baseline in addition to the
 earlier sections. Following sections may shift by the new section height.
 
+## Partners — continuous logo carousel
+
+Following merged #62, move the generated `#parceiros` markup into
+`PartnersSection.razor` and scoped CSS. Preserve the red section, white logo
+surface, heading/anchor, all five original logos (IPDJ, FNKP, Município de
+Felgueiras, JKA, UKSP) and the existing UKSP responsive variant. Source,
+alternative text and intrinsic image dimensions are maintained in
+`PartnersContent.cs`. No new logos, links, libraries or external requests.
+
+The CSS-only transform animation advances one complete list every 50
+seconds. Two equal consecutive lists provide a seamless loop, with a
+minimum group width covering the viewport on large displays. The duplicate
+group is excluded from assistive technology. Images are lazy-loaded,
+contained without cropping and have reserved layout dimensions. A native
+keyboard-operable Blazor button pauses or resumes the animation; desktop
+pointer hover also pauses it. Respect `prefers-reduced-motion` with a
+static responsive grid of all original logos, hiding the duplicate list
+and unnecessary pause button.
+
+Remove the 105 partner-only generated CSS rules. Check all original asset
+hashes, static and animated modes, responsive containment, preserved section
+copy, exact loop seam, keyboard pause/resume and hover behaviour in CI.
+The preceding sections retain their copy, geometry and visual parity;
+only the contact section may shift vertically with the partners section.
+
 ## Validation
 
 CI builds both revisions, checks original published asset hashes, existing

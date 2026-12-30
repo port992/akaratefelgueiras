@@ -1,0 +1,126 @@
+.partners-section {
+    position: relative;
+    margin-top: -1px;
+    background: var(--akf-color-red);
+    color: var(--akf-color-white);
+    font: 400 16px/1.5 var(--akf-font-family);
+}
+
+.partners-shell {
+    max-width: var(--akf-layout-max-width);
+    margin-inline: auto;
+    padding: clamp(36px, 5vw, 72px) var(--akf-layout-gutter);
+}
+
+.partners-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 24px;
+    margin-bottom: clamp(20px, 2.5vw, 32px);
+}
+
+.partners-header h2 {
+    margin: 0;
+    font: var(--akf-font-weight-bold) clamp(28px, 3.4vw, 44px)/1.15 var(--akf-font-family);
+}
+
+.partners-pause {
+    min-height: 44px;
+    min-width: 174px;
+    padding: 8px 14px;
+    color: var(--akf-color-white);
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font: var(--akf-font-weight-semibold) 16px/1.4 var(--akf-font-family);
+    cursor: pointer;
+}
+
+.partners-pause:hover {
+    background: var(--akf-color-white);
+    color: var(--akf-color-red);
+}
+
+.partners-pause:focus-visible {
+    outline: 2px solid var(--akf-color-focus-light);
+    outline-offset: 3px;
+}
+
+.partners-viewport {
+    overflow: hidden;
+    background: var(--akf-color-white);
+    border-radius: 8px;
+}
+
+.partners-track {
+    display: flex;
+    width: max-content;
+    animation: partners-scroll 50s linear infinite;
+}
+
+.partners-list {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    min-width: min(100vw, var(--akf-layout-max-width));
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.partners-item {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: clamp(164px, 23vw, 280px);
+    height: clamp(112px, 12vw, 154px);
+    padding: clamp(16px, 2vw, 24px);
+}
+
+.partners-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+@keyframes partners-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+.partners-viewport[data-paused="true"] .partners-track {
+    animation-play-state: paused;
+}
+
+@media (hover: hover) {
+    .partners-viewport:hover .partners-track {
+        animation-play-state: paused;
+    }
+}
+
+/* No motion: show every logo in a responsive grid, with no duplicate content. */
+@media (prefers-reduced-motion: reduce) {
+    .partners-pause,
+    .partners-list-clone {
+        display: none;
+    }
+
+    .partners-track {
+        display: block;
+        width: auto;
+        animation: none;
+    }
+
+    .partners-list-primary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+        min-width: 0;
+    }
+
+    .partners-item {
+        width: 100%;
+    }
+}
