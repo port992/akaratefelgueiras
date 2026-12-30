@@ -2,7 +2,7 @@ namespace AKarateFelgueiras.Components.Home;
 
 // Single source of truth for the timetable, location cards, and printable view.
 // To update a map, use Google Maps > Partilhar > Incorporar um mapa; copy the
-// iframe's src URL. Keep the query and Place ID in sync with that same point.
+// iframe's src URL. Keep the query and (when known) Place ID in sync with that point.
 internal static class TrainingScheduleContent
 {
     private const string FelgueirasSchool = "escola-secundaria";
@@ -15,22 +15,19 @@ internal static class TrainingScheduleContent
         new(FelgueirasSchool, "Escola Secundária de Felgueiras",
             "Av. Dr. Manuel de Faria e Sousa, 4610-178 Felgueiras",
             "ChIJhYFmKr7rJA0R2PzzAFcv0oY", "Escola Secundária de Felgueiras",
-            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2994.771945542803!2d-8.201069300000002!3d41.357310399999996!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24ebbe2a668185%3A0x86d22f5700f3fcd8!2sEscola%20Secund%C3%A1ria%20de%20Felgueiras!5e0!3m2!1spt-PT!2spt!4v1798633202495!5m2!1spt-PT!2spt"),
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2994.7661920311193!2d-8.203040264110863!3d41.35743544403096!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24ebbe2a668185%3A0x86d22f5700f3fcd8!2sEscola%20Secund%C3%A1ria%20de%20Felgueiras!5e0!3m2!1spt-PT!2spt!4v1798637434097!5m2!1spt-PT!2spt"),
         new(Horus, "Ginásio Hórus",
             "Av. Dr. Leonardo Coimbra, 8, 4610-105 Felgueiras",
             "ChIJ-V61GpbrJA0RxOX4KGejLZU", "Hórus Ginásio Health Club, Felgueiras",
-            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2994.4979979531013!2d-8.2002128!3d41.3632639!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24eb961ab55ef9%3A0x952da36728f8e5c4!2sH%C3%B3rus%20Gin%C3%A1sio%20Health%20Club!5e0!3m2!1spt-PT!2spt!4v1798633217089!5m2!1spt-PT!2spt"),
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4753.513352958665!2d-8.201272042128357!3d41.362661340270456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24eb961ab55ef9%3A0x952da36728f8e5c4!2sH%C3%B3rus%20Gin%C3%A1sio%20Health%20Club!5e0!3m2!1spt-PT!2spt!4v1798637170331!5m2!1spt-PT!2spt"),
         new(GymnoLixa, "Ginásio GymnoLixa",
             "Largo do Terreiro, 54, R/C Cave, 4615-687 Lixa",
             "ChIJwfMv69rrJA0RQYdBbgvRQ_U", "Gymnolixa Ginásio, Lixa",
-            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2996.3003642765148!2d-8.143227099999999!3d41.3240815!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24ebdaeb2ff3c1%3A0xf543d10b6e418741!2sGymnolixa%20Gin%C3%A1sio!5e0!3m2!1spt-PT!2spt!4v1798633233348!5m2!1spt-PT!2spt"),
-        // TODO: replace the reference point with the confirmed school address,
-        // school Place ID/query/embedding URL, then set IsReferenceOnly to false.
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d23973.133921605648!2d-8.141365466137703!3d41.316656752533625!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24ebdaeb2ff3c1%3A0xf543d10b6e418741!2sGymnolixa%20Gin%C3%A1sio!5e0!3m2!1spt-PT!2spt!4v1798637261120!5m2!1spt-PT!2spt"),
         new(VilaCovaSchool, "Antiga Escola Primária de Vila Cova da Lixa",
-            "Vila Cova da Lixa, junto à Junta de Freguesia",
-            "ChIJb-wSL5XqJA0RlLW6uwmj4AU", "Junta de Freguesia de Vila Cova da Lixa",
-            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2995.8360838611516!2d-8.1548499!3d41.3341776!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24ea952f12ec6f%3A0x5e0a309bbbab594!2sJunta%20de%20Freguesia%20de%20Vila%20Cova%20da%20Lixa!5e0!3m2!1spt-PT!2spt!4v1798633249604!5m2!1spt-PT!2spt",
-            IsReferenceOnly: true)
+            "Rua da Boavista 160, Vila Cova da Lixa",
+            null, "Rua da Boavista 160, Vila Cova da Lixa",
+            "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2995.8592821124353!2d-8.157701087849649!3d41.33367318592728!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24eaeacc7856f7%3A0x21688974e1a4ae43!2sRua%20da%20Boavista%20160%2C%20Vila%20Cova%20da%20Lixa!5e0!3m2!1spt-PT!2spt!4v1798637395143!5m2!1spt-PT!2spt")
     ]);
 
     internal static IReadOnlyList<TrainingSession> Sessions { get; } = Array.AsReadOnly<TrainingSession>(

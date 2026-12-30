@@ -4,7 +4,7 @@ public sealed record TrainingLocation(
     string Id,
     string Name,
     string Address,
-    string GooglePlaceId,
+    string? GooglePlaceId,
     string GoogleMapsQuery,
     string GoogleMapsEmbedUrl,
     bool IsReferenceOnly = false)
@@ -14,10 +14,12 @@ public sealed record TrainingLocation(
         get
         {
             var query = Uri.EscapeDataString(GoogleMapsQuery);
-            var placeId = Uri.EscapeDataString(GooglePlaceId);
+            var placeIdParameter = string.IsNullOrWhiteSpace(GooglePlaceId)
+                ? string.Empty
+                : $"&{(IsReferenceOnly ? "query" : "destination")}_place_id={Uri.EscapeDataString(GooglePlaceId)}";
             return IsReferenceOnly
-                ? $"https://www.google.com/maps/search/?api=1&query={query}&query_place_id={placeId}"
-                : $"https://www.google.com/maps/dir/?api=1&destination={query}&destination_place_id={placeId}";
+                ? $"https://www.google.com/maps/search/?api=1&query={query}{placeIdParameter}"
+                : $"https://www.google.com/maps/dir/?api=1&destination={query}{placeIdParameter}";
         }
     }
 
