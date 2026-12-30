@@ -987,6 +987,7 @@ def activities_snapshot(page):
                     e.querySelector('.team-member-dan').innerText.trim(),
                     e.querySelector('.team-member-grade')?.innerText.trim() ?? null])
             })),
+            executiveIntroduction:root.querySelector('.executive-board > p').innerText.trim(),
             executive:[...root.querySelectorAll('.executive-members li')].map(e=>[
                 e.querySelector('.executive-role').innerText.trim(), e.querySelector('.executive-name').innerText.trim()]),
             paths:[...root.querySelectorAll('.approach-paths h4')].map(e=>e.innerText.trim()),
@@ -1016,10 +1017,11 @@ def activities_snapshot(page):
             ["Rafael Teixeira","1.º Dan",None],["Manuel Barbosa","1.º Dan",None],
             ["Luis Teixeira","1.º Dan",None]]}
     ], result
+    assert result["executiveIntroduction"] == "A direção executiva assegura a gestão da associação.", result
     assert result["executive"] == [["Presidente","Eng. Márcio Teixeira"],
         ["Secretário","Eng. Luis Brochado"],["Tesoureiro","Dr. Rafael Teixeira"]], result
     assert result["paths"] == ["Karaté tradicional","Competição","Tradição e competição"], result
-    for phrase in ("grau académico de mestre", "desde o cinto branco até ao cinto negro",
+    for phrase in ("desde o cinto branco até ao cinto negro",
                    "perseverança, a resiliência", "transporte para as provas do calendário desportivo",
                    "de acordo com a disponibilidade e o número de atletas inscritos", "melhoria contínua",
                    "horizonte inatingível", "Acompanhamento especializado", "filosofia da JKA"):

@@ -201,9 +201,9 @@ palette, but use semantic headings, lists, scoped CSS and normal CSS-pixel
 typography. The full-width team card separates the six TPTD holders from the
 five other technical council members and the executive board. Rui
 Brochado has Grade II; Márcio Teixeira, Isabel Teixeira, Luis Brochado, Lara
-Sousa and António Teixeira have Grade I, as confirmed by the AKF. All
-three executive members have a master's degree. No portraits or additional
-assets are required.
+Sousa and António Teixeira have Grade I, as confirmed by the AKF. Keep
+the executive introduction concise, followed by the three existing roles and
+names. No portraits or additional assets are required.
 
 Keep names, Dan, TPTD grouping, executive roles and approach pathways in
 `ActivitiesContent.cs`. The two lower cards are side-by-side from 960px,
