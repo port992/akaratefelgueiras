@@ -1,0 +1,25 @@
+# Provider downloads, local state and generated plans
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Credentials and local input configuration
+*.tfvars
+*.tfvars.json
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Versioned non-secret examples
+!.env.example
+!*.tfvars.example
+# Keep .terraform.lock.hcl tracked.
