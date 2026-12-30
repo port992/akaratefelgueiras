@@ -45,5 +45,5 @@ public sealed class BrowserPdfConverter(HttpClient http, LazyAssemblyLoader load
     // Do not JIT the method referencing the lazy adapter before the assemblies are available.
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static Task<byte[]> RenderAsync(string html, byte[][] fonts, CancellationToken cancellationToken)
-        => new PeachHtmlToPdfConverter(fonts).ConvertAsync(html, cancellationToken);
+        => new PeachHtmlToPdfConverter(fonts, landscape: true).ConvertAsync(html, cancellationToken);
 }
