@@ -193,6 +193,31 @@ It is not a test of Google's live availability; the embed URLs were collected
 from the actual Maps UI. Check all original asset hashes and unchanged
 Hero/Mission/History screenshots, and retain slider and Lighthouse checks.
 
+## Saiba mais — team, athletes and approach
+
+Following merged #60, the three institutional cards are now separate from
+the generated legacy markup. Keep #saiba-mais and the slate/light/red AKF
+palette, but use semantic headings, lists, scoped CSS and normal CSS-pixel
+typography. The full-width team card separates the six TPTD holders from the
+five other technical council members and the executive board. Only Rui
+Brochado (Grade II) and António Teixeira (Grade I) have an explicitly supplied
+coaching grade; no grade is inferred for the other four TPTD holders. All
+three executive members have a master's degree. No portraits or additional
+assets are required.
+
+Keep names, Dan, TPTD grouping, executive roles and approach pathways in
+`ActivitiesContent.cs`. The two lower cards are side-by-side from 960px,
+and stacked on smaller screens. Technical groups use two columns from
+760px; the technical council and executive board are side-by-side from
+1100px. Explain continuous training from white belt to black belt and
+beyond, transport to calendar events subject to availability and number
+registered, and the traditional, competitive and integrated JKA pathways.
+Remove only the 285 Saiba mais legacy style rules; retain other sections and
+all original assets. CI checks the names, ranks, roles, explicit grades,
+required copy, layout, readable text and absence of clipping, and compares
+schedule layout/screenshots against the merged baseline in addition to the
+earlier sections. Following sections may shift by the new section height.
+
 ## Validation
 
 CI builds both revisions, checks original published asset hashes, existing

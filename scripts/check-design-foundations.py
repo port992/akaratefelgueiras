@@ -963,11 +963,91 @@ def compare_shifted_history(before, after):
     assert abs(old["painted_pixels_percent"] - new["painted_pixels_percent"]) < 1
 
 
+def activities_snapshot(page):
+    result = page.evaluate("""() => {
+        const root = document.querySelector('#saiba-mais');
+        const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+        const cards = [...root.querySelectorAll('article')];
+        const groups = [...root.querySelectorAll('.technical-group')];
+        const text = [...root.querySelectorAll('h2,h3,h4,h5,p,.team-member-name,.team-member-dan,.team-member-grade,.executive-role,.executive-name')];
+        const clipped = text.some(e => {
+            const range = document.createRange(); range.selectNodeContents(e);
+            const b = e.getBoundingClientRect();
+            return [...range.getClientRects()].some(r=>r.left<b.left-1 || r.right>b.right+1 || r.top<b.top-2 || r.bottom>b.bottom+2);
+        });
+        return {
+            section:rect(root), title:root.querySelector('h2').innerText.trim(),
+            label:root.getAttribute('aria-labelledby'), focusTarget:root.tabIndex===-1,
+            headings:cards.map(e=>e.querySelector('h3').innerText.trim()),
+            teamHeadings:[...cards[0].querySelectorAll('h4')].map(e=>e.innerText.trim()),
+            groups:groups.map(g=>({
+                tptd:g.dataset.tptd, title:g.querySelector('h5').innerText.trim(),
+                members:[...g.querySelectorAll('.team-member')].map(e=>[
+                    e.querySelector('.team-member-name').innerText.trim(),
+                    e.querySelector('.team-member-dan').innerText.trim(),
+                    e.querySelector('.team-member-grade')?.innerText.trim() ?? null])
+            })),
+            executive:[...root.querySelectorAll('.executive-members li')].map(e=>[
+                e.querySelector('.executive-role').innerText.trim(), e.querySelector('.executive-name').innerText.trim()]),
+            paths:[...root.querySelectorAll('.approach-paths h4')].map(e=>e.innerText.trim()),
+            copy:root.innerText.trim(), cards:cards.map(rect),
+            teamColumns:getComputedStyle(root.querySelector('.team-layout')).gridTemplateColumns.split(' ').length,
+            technicalColumns:getComputedStyle(root.querySelector('.technical-groups')).gridTemplateColumns.split(' ').length,
+            executiveColumns:getComputedStyle(root.querySelector('.executive-members')).gridTemplateColumns.split(' ').length,
+            lowerColumns:getComputedStyle(root.querySelector('.activities-grid')).gridTemplateColumns.split(' ').length,
+            minTextSize:Math.min(...text.map(e=>parseFloat(getComputedStyle(e).fontSize))),
+            clipped, allVisible:text.every(e=>e.getBoundingClientRect().width>0 && e.getBoundingClientRect().height>0),
+            inlineStyles:root.querySelectorAll('[style]').length+(root.hasAttribute('style')?1:0),
+            background:getComputedStyle(root).backgroundColor,
+            overflow:root.scrollWidth>root.clientWidth || document.documentElement.scrollWidth>document.documentElement.clientWidth
+        };
+    }""")
+    width = page.viewport_size["width"]
+    assert result["title"] == "Saiba mais" and result["label"] == "saiba-mais-title" and result["focusTarget"], result
+    assert result["headings"] == ["A nossa equipa", "Os nossos atletas", "A nossa abordagem"], result
+    assert result["teamHeadings"] == ["Conselho Técnico", "Direção executiva"], result
+    assert result["groups"] == [
+        {"tptd":"true","title":"Treinadores com TPTD","members":[
+            ["Rui Brochado","5.º Dan","Grau II"],["Márcio Teixeira","3.º Dan",None],
+            ["Isabel Teixeira","3.º Dan",None],["Luis Brochado","2.º Dan",None],
+            ["Lara Sousa","2.º Dan",None],["António Teixeira","1.º Dan","Grau I"]]},
+        {"tptd":"false","title":"Restantes membros do Conselho Técnico","members":[
+            ["Adrião Costa","4.º Dan",None],["Carlos Rodrigues","1.º Dan",None],
+            ["Rafael Teixeira","1.º Dan",None],["Manuel Barbosa","1.º Dan",None],
+            ["Luis Teixeira","1.º Dan",None]]}
+    ], result
+    assert result["executive"] == [["Presidente","Eng. Márcio Teixeira"],
+        ["Secretário","Eng. Luis Brochado"],["Tesoureiro","Dr. Rafael Teixeira"]], result
+    assert result["paths"] == ["Karaté tradicional","Competição","Tradição e competição"], result
+    for phrase in ("grau académico de mestre", "desde o cinto branco até ao cinto negro",
+                   "perseverança, a resiliência", "transporte para as provas do calendário desportivo",
+                   "de acordo com a disponibilidade e o número de atletas inscritos", "melhoria contínua",
+                   "horizonte inatingível", "Acompanhamento especializado", "filosofia da JKA"):
+        assert phrase in result["copy"], (width, phrase, result["copy"])
+    assert result["teamColumns"] == (2 if width >= 1100 else 1), result
+    assert result["technicalColumns"] == (2 if width >= 760 else 1), result
+    assert result["executiveColumns"] == (3 if 760 <= width < 1100 else 1), result
+    assert result["lowerColumns"] == (2 if width >= 960 else 1), result
+    team, athletes, approach = result["cards"]
+    assert team["y"] + team["height"] <= athletes["y"] and abs(team["x"] - athletes["x"]) <= 1, result
+    if width >= 960:
+        assert abs(athletes["y"] - approach["y"]) <= 1 and abs(athletes["width"] - approach["width"]) <= 1, result
+        assert athletes["x"] + athletes["width"] < approach["x"], result
+        assert abs(team["x"] + team["width"] - approach["x"] - approach["width"]) <= 1, result
+    else:
+        assert athletes["y"] + athletes["height"] <= approach["y"], result
+        assert abs(team["width"] - athletes["width"]) <= 1 and abs(team["width"] - approach["width"]) <= 1, result
+    assert result["minTextSize"] >= 16 and result["allVisible"], result
+    assert not result["clipped"] and not result["overflow"] and result["inlineStyles"] == 0, result
+    assert result["background"] == "rgb(39, 50, 74)", result
+    return result
+
+
 def verify_home_section_parity(browser, roots, output):
     """Check all six comparison widths and the three extra responsive edges."""
     servers = {label: serve(root) for label, root in roots.items()}
     keys = ("section", "title", "subtitle", "logo", "image")
-    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}}
+    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}, "activities": {}}
     try:
         for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
                               (1350, 940), (1600, 1000)):
@@ -1013,10 +1093,13 @@ def verify_home_section_parity(browser, roots, output):
                     with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                         for name,result in (("hero",hero),("mission",mission),("history",history)):
                             crop_section(image,result["section"],output/f"{name}-{width}-{label}.png")
+                        schedule = schedule_snapshot(page)
+                        evidence["schedule"].setdefault(str(width), {})[label] = schedule
+                        crop_section(image,schedule["section"],output/f"schedule-{width}-{label}.png")
                         if label == "candidate":
-                            schedule = schedule_snapshot(page)
-                            evidence["schedule"][str(width)] = schedule
-                            crop_section(image,schedule["section"],output/f"schedule-{width}-candidate.png")
+                            activities = activities_snapshot(page)
+                            evidence["activities"][str(width)] = activities
+                            crop_section(image,activities["section"],output/f"activities-{width}-candidate.png")
                     verify_mission_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
                     verify_watermark_pixels(output/f"history-{width}-{label}.png",history)
                     capture_history_aligned(page, output/f"history-{width}-{label}-aligned.png")
@@ -1045,11 +1128,18 @@ def verify_home_section_parity(browser, roots, output):
                                 verify(output/f"{name}-{extra_width}-candidate.png",result)
                                 print(name.upper()+"_LAYOUT",extra_width,json.dumps(result,ensure_ascii=False),flush=True)
                             schedule = schedule_snapshot(page)
-                            evidence["schedule"][str(extra_width)] = schedule
+                            evidence["schedule"][str(extra_width)] = {"candidate":schedule}
+                            activities = activities_snapshot(page)
+                            evidence["activities"][str(extra_width)] = activities
                             with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                                 crop_section(image,schedule["section"],output/f"schedule-{extra_width}-candidate.png")
+                                crop_section(image,activities["section"],output/f"activities-{extra_width}-candidate.png")
                 finally:
                     context.close()
+            schedule_pair = evidence["schedule"][str(width)]
+            assert schedule_pair["baseline"] == schedule_pair["candidate"], (width, schedule_pair)
+            schedule_pair["visual"] = compare_images(output/f"schedule-{width}-baseline.png",output/f"schedule-{width}-candidate.png")
+            assert schedule_pair["visual"]["changed_pixels_percent"] is not None and schedule_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,schedule_pair["visual"])
             mission_pair = evidence["mission"][str(width)]
             base,candidate = mission_pair["baseline"],mission_pair["candidate"]
             assert base["paragraphs"] == candidate["paragraphs"], (width,"Mission editorial content changed")
@@ -1136,6 +1226,7 @@ def main():
             evidence["mission_layout"] = parity["mission"]
             evidence["history_layout"] = parity["history"]
             evidence["schedule_layout"] = parity["schedule"]
+            evidence["activities_layout"] = parity["activities"]
             (args.output / "design-layout-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
             for profile in PROFILES:
                 base, old_text, old_img = capture(browser, args.before.resolve(), profile, "baseline", args.output)
@@ -1151,21 +1242,21 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # Schedule/locations is the only intentional visual/copy change.
+                # Saiba mais is the only intentional visual/copy change.
                 # Later sections may shift by its height delta, not resize.
-                assert evidence[profile]["visible_copy_changed_sections"] == ["horarios-locais"], evidence[profile]
+                assert evidence[profile]["visible_copy_changed_sections"] == ["saiba-mais"], evidence[profile]
                 old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
-                shift = new_rects["horarios-locais"]["height"] - old_rects["horarios-locais"]["height"]
+                shift = new_rects["saiba-mais"]["height"] - old_rects["saiba-mais"]["height"]
                 deltas = {}
                 for index, name in enumerate(SECTIONS):
-                    if name == "horarios-locais":
+                    if name == "saiba-mais":
                         continue
                     a, b = old_rects[name], new_rects[name]
                     deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
                                        abs(a["height"] - b["height"]),
-                                       abs(b["y"] - a["y"] - (shift if index > 3 else 0)))
+                                       abs(b["y"] - a["y"] - (shift if index > 4 else 0)))
                 assert max(deltas.values()) <= 2, (profile, deltas)
-                evidence[profile]["schedule_height_delta_px"] = shift
+                evidence[profile]["activities_height_delta_px"] = shift
                 evidence[profile]["other_section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
 

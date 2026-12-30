@@ -1,0 +1,31 @@
+<section id="saiba-mais" class="activities-section" tabindex="-1" aria-labelledby="saiba-mais-title">
+    <div class="activities-shell">
+        <h2 id="saiba-mais-title">Saiba mais</h2>
+
+        <TeamCard />
+
+        <div class="activities-grid">
+            <article class="activities-card athletes-card" aria-labelledby="athletes-title">
+                <h3 id="athletes-title">Os nossos atletas</h3>
+                <p>@ActivitiesContent.AthletesIntroduction</p>
+                <div class="athletes-transport">
+                    <h4>Participação em provas</h4>
+                    <p>@ActivitiesContent.AthletesTransport</p>
+                </div>
+            </article>
+            <article class="activities-card approach-card" aria-labelledby="approach-title">
+                <h3 id="approach-title">A nossa abordagem</h3>
+                <p>@ActivitiesContent.ApproachIntroduction</p>
+                <ul class="approach-paths">
+                    @foreach (var path in ActivitiesContent.ApproachPaths)
+                    {
+                        <li>
+                            <h4>@path.Title</h4>
+                            <p>@path.Description</p>
+                        </li>
+                    }
+                </ul>
+            </article>
+        </div>
+    </div>
+</section>
