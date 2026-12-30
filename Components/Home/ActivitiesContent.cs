@@ -20,7 +20,7 @@ internal static class ActivitiesContent
         {
             new("Treinadores com TPTD", true, Array.AsReadOnly(new TechnicalMember[]
             {
-                new(Rui, 5, "II"),
+                new(Rui, 6, "II"),
                 new(Marcio, 3, "I"),
                 new("Isabel Teixeira", 3, "I"),
                 new(Luis, 2, "I"),

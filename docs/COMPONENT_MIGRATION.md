@@ -200,7 +200,7 @@ the generated legacy markup. Keep #saiba-mais and the slate/light/red AKF
 palette, but use semantic headings, lists, scoped CSS and normal CSS-pixel
 typography. The full-width team card separates the six TPTD holders from the
 five other technical council members and the executive board. Rui
-Brochado has Grade II; Márcio Teixeira, Isabel Teixeira, Luis Brochado, Lara
+Brochado has 6th Dan and Grade II; Márcio Teixeira, Isabel Teixeira, Luis Brochado, Lara
 Sousa and António Teixeira have Grade I, as confirmed by the AKF. Keep
 the executive introduction concise, followed by the three existing roles and
 names. Below the treasurer, show Sensei Rui Brochado as President of the
