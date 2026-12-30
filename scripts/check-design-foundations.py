@@ -94,8 +94,8 @@ def schedule_snapshot(page):
         const root = document.querySelector('#horarios-locais');
         const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
         const sessions = [...root.querySelectorAll('.schedule-session')];
-        const cards = [...root.querySelectorAll('.training-location')];
-        const text = [...root.querySelectorAll('.schedule-session strong,.schedule-session-time span,.schedule-session-location span,.location-address,.location-name,.location-reference-note')];
+        const cards = [...root.querySelectorAll('.training-locality')];
+        const text = [...root.querySelectorAll('.schedule-session strong,.schedule-session-time span,.schedule-session-location span,.locality-name')];
         const controls = [...root.querySelectorAll('button,select')];
         const clipped = text.some(e => {
             const range=document.createRange(); range.selectNodeContents(e);
@@ -111,15 +111,14 @@ def schedule_snapshot(page):
                 ...[...e.querySelectorAll('time')].map(t=>t.dateTime),e.dataset.location]),
             sessionLocations:sessions.map(e=>e.querySelector('.schedule-session-location span').innerText.trim()),
             days:[...root.querySelectorAll('.schedule-day h4')].map(e=>e.innerText.trim()),
-            locations:cards.map(e=>[e.dataset.location,e.querySelector('.location-name').innerText.trim()]),
+            localities:cards.map(e=>[e.dataset.locality,e.querySelector('.locality-name').innerText.trim()]),
             columns:getComputedStyle(root.querySelector('.schedule-week')).gridTemplateColumns.split(' ').length,
             locationColumns:getComputedStyle(root.querySelector('.location-grid')).gridTemplateColumns.split(' ').length,
             allCollapsed:cards.every(e=>{
                 const b=e.querySelector('button');const p=document.getElementById(b.getAttribute('aria-controls'));
                 return b.getAttribute('aria-expanded')==='false' && p?.hidden;
             }),
-            referenceCount:root.querySelectorAll('.location-reference-note').length,
-            schoolAddress:root.querySelector('[data-location="escola-vila-cova"].training-location .location-address').innerText.trim(),
+            venuesMounted:root.querySelectorAll('.training-location').length,
             iframes:root.querySelectorAll('iframe').length,
             originalArt:!!root.querySelector('img[src*="d4b1ae05e7965609cea6a1edfbe62e69"]'),
             icons:root.querySelectorAll('.training-icon').length,
@@ -137,14 +136,12 @@ def schedule_snapshot(page):
     assert result["subheadings"] == ["Horários", "Locais de treino"], result
     assert result["sessions"] == [list(s) for s in EXPECTED_SESSIONS], result
     assert result["sessionLocations"] == [EXPECTED_LOCATIONS[s[-1]] for s in EXPECTED_SESSIONS], result
-    assert result["locations"] == [list(l) for l in EXPECTED_LOCATIONS.items()], result
+    assert result["localities"] == [[city, city] for city in EXPECTED_LOCALITIES], result
     assert result["days"] == ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"], result
     assert result["columns"] == (6 if width >= 1200 else 3 if width >= 800 else 2 if width >= 560 else 1), result
-    assert result["locationColumns"] == (2 if width >= 760 else 1), result
-    assert result["allCollapsed"] and result["iframes"] == 0 and not result["originalArt"], result
-    assert result["referenceCount"] == 0, result
-    assert result["schoolAddress"] == "Rua da Boavista 160, Vila Cova da Lixa", result
-    assert result["icons"] == 31 and result["iconShapes"] == 4 and result["iconDecorative"], result
+    assert result["locationColumns"] == 1, result
+    assert result["allCollapsed"] and result["iframes"] == 0 and result["venuesMounted"] == 0 and not result["originalArt"], result
+    assert result["icons"] == 29 and result["iconShapes"] == 4 and result["iconDecorative"], result
     assert result["iconColor"] == result["background"] == "rgb(227, 4, 23)", result
     assert result["minTextSize"] >= 16 and result["minControlHeight"] >= 44 and not result["clipped"] and not result["overflow"], result
     return result
@@ -176,7 +173,8 @@ def verify_schedule_interactions(page, map_requests, profile, output):
                 ]);
                 return JSON.stringify(rows) === JSON.stringify(expected);
             }""", arg=expected)
-            assert root.locator(".training-location").count() == 4
+            assert root.locator(".training-locality").count() == 2
+            assert root.locator(".training-location").count() == 0 and not map_requests
             if not expected:
                 root.get_by_text("Não existem treinos para os filtros selecionados.").wait_for(state="visible")
                 assert root.get_by_role("button", name="Imprimir / guardar PDF").is_disabled()
@@ -187,39 +185,77 @@ def verify_schedule_interactions(page, map_requests, profile, output):
     page.wait_for_function("document.querySelectorAll('#horarios-locais .schedule-session').length === 9")
 
     urls = []
-    for location_id, (place_id, feature_id) in EXPECTED_MAP_POINTS.items():
-        card = root.locator(f'.training-location[data-location="{location_id}"]')
-        toggle = card.get_by_role("button")
-        toggle.focus()
-        with page.expect_request(lambda request: request.url.startswith("https://www.google.com/maps/embed?pb=")) as request:
-            page.keyboard.press("Enter")
-            iframe = card.locator("iframe")
-            iframe.wait_for(state="attached")
-            iframe.scroll_into_view_if_needed()
-        card.frame_locator("iframe").get_by_text("Isolated CI map fixture").wait_for(state="visible")
-        assert toggle.get_attribute("aria-expanded") == "true"
-        assert iframe.get_attribute("loading") == "lazy" and iframe.get_attribute("title")
-        assert feature_id in iframe.get_attribute("src") == request.value.url
-        assert root.locator("iframe").count() == 1
-        assert len(map_requests) == len(urls) + 1, map_requests
-        urls.append(request.value.url)
-        link = card.get_by_role("link", name="Obter direções")
-        destination = urlsplit(link.get_attribute("href"))
-        params = parse_qs(destination.query)
-        assert destination.scheme == "https" and destination.netloc == "www.google.com"
-        assert destination.path == "/maps/dir/" and params["api"] == ["1"]
-        assert link.get_attribute("target") == "_blank"
-        if place_id is not None:
-            assert params["destination_place_id"] == [place_id]
-        else:
-            assert params["destination"] == ["Rua da Boavista 160, Vila Cova da Lixa"]
-            assert "destination_place_id" not in params
-        assert card.locator("iframe").evaluate("e => e.getBoundingClientRect().width <= e.parentElement.clientWidth + 1"), location_id
+    opened = []
+    for city, venues in EXPECTED_LOCALITIES.items():
+        group = root.locator(f'.training-locality[data-locality="{city}"]')
+        toggle = group.get_by_role("button", name=city, exact=True)
+        assert toggle.get_attribute("aria-expanded") == "false"
+        assert group.locator("iframe").count() == 0
+        request_start = len(map_requests)
         toggle.focus()
         page.keyboard.press("Enter")
-        card.locator("iframe").wait_for(state="detached")
-        assert toggle.get_attribute("aria-expanded") == "false" and card.locator("iframe").count() == 0
-        assert root.locator("iframe").count() == 0
+        group.locator("iframe").nth(len(venues) - 1).wait_for(state="attached")
+        assert toggle.get_attribute("aria-expanded") == "true"
+        assert group.locator(".training-location").count() == len(venues)
+        assert set(group.locator(".training-location").evaluate_all(
+            "cards => cards.map(e => e.dataset.location)"
+        )) == venues
+        assert root.locator("iframe").count() == len(urls) + len(venues)
+        panel = group.locator(".locality-panel")
+        assert panel.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length") == (
+            2 if page.viewport_size["width"] >= 760 else 1
+        )
+        group_urls = []
+        for location_id in EXPECTED_LOCATIONS:
+            if location_id not in venues:
+                continue
+            place_id, feature_id = EXPECTED_MAP_POINTS[location_id]
+            card = group.locator(f'.training-location[data-location="{location_id}"]')
+            assert card.get_by_role("heading", name=EXPECTED_LOCATIONS[location_id], exact=True).is_visible()
+            assert card.locator(".location-address").inner_text().strip()
+            if location_id == "escola-vila-cova":
+                assert card.locator(".location-address").inner_text().strip() == "Rua da Boavista 160, Vila Cova da Lixa"
+            assert card.locator(".location-reference-note").count() == 0
+            iframe = card.locator("iframe")
+            iframe.scroll_into_view_if_needed()
+            card.frame_locator("iframe").get_by_text("Isolated CI map fixture").wait_for(state="visible")
+            assert iframe.get_attribute("loading") == "lazy" and iframe.get_attribute("title")
+            src = iframe.get_attribute("src")
+            assert feature_id in src
+            group_urls.append(src)
+            link = card.get_by_role("link", name="Obter direções")
+            destination = urlsplit(link.get_attribute("href"))
+            params = parse_qs(destination.query)
+            assert destination.scheme == "https" and destination.netloc == "www.google.com"
+            assert destination.path == "/maps/dir/" and params["api"] == ["1"]
+            assert link.get_attribute("target") == "_blank"
+            if place_id is not None:
+                assert params["destination_place_id"] == [place_id]
+            else:
+                assert params["destination"] == ["Rua da Boavista 160, Vila Cova da Lixa"]
+                assert "destination_place_id" not in params
+            assert iframe.evaluate("e => e.getBoundingClientRect().width <= e.parentElement.clientWidth + 1"), location_id
+            assert card.evaluate("""e => {
+                const b=e.getBoundingClientRect();
+                return b.left >= 0 && b.right <= innerWidth + 1 && e.scrollWidth <= e.clientWidth + 1;
+            }"""), location_id
+        new_requests = map_requests[request_start:]
+        assert len(new_requests) == len(venues) and set(new_requests) == set(group_urls), new_requests
+        urls.extend(group_urls)
+        group.screenshot(path=str(output / f"locations-{city.lower()}-{profile}.png"), animations="disabled")
+        opened.append((group, toggle, len(venues)))
+    # Expanding the second locality must not collapse or reload the first one.
+    assert root.locator("iframe").count() == len(EXPECTED_MAP_POINTS)
+    remaining = len(EXPECTED_MAP_POINTS)
+    for group, toggle, count in opened:
+        toggle.focus()
+        page.keyboard.press("Enter")
+        group.locator("iframe").first.wait_for(state="detached")
+        assert toggle.get_attribute("aria-expanded") == "false"
+        assert group.locator(".training-location").count() == 0
+        remaining -= count
+        assert root.locator("iframe").count() == remaining
+    assert len(map_requests) == len(urls) == len(EXPECTED_MAP_POINTS)
 
     # Exercise the actual Blazor click callback but intercept the native dialog in CI.
     # Use an explicit function body: evaluating an assignment expression
@@ -264,7 +300,7 @@ def verify_schedule_interactions(page, map_requests, profile, output):
     finally:
         page.emulate_media(media="screen")
     return {"filtersVerified": True, "mapRequestsBeforeInteraction": 0,
-            "mapRequestsAfterIndividualExpansion": len(urls),
+            "mapRequestsAfterLocalityExpansion": len(urls), "independentLocalityPanels": True,
             "mapFramesRemovedOnCollapse": True, "mapNetworkFixture": True, "printVerified": True}
 
 
