@@ -1,3 +1,13 @@
+/* One locally hosted subset serves both decorative institutional sections. */
+@font-face {
+    font-family: "AKF Section Kanji";
+    src: url("../fonts/akf-section-kanji.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    unicode-range: U+624B, U+677E, U+6D9B, U+7A7A, U+9928;
+}
+
 /* AKF design tokens. Keep the existing identity; see docs/DESIGN_TOKENS.md. */
 :root {
     /* Brand palette as found in the institutional design. */
@@ -25,6 +35,7 @@
     --akf-color-focus-dark: var(--akf-color-navy);
 
     --akf-font-family: system-ui;
+    --akf-font-kanji: "AKF Section Kanji", sans-serif;
     --akf-font-family-shell: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     --akf-font-weight-bold: 700;
     --akf-font-weight-semibold: 600;

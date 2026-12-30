@@ -36,9 +36,9 @@ copy and anchors remain unchanged.
 
 ## Validation
 
-The existing visual/Release comparison must keep all seven section
-geometries and text; it checks single-slide parity, one early responsive
-image request reused by Blazor, and existing History/Mission regressions.
+The existing visual/Release comparison checks single-slide Hero parity, one
+early responsive image request reused by Blazor, and the Mission/History
+layout and content requirements for the current redesign.
 
 A separate CI-only source archive receives three slides, using temporary
 copies of existing AKF assets. Tests exercise mouse/keyboard navigation,

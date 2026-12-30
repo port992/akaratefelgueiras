@@ -1,13 +1,3 @@
-/* Only the three original characters are included; no external font service. */
-@font-face {
-    font-family: "AKF History Kanji";
-    src: url("fonts/akf-history-kanji.woff2") format("woff2");
-    font-style: normal;
-    font-weight: 400;
-    font-display: block;
-    unicode-range: U+677E, U+6D9B, U+9928;
-}
-
 /* The history redesign uses the shared AKF palette and stable CSS-pixel
    typography, independently of the generated page's legacy REM scale. */
 .history {
@@ -34,7 +24,7 @@
 }
 
 .history-watermark-kanji {
-    font: 400 clamp(140px, 85vw, 320px)/1 "AKF History Kanji", sans-serif;
+    font: 400 clamp(140px, 85vw, 320px)/1 var(--akf-font-kanji);
     writing-mode: vertical-rl;
     text-orientation: upright;
     white-space: nowrap;
