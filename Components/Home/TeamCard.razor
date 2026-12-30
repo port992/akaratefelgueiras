@@ -1,0 +1,45 @@
+<article class="team-card" aria-labelledby="team-title">
+    <h3 id="team-title">A nossa equipa</h3>
+    <div class="team-layout">
+        <div class="technical-council">
+            <h4>Conselho Técnico</h4>
+            <p>@ActivitiesContent.TechnicalIntroduction</p>
+            <div class="technical-groups">
+                @foreach (var group in ActivitiesContent.TechnicalGroups)
+                {
+                    <div class="technical-group" data-tptd="@(group.HasTptd ? "true" : "false")">
+                        <h5>@group.Title</h5>
+                        <ul>
+                            @foreach (var member in group.Members)
+                            {
+                                <li class="team-member">
+                                    <div class="team-member-identity">
+                                        <span class="team-member-name">@member.Name</span>
+                                        @if (member.CoachingGrade is not null)
+                                        {
+                                            <span class="team-member-grade">Grau @member.CoachingGrade</span>
+                                        }
+                                    </div>
+                                    <span class="team-member-dan">@(member.Dan).º Dan</span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="executive-board">
+            <h4>Direção executiva</h4>
+            <p>@ActivitiesContent.ExecutiveIntroduction</p>
+            <ul class="executive-members">
+                @foreach (var member in ActivitiesContent.ExecutiveMembers)
+                {
+                    <li>
+                        <span class="executive-role">@member.Role</span>
+                        <strong class="executive-name">@member.Name</strong>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</article>

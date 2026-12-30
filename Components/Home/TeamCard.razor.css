@@ -1,0 +1,150 @@
+.team-card {
+    min-width: 0;
+    padding: var(--activities-card-padding);
+    background: var(--akf-color-surface);
+    color: var(--akf-color-text);
+    border-radius: 8px;
+    overflow-wrap: break-word;
+}
+
+.team-card h3 {
+    margin: 0 0 20px;
+    font: var(--akf-font-weight-bold) clamp(22px, 2.5vw, 30px)/1.25 var(--akf-font-family);
+}
+
+.team-card h4 {
+    margin: 0 0 8px;
+    font: var(--akf-font-weight-bold) 20px/1.35 var(--akf-font-family);
+}
+
+.team-card h5 {
+    margin: 0 0 12px;
+    font: var(--akf-font-weight-semibold) 17px/1.4 var(--akf-font-family);
+}
+
+.team-card p {
+    margin: 0;
+    font: inherit;
+}
+
+.team-layout,
+.technical-groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--activities-card-gap);
+}
+
+.technical-council, .technical-group, .executive-board {
+    min-width: 0;
+}
+
+.technical-groups {
+    margin-top: 20px;
+}
+
+.technical-group {
+    padding: clamp(12px, 1.5vw, 18px);
+    background: var(--akf-color-white);
+    border: 1px solid var(--akf-color-gray);
+    border-block-start: 3px solid var(--akf-color-primary);
+    border-radius: 6px;
+}
+
+.technical-group ul,
+.executive-members {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.team-member {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--akf-color-gray);
+}
+
+.team-member:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.team-member-identity {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 105px;
+}
+
+.team-member-name {
+    font-weight: var(--akf-font-weight-semibold);
+}
+
+.team-member-grade,
+.team-member-dan,
+.executive-role {
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.team-member-dan {
+    font-weight: var(--akf-font-weight-semibold);
+    white-space: nowrap;
+}
+
+.executive-board {
+    border-top: 1px solid var(--akf-color-gray);
+    padding-top: var(--activities-card-gap);
+}
+
+.executive-members {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.executive-members li {
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    border-inline-start: 3px solid var(--akf-color-primary);
+    background: var(--akf-color-soft-white);
+    border-radius: 0 4px 4px 0;
+}
+
+.executive-name {
+    font-weight: var(--akf-font-weight-bold);
+}
+
+@media (min-width: 760px) {
+    .technical-groups {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .executive-members {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1100px) {
+    .team-layout {
+        grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .executive-board {
+        border-top: 0;
+        border-inline-start: 1px solid var(--akf-color-gray);
+        padding-top: 0;
+        padding-inline-start: var(--activities-card-gap);
+    }
+
+    .executive-members {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

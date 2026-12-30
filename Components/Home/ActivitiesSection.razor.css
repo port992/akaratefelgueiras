@@ -1,0 +1,79 @@
+.activities-section {
+    position: relative;
+    margin-top: -1px;
+    background: var(--akf-color-slate);
+    color: var(--akf-color-white);
+    font: 400 clamp(16px, 1.3vw, 18px)/1.65 var(--akf-font-family);
+    --activities-card-padding: clamp(18px, 3vw, 32px);
+    --activities-card-gap: clamp(16px, 2.5vw, 28px);
+}
+
+.activities-shell {
+    max-width: var(--akf-layout-max-width);
+    margin-inline: auto;
+    padding: clamp(36px, 5vw, 72px) var(--akf-layout-gutter);
+}
+
+.activities-shell > h2 {
+    margin: 0 0 clamp(20px, 2.5vw, 32px);
+    font: var(--akf-font-weight-bold) clamp(28px, 3.4vw, 44px)/1.15 var(--akf-font-family);
+}
+
+.activities-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--activities-card-gap);
+    margin-top: var(--activities-card-gap);
+}
+
+.activities-card {
+    min-width: 0;
+    background: var(--akf-color-surface);
+    color: var(--akf-color-text);
+    border-radius: 8px;
+    padding: var(--activities-card-padding);
+    overflow-wrap: break-word;
+}
+
+.activities-card h3 {
+    margin: 0 0 16px;
+    font: var(--akf-font-weight-bold) clamp(22px, 2.5vw, 30px)/1.25 var(--akf-font-family);
+}
+
+.activities-card h4 {
+    margin: 0 0 4px;
+    font: var(--akf-font-weight-semibold) 18px/1.4 var(--akf-font-family);
+}
+
+.activities-card p {
+    margin: 0;
+    font: inherit;
+}
+
+.athletes-transport {
+    margin-top: 24px;
+    padding: 16px 18px;
+    border-inline-start: 3px solid var(--akf-color-primary);
+    background: var(--akf-color-soft-white);
+    border-radius: 0 4px 4px 0;
+}
+
+.approach-paths {
+    list-style: none;
+    display: grid;
+    gap: 16px;
+    margin: 24px 0 0;
+    padding: 0;
+}
+
+.approach-paths li {
+    min-width: 0;
+    border-inline-start: 3px solid var(--akf-color-primary);
+    padding-inline-start: 14px;
+}
+
+@media (min-width: 960px) {
+    .activities-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
