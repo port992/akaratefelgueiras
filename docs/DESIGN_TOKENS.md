@@ -69,8 +69,10 @@ further review in #38, #32, #6 and #43.
 
 - Main content: **system-ui**, as used in the original homepage and footer.
   The shell still uses Helvetica Neue / Helvetica / Arial / sans-serif;
-  no network font requests introduced. Two legacy Japanese elements reference
-  a generated font name; retain their fallback behavior until #32.
+  no external font service. Mission and History use the shared local
+  `--akf-font-kanji` five-character WOFF2 subset for decorative watermarks,
+  with one request and the OFL notice in `wwwroot/fonts/`. Both sections
+  use stable CSS-pixel typography and switch orientation at 960px.
 - Font weight tokens: 450 (existing menu), 600 (footer), 700 (bold).
   Relative bolder/bold declarations remain where originally used.
 - Spacing tokens: xs 0.25rem, sm 0.5rem, md 1rem, lg 1.5rem.

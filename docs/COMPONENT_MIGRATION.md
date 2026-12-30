@@ -109,14 +109,44 @@ facts, not independent historical research.
   other sections, accounting for the intentional downstream vertical shift;
   retain Hero/Mission visual parity, navigation and download tests.
 
+## Mission and Values redesign — approved visual change
+
+Starting with merged #58, replace the original 568-line responsive canvas
+with a normal-flow, CSS-isolated photo-and-copy panel. Preserve the two
+existing editorial statements verbatim in `MissionValuesContent.cs`
+until a separate editorial revision is approved. Use an h2 with two h3
+subheadings, left-aligned text at 16–18 CSS px, the original GymnoLixa
+photograph and its 410w/820w sources, the original decorative arrow, and
+the existing slate/red/off-white palette. Image and copy are side by side
+from 960px; below that they stack, photo first. No remote assets or JS.
+
+The pale `空手` watermark occupies an absolute, non-interactive,
+aria-hidden layer behind the panel content, upright vertical below 960px
+and horizontal from 960px. Share the local `AKF Section Kanji` WOFF2
+font with History, containing exactly the five characters `松涛館空手`.
+The original three History glyph outlines and horizontal and vertical
+metrics are unchanged. The only font request serves both sections;
+the new file is 4,612 bytes (+580 bytes), with updated OFL notice.
+
+Mission changes are intentional: keep the original photograph and copy
+and verify the responsive arrangement, semantic headings, minimum
+body text size, contrast, clipping, focus navigation, actual font load,
+painted glyphs, and panel/foreground stacking at nine widths. Keep Hero
+pixel/geometry parity and all downstream section dimensions, allowing
+only the Mission height change to translate their vertical position.
+History keeps its original narrative, timeline, glyph shape and layout;
+compare relative geometry and cropped screenshots with at most a one-pixel
+raster rounding adjustment.
+
 ## Validation
 
 CI builds both revisions, checks original published asset hashes, existing
 functional interactions and responsive preloading, and compares local
-Lighthouse medians. Use six Hero and Mission screenshot comparisons (360, 412, 640, 900,
-1350, 1600 CSS px); require same visible copy, one labelled h1, no inline styles,
-no horizontal overflow, labelled h2 and unique Mission IDs, maximum geometry
-delta 2 CSS px for both sections and their measured elements, and at most 1% changed pixels (existing comparison threshold >8).
+Lighthouse medians. Compare Hero pixel/geometry at six widths (360, 412, 640,
+900, 1350, 1600 CSS px), require same copy and labelled h1, no inline styles
+or overflow, maximum geometry delta 2 CSS px and at most 1% changed pixels.
+Validate revised Mission/History layouts including 320, 959 and 960px and
+check original editorial statements and assets.
 Review actual cropped screenshots and record evidence in PR. Future deliberate
 visual changes must explicitly update these parity expectations. No production
 deployment from the branch. Local Lighthouse is not production PageSpeed or

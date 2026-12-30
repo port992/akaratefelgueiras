@@ -1,9 +1,9 @@
-AKF History Kanji — a three-character subset of Noto Sans CJK JP Regular (2.004).
+AKF Section Kanji — a five-character subset of Noto Sans CJK JP Regular (2.004).
 Original font copyright © 2014-2021 Adobe (http://www.adobe.com/).
 Upstream: https://github.com/notofonts/noto-cjk
 Source: Debian fonts-noto-cjk package, NotoSansCJK-Regular.ttc, face 0.
 Debian package copyright notice: 2010-2012, Google Corporation.
-Modified by subsetting to U+677E, U+6D9B and U+9928, renaming the family,
+Modified by subsetting to U+624B, U+677E, U+6D9B, U+7A7A and U+9928, renaming the family,
 and converting to WOFF2. Distributed under SIL Open Font License 1.1.
 
 -----------------------------------------------------------

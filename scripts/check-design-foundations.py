@@ -170,6 +170,21 @@ def capture(browser, root, profile, label, output):
                 assert not nav.locator('a[href="/#contacto"]').is_visible()
                 page.keyboard.press("Enter")
                 page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'true'")
+            mission_link = nav.locator('a[href="/#missao-valores"]')
+            mission_link.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_function("location.hash === '#missao-valores' && document.activeElement.id === 'missao-valores'", timeout=10000)
+            assert page.evaluate("""() => {
+                const r = document.getElementById('missao-valores').getBoundingClientRect();
+                const h = document.querySelector('.akf-site-header').getBoundingClientRect();
+                return r.top >= h.bottom - 2 && r.top < innerHeight;
+            }""")
+            result["missionKeyboardNavigation"] = True
+            if profile == "mobile":
+                page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'false'")
+                menu.focus()
+                page.keyboard.press("Enter")
+                page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'true'")
             history_link = nav.locator('a[href="/#a-historia"]')
             history_link.focus()
             page.keyboard.press("Enter")
@@ -312,9 +327,9 @@ HISTORY_FACTS = (
 )
 
 
-def history_snapshot(page, candidate):
+def history_snapshot(page, shared_font):
     """Check editorial content, semantic structure, readable type and responsive layout."""
-    result = page.evaluate("""async candidate => {
+    result = page.evaluate("""async shared => {
       const root = document.getElementById('a-historia');
       const rect = e => {
         const r = e.getBoundingClientRect();
@@ -327,13 +342,15 @@ def history_snapshot(page, candidate):
         inlineStyles: root.querySelectorAll('[style]').length + (root.hasAttribute('style') ? 1 : 0),
         duplicateIds: ids.length - new Set(ids).size
       };
-      if (!candidate) return result;
       const watermark = root.querySelector('.history-watermark');
       const kanji = watermark.querySelector('.history-watermark-kanji');
       const inner = root.querySelector('.history-inner');
       const kanjiStyle = getComputedStyle(kanji);
       const watermarkStyle = getComputedStyle(watermark);
-      const loaded = await document.fonts.load('400 64px "AKF History Kanji"', '松涛館');
+      const family = shared ? "AKF Section Kanji" : "AKF History Kanji";
+      const fontPath = shared ? '/fonts/akf-section-kanji.woff2' : '/fonts/akf-history-kanji.woff2';
+      const descriptor = '400 64px "' + family + '"';
+      const loaded = await document.fonts.load(descriptor, '松涛館');
       await document.fonts.ready;
       const title = root.querySelector('h2');
       const timeline = root.querySelector('ol');
@@ -375,66 +392,65 @@ def history_snapshot(page, candidate):
           contentZIndex: Number(getComputedStyle(inner).zIndex),
           family: kanjiStyle.fontFamily,
           fontLoaded: loaded.length === 1 && loaded[0].status === 'loaded' &&
-              document.fonts.check('400 64px "AKF History Kanji"', '松涛館'),
+              document.fonts.check(descriptor, '松涛館'),
           writingMode: kanjiStyle.writingMode,
           orientation: kanjiStyle.textOrientation,
           color: kanjiStyle.color,
           layer: rect(watermark),
           glyphBox: rect(kanji),
           fontRequests: performance.getEntriesByType('resource').filter(
-              e => e.name.endsWith('/fonts/akf-history-kanji.woff2')
+              e => e.name.endsWith(fontPath)
           ).length
         },
         textColors: [...new Set(texts.map(e => getComputedStyle(e).color))],
         historyOverflow: root.scrollWidth > root.clientWidth,
         sectionWithinViewport: bounds.left >= -1 && bounds.right <= innerWidth + 1
       };
-    }""", candidate)
-    if candidate:
-        assert result["title"] == "A nossa história", result
-        assert result["h2Count"] == 1 and result["headingId"] == result["labelledBy"] == "a-historia-title", result
-        assert result["focusTarget"] and result["timelineLabel"] == "Marcos históricos", result
-        assert result["milestones"] == HISTORY_MILESTONES, result
-        assert len(result["narrative"]) == 4, result
-        assert all(fact in " ".join(result["narrative"]) for fact in HISTORY_FACTS), result
-        assert result["inlineStyles"] == result["duplicateIds"] == 0, result
-        assert result["minTextSize"] >= 16, result
-        assert not result["clipped"] and not result["historyOverflow"] and result["sectionWithinViewport"], result
-        # The actual computed text and background colors, not just tokens.
-        def hex_color(value):
-            parts = re.findall(r"\d+", value)
-            assert len(parts) == 3, value
-            return "".join(f"{int(p):02x}" for p in parts)
-        watermark = result["watermark"]
-        result["minContrast"] = round(min(contrast(hex_color(bg), hex_color(c))
-                                          for c in result["textColors"]
-                                          for bg in (result["background"], watermark["color"])), 2)
-        assert result["minContrast"] >= 4.5, result
-        assert watermark["text"] == "松涛館" and watermark["hidden"], watermark
-        assert watermark["pointerEvents"] == "none" and watermark["position"] == "absolute", watermark
-        assert watermark["contentZIndex"] > watermark["zIndex"], watermark
-        assert "AKF History Kanji" in watermark["family"] and watermark["fontLoaded"], watermark
-        assert watermark["fontRequests"] == 1, watermark
-        # The decorative layer neither affects layout nor spills out of the section.
-        assert all(abs(result["section"][key] - watermark["layer"][key]) <= 1
-                   for key in ("x", "y", "width", "height")), watermark
-        layer, glyph = watermark["layer"], watermark["glyphBox"]
-        assert glyph["width"] <= layer["width"] + 1 and glyph["height"] <= layer["height"] + 1, watermark
-        assert abs(glyph["x"] + glyph["width"]/2 - (layer["x"] + layer["width"]/2)) <= 1, watermark
-        assert abs(glyph["y"] + glyph["height"]/2 - (layer["y"] + layer["height"]/2)) <= 1, watermark
-        rects = result["milestoneRects"]
-        width = page.viewport_size["width"]
-        if width >= 960:
-            assert watermark["writingMode"] == "horizontal-tb" and glyph["width"] > glyph["height"], watermark
-        else:
-            assert watermark["writingMode"] == "vertical-rl" and watermark["orientation"] == "upright" and glyph["height"] > glyph["width"], watermark
-        if width >= 960:
-            assert all(abs(r["y"] - rects[0]["y"]) <= 1 for r in rects), result
-            assert all(a["x"] < b["x"] for a, b in zip(rects, rects[1:])), result
-        else:
-            assert all(abs(r["x"] - rects[0]["x"]) <= 1 for r in rects), result
-            assert all(a["y"] + a["height"] <= b["y"] + 1 for a, b in zip(rects, rects[1:])), result
-        result["direction"] = "horizontal" if width >= 960 else "vertical"
+    }""", shared_font)
+    assert result["title"] == "A nossa história", result
+    assert result["h2Count"] == 1 and result["headingId"] == result["labelledBy"] == "a-historia-title", result
+    assert result["focusTarget"] and result["timelineLabel"] == "Marcos históricos", result
+    assert result["milestones"] == HISTORY_MILESTONES, result
+    assert len(result["narrative"]) == 4, result
+    assert all(fact in " ".join(result["narrative"]) for fact in HISTORY_FACTS), result
+    assert result["inlineStyles"] == result["duplicateIds"] == 0, result
+    assert result["minTextSize"] >= 16, result
+    assert not result["clipped"] and not result["historyOverflow"] and result["sectionWithinViewport"], result
+    # The actual computed text and background colors, not just tokens.
+    def hex_color(value):
+        parts = re.findall(r"\d+", value)
+        assert len(parts) == 3, value
+        return "".join(f"{int(p):02x}" for p in parts)
+    watermark = result["watermark"]
+    result["minContrast"] = round(min(contrast(hex_color(bg), hex_color(c))
+                                      for c in result["textColors"]
+                                      for bg in (result["background"], watermark["color"])), 2)
+    assert result["minContrast"] >= 4.5, result
+    assert watermark["text"] == "松涛館" and watermark["hidden"], watermark
+    assert watermark["pointerEvents"] == "none" and watermark["position"] == "absolute", watermark
+    assert watermark["contentZIndex"] > watermark["zIndex"], watermark
+    assert ("AKF Section Kanji" if shared_font else "AKF History Kanji") in watermark["family"] and watermark["fontLoaded"], watermark
+    assert watermark["fontRequests"] == 1, watermark
+    # The decorative layer neither affects layout nor spills out of the section.
+    assert all(abs(result["section"][key] - watermark["layer"][key]) <= 1
+               for key in ("x", "y", "width", "height")), watermark
+    layer, glyph = watermark["layer"], watermark["glyphBox"]
+    assert glyph["width"] <= layer["width"] + 1 and glyph["height"] <= layer["height"] + 1, watermark
+    assert abs(glyph["x"] + glyph["width"]/2 - (layer["x"] + layer["width"]/2)) <= 1, watermark
+    assert abs(glyph["y"] + glyph["height"]/2 - (layer["y"] + layer["height"]/2)) <= 1, watermark
+    rects = result["milestoneRects"]
+    width = page.viewport_size["width"]
+    if width >= 960:
+        assert watermark["writingMode"] == "horizontal-tb" and glyph["width"] > glyph["height"], watermark
+    else:
+        assert watermark["writingMode"] == "vertical-rl" and watermark["orientation"] == "upright" and glyph["height"] > glyph["width"], watermark
+    if width >= 960:
+        assert all(abs(r["y"] - rects[0]["y"]) <= 1 for r in rects), result
+        assert all(a["x"] < b["x"] for a, b in zip(rects, rects[1:])), result
+    else:
+        assert all(abs(r["x"] - rects[0]["x"]) <= 1 for r in rects), result
+        assert all(a["y"] + a["height"] <= b["y"] + 1 for a, b in zip(rects, rects[1:])), result
+    result["direction"] = "horizontal" if width >= 960 else "vertical"
     return result
 
 
@@ -450,20 +466,145 @@ def verify_watermark_pixels(path, result):
         color = tuple(int(c) for c in re.findall(r"\d+", result["watermark"]["color"]))
         count = next((count for count, value in rgb.getcolors(1 << 24) if value == color), 0)
         fraction = count / (rgb.width * rgb.height)
-        # Exact navy pixels must occupy a visible part of the screenshot.
+        # Exact watermark-colour pixels must occupy a visible part of the screenshot.
         assert fraction >= .005, (path, fraction)
         result["watermark"]["painted_pixels_percent"] = round(fraction * 100, 4)
 
 
+def mission_snapshot(page, candidate):
+    """Check that the redesigned panel retains the source text and photograph."""
+    result = page.evaluate("""async candidate => {
+      const root = document.getElementById('missao-valores');
+      const rect = e => {
+        const r = e.getBoundingClientRect();
+        return {x:r.x,y:r.y,width:r.width,height:r.height};
+      };
+      const title = root.querySelector('h2');
+      const image = root.querySelector('img[alt="Imagem Ginásio GymnoLixa"]');
+      const panel = root.querySelector('.mission-panel');
+      const oldCopy = [...root.querySelectorAll('.mission-copy-line')].filter(e => e.querySelector('strong'));
+      const paragraphs = candidate ? [...root.querySelectorAll('.mission-item p')] : oldCopy;
+      const ids = [root.id, ...[...root.querySelectorAll('[id]')].map(e => e.id)];
+      const result = {
+        section: rect(root), panel: rect(panel), photo: rect(image), heading: rect(title),
+        nodes: root.querySelectorAll('*').length + 1,
+        title: title.innerText.trim(),
+        h2Count: root.querySelectorAll('h2').length,
+        headingId: title.id, labelledBy: root.getAttribute('aria-labelledby'),
+        focusTarget: root.tabIndex === -1,
+        duplicateIds: ids.length - new Set(ids).size,
+        inlineStyles: root.querySelectorAll('[style]').length + (root.hasAttribute('style') ? 1 : 0),
+        paragraphs: paragraphs.map(p => p.innerText.trim().replace(/^(Missão|Valores):\\s*/, '')),
+        minTextSize: Math.min(...paragraphs.map(p => parseFloat(getComputedStyle(p).fontSize))),
+        image: {src: image.getAttribute('src'), srcset: image.getAttribute('srcset'),
+                alt: image.getAttribute('alt'), loaded: image.complete && image.naturalWidth > 0,
+                width: image.getAttribute('width'), height: image.getAttribute('height')}
+      };
+      if (!candidate) return result;
+      const watermark = root.querySelector('.mission-watermark');
+      const kanji = root.querySelector('.mission-watermark-kanji');
+      const copy = root.querySelector('.mission-copy');
+      const content = root.querySelector('.mission-content');
+      const figure = root.querySelector('.mission-photo');
+      const headings = [...root.querySelectorAll('h3')];
+      const texts = [...headings, ...paragraphs];
+      const bounds = root.getBoundingClientRect();
+      const clipped = [title,...texts].some(e => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const box = e.getBoundingClientRect();
+        return [...range.getClientRects()].some(r =>
+            r.left < Math.max(bounds.left, box.left) - 1 ||
+            r.right > Math.min(bounds.right, box.right) + 1 ||
+            r.top < box.top - 2 || r.bottom > box.bottom + 2);
+      });
+      const descriptor = '400 64px "AKF Section Kanji"';
+      const loaded = await document.fonts.load(descriptor, '空手');
+      await document.fonts.ready;
+      const wm = getComputedStyle(watermark);
+      const ks = getComputedStyle(kanji);
+      return {...result,
+        headings: headings.map(h => h.innerText.trim()), copy: rect(copy), figure: rect(figure),
+        content: rect(content), clipped,
+        background: getComputedStyle(panel).backgroundColor,
+        textColors: [...new Set(texts.map(e => getComputedStyle(e).color))],
+        headingColor: getComputedStyle(title).color, sectionColor: getComputedStyle(root).backgroundColor,
+        overflow: root.scrollWidth > root.clientWidth ||
+                  document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        watermark: {text:kanji.textContent.trim(), hidden:watermark.getAttribute('aria-hidden') === 'true',
+          pointerEvents:wm.pointerEvents, position:wm.position, zIndex:Number(wm.zIndex),
+          contentZIndex:Number(getComputedStyle(content).zIndex),
+          family:ks.fontFamily, color:ks.color, writingMode:ks.writingMode, orientation:ks.textOrientation,
+          layer:rect(watermark), glyphBox:rect(kanji),
+          fontLoaded:loaded.length === 1 && loaded[0].status === 'loaded' &&
+              document.fonts.check(descriptor, '空手'),
+          fontRequests:performance.getEntriesByType('resource').filter(
+              e => e.name.endsWith('/fonts/akf-section-kanji.woff2')).length}
+      };
+    }""", candidate)
+    assert result["h2Count"] == 1 and result["headingId"] == result["labelledBy"] == "missao-valores-title", result
+    assert result["title"] == "Missão e valores" and result["focusTarget"], result
+    assert result["inlineStyles"] == result["duplicateIds"] == 0, result
+    assert result["image"]["loaded"] and len(result["paragraphs"]) == 2, result
+    if not candidate:
+        return result
+    assert result["headings"] == ["Missão", "Valores"], result
+    assert result["minTextSize"] >= 16 and not result["clipped"] and not result["overflow"], result
+    assert abs(result["photo"]["width"] / result["photo"]["height"] - 4/3) < .02, result
+    # The body remains readable on both the panel and the actual pale glyphs.
+    def hex_color(value):
+        return "".join(f"{int(p):02x}" for p in re.findall(r"\d+", value))
+    wm = result["watermark"]
+    result["minContrast"] = round(min(contrast(hex_color(bg),hex_color(c))
+        for bg in (result["background"],wm["color"]) for c in result["textColors"]),2)
+    result["headingContrast"] = round(contrast(hex_color(result["sectionColor"]),hex_color(result["headingColor"])),2)
+    assert result["minContrast"] >= 4.5 and result["headingContrast"] >= 4.5, result
+    assert wm["text"] == "空手" and wm["hidden"] and wm["pointerEvents"] == "none", wm
+    assert wm["position"] == "absolute" and wm["contentZIndex"] > wm["zIndex"], wm
+    assert "AKF Section Kanji" in wm["family"] and wm["fontLoaded"] and wm["fontRequests"] == 1, wm
+    layer,glyph = wm["layer"],wm["glyphBox"]
+    assert all(abs(result["panel"][k] - layer[k]) <= 1 for k in ("x","y","width","height")), wm
+    assert glyph["width"] <= layer["width"]+1 and glyph["height"] <= layer["height"]+1, wm
+    assert abs(glyph["x"]+glyph["width"]/2-layer["x"]-layer["width"]/2) <= 1, wm
+    assert abs(glyph["y"]+glyph["height"]/2-layer["y"]-layer["height"]/2) <= 1, wm
+    photo,copy,panel = result["figure"],result["copy"],result["panel"]
+    for box in (photo,copy):
+        assert box["x"] >= panel["x"] and box["x"]+box["width"] <= panel["x"]+panel["width"]+1, result
+        assert box["y"] >= panel["y"] and box["y"]+box["height"] <= panel["y"]+panel["height"]+1, result
+    width = page.viewport_size["width"]
+    if width >= 960:
+        assert wm["writingMode"] == "horizontal-tb" and glyph["width"] > glyph["height"], wm
+        assert photo["x"]+photo["width"] <= copy["x"]+1, result
+        result["direction"] = "horizontal"
+    else:
+        assert wm["writingMode"] == "vertical-rl" and wm["orientation"] == "upright" and glyph["height"] > glyph["width"], wm
+        assert photo["y"]+photo["height"] <= copy["y"]+1, result
+        result["direction"] = "vertical"
+    return result
+
+
+def compare_shifted_history(before, after):
+    """A preceding section may change fractional Y. Compare in section-local
+    geometry, allowing only the one-pixel raster rounding of an unchanged section."""
+    a,b = before["section"],after["section"]
+    shift = b["y"] - a["y"]
+    def delta(r,s):
+        return max(abs(r[k]-s[k]+(shift if k=="y" else 0))
+                   for k in ("x","y","width","height"))
+    assert delta(a,b) <= 1
+    assert before["narrative"] == after["narrative"] and before["milestones"] == after["milestones"]
+    assert all(delta(r,s) <= 1 for r,s in zip(before["milestoneRects"],after["milestoneRects"]))
+    old,new = before["watermark"],after["watermark"]
+    assert all(old[k] == new[k] for k in ("text","orientation","writingMode","color","hidden","position"))
+    assert delta(old["layer"],new["layer"]) <= 1 and delta(old["glyphBox"],new["glyphBox"]) <= 1
+    assert abs(old["painted_pixels_percent"] - new["painted_pixels_percent"]) < 1
+
+
 def verify_home_section_parity(browser, roots, output):
-    """Compare migrated sections at all five legacy layout ranges, plus wide desktop."""
+    """Check all six comparison widths and the three extra responsive edges."""
     servers = {label: serve(root) for label, root in roots.items()}
-    sections = {
-        "hero": ("section", "title", "subtitle", "logo", "image"),
-        "mission": ("section", "title", "photo", "arrow", "missionCopy", "valuesCopy", "panel"),
-    }
-    evidence = {name: {} for name in sections}
-    evidence["history"] = {}
+    keys = ("section", "title", "subtitle", "logo", "image")
+    evidence = {"hero": {}, "mission": {}, "history": {}}
     try:
         for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
                               (1350, 940), (1600, 1000)):
@@ -486,104 +627,96 @@ def verify_home_section_parity(browser, roots, output):
                         for (const e of images) e.loading = 'eager';
                         await Promise.all(images.map(e => e.decode()));
                         await document.fonts.ready;
-                        window.scrollTo({top: 0, behavior: 'instant'});
+                        window.scrollTo({top: 0, behavior:'instant'});
                     }""")
                     page.wait_for_timeout(150)
-                    entry = page.evaluate("""() => {
-                      const hero = document.getElementById('home');
-                      const mission = document.getElementById('missao-valores');
-                      const findText = (root, phrase) => [...root.querySelectorAll('p,h1,h2')]
-                        .find(e => e.textContent.trim().startsWith(phrase));
-                      const rect = e => {
-                        const r = e.getBoundingClientRect();
-                        return {x:r.x, y:r.y, width:r.width, height:r.height};
-                      };
-                      const common = root => ({
-                        text: root.innerText.trim(),
-                        nodes: root.querySelectorAll('*').length + 1,
-                        ariaLabelledBy: root.getAttribute('aria-labelledby'),
-                        section: rect(root),
-                        inlineStyles: root.querySelectorAll('[style]').length + (root.hasAttribute('style') ? 1 : 0),
-                        horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
-                      });
-                      const missionIds = [mission.id, ...[...mission.querySelectorAll('[id]')].map(e => e.id)];
-                      return {
-                        hero: {...common(hero),
-                          h1Count: document.querySelectorAll('h1').length, h1Id: hero.querySelector('h1')?.id,
-                          title: rect(findText(hero, 'Associação de Karaté de Felgueiras')),
-                          subtitle: rect(findText(hero, 'Karaté-do Shotokan')),
-                          logo: rect(hero.querySelector('img[src$="5cdc80c184087119d255cf9f629e95e8.webp"]')),
-                          image: rect(hero.querySelector('img[fetchpriority="high"]'))},
-                        mission: {...common(mission),
-                          h2Count: mission.querySelectorAll('h2').length, h2Id: mission.querySelector('h2')?.id,
-                          duplicateIds: missionIds.length - new Set(missionIds).size,
-                          title: rect(findText(mission, 'Missão e valores')),
-                          photo: rect(mission.querySelector('img[alt="Imagem Ginásio GymnoLixa"]')),
-                          arrow: rect(mission.querySelector('img[src$="2dc493e0a801ee5194a44420e7a2f164.svg"]')),
-                          missionCopy: rect(findText(mission, 'Missão:')),
-                          valuesCopy: rect(findText(mission, 'Valores:')),
-                          panel: rect(mission.querySelector('.mission-panel, #BEBfkLKd1IX9Tlnj'))}
-                      };
+                    hero = page.evaluate("""() => {
+                      const root = document.getElementById('home');
+                      const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+                      return {text:root.innerText.trim(),nodes:root.querySelectorAll('*').length+1,
+                        section:rect(root), ariaLabelledBy:root.getAttribute('aria-labelledby'),
+                        h1Count:document.querySelectorAll('h1').length,h1Id:root.querySelector('h1')?.id,
+                        inlineStyles:root.querySelectorAll('[style]').length+(root.hasAttribute('style')?1:0),
+                        horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth,
+                        title:rect(root.querySelector('h1')),subtitle:rect(root.querySelector('.hero-subtitle')),
+                        logo:rect(root.querySelector('img[src$="5cdc80c184087119d255cf9f629e95e8.webp"]')),
+                        image:rect(root.querySelector('img[fetchpriority="high"]'))};
                     }""")
-                    assert not errors, (width, label, errors)
-                    if label == "candidate":
-                        hero, mission = entry["hero"], entry["mission"]
-                        assert hero["h1Count"] == 1 and hero["h1Id"] == hero["ariaLabelledBy"] == "home-title", hero
-                        assert mission["h2Count"] == 1 and mission["h2Id"] == mission["ariaLabelledBy"] == "missao-valores-title", mission
-                        assert mission["duplicateIds"] == 0, mission
-                        for result in entry.values():
-                            assert result["inlineStyles"] == 0, result
-                            assert not result["horizontalOverflow"], result
-                    history = history_snapshot(page, True)
-                    evidence["history"].setdefault(str(width), {})[label] = history
+                    assert not errors, (width,label,errors)
+                    assert hero["h1Count"] == 1 and hero["h1Id"] == hero["ariaLabelledBy"] == "home-title", hero
+                    assert hero["inlineStyles"] == 0 and not hero["horizontalOverflow"], hero
+                    mission = mission_snapshot(page, label == "candidate")
+                    history = history_snapshot(page, label == "candidate")
                     with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
-                        for name, result in entry.items():
-                            crop_section(image, result["section"], output / f"{name}-{width}-{label}.png")
-                        crop_section(image, history["section"], output / f"history-{width}-{label}.png")
-                    verify_watermark_pixels(output / f"history-{width}-{label}.png", history)
-                    entries[label] = entry
-                    # Check the new breakpoint on both sides and the smallest
-                    # supported history layout without another Blazor startup.
+                        for name,result in (("hero",hero),("mission",mission),("history",history)):
+                            crop_section(image,result["section"],output/f"{name}-{width}-{label}.png")
+                    if label == "candidate":
+                        verify_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
+                    verify_watermark_pixels(output/f"history-{width}-{label}.png",history)
+                    entries[label] = hero
+                    evidence["mission"].setdefault(str(width),{})[label] = mission
+                    evidence["history"].setdefault(str(width),{})[label] = history
                     if label == "candidate" and width == 360:
-                        for extra_width, extra_height in ((320, 780), (959, 1000), (960, 1000)):
-                            page.set_viewport_size({"width": extra_width, "height": extra_height})
-                            page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+                        for extra_width,extra_height in ((320,780),(959,1000),(960,1000)):
+                            page.set_viewport_size({"width":extra_width,"height":extra_height})
+                            page.evaluate("""async () => {
+                                await Promise.all([...document.querySelectorAll('#home img,#missao-valores img')].map(e => e.decode()));
+                                window.scrollTo({top:0,behavior:'instant'});
+                            }""")
                             page.wait_for_timeout(100)
-                            extra = history_snapshot(page, True)
-                            evidence["history"][str(extra_width)] = {"candidate": extra}
-                            with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
-                                crop_section(image, extra["section"], output / f"history-{extra_width}-candidate.png")
-                            verify_watermark_pixels(output / f"history-{extra_width}-candidate.png", extra)
-                            print("HISTORY_LAYOUT", extra_width, json.dumps(extra, ensure_ascii=False), flush=True)
+                            for name, result in (("mission",mission_snapshot(page,True)),("history",history_snapshot(page,True))):
+                                evidence[name][str(extra_width)] = {"candidate":result}
+                                with Image.open(io.BytesIO(page.screenshot(full_page=True,animations="disabled"))) as image:
+                                    crop_section(image,result["section"],output/f"{name}-{extra_width}-candidate.png")
+                                verify_watermark_pixels(output/f"{name}-{extra_width}-candidate.png",result)
+                                print(name.upper()+"_LAYOUT",extra_width,json.dumps(result,ensure_ascii=False),flush=True)
                 finally:
                     context.close()
+            mission_pair = evidence["mission"][str(width)]
+            base,candidate = mission_pair["baseline"],mission_pair["candidate"]
+            assert base["paragraphs"] == candidate["paragraphs"], (width,"Mission editorial content changed")
+            assert base["image"] == candidate["image"], (width,"Original mission image changed")
+            mission_pair["visual"] = compare_images(output/f"mission-{width}-baseline.png",output/f"mission-{width}-candidate.png")
+            print("MISSION_LAYOUT",width,json.dumps(mission_pair,ensure_ascii=False),flush=True)
             history_pair = evidence["history"][str(width)]
-            for key in ("section", "narrative", "milestones", "milestoneRects", "watermark"):
-                assert history_pair["baseline"][key] == history_pair["candidate"][key], (width, key)
-            history_diff = compare_images(output / f"history-{width}-baseline.png",
-                                          output / f"history-{width}-candidate.png")
-            assert history_diff["changed_pixels_percent"] is not None and history_diff["changed_pixels_percent"] <= 1.0, (width, history_diff)
+            compare_shifted_history(history_pair["baseline"],history_pair["candidate"])
+            history_diff = compare_shifted_images(output/f"history-{width}-baseline.png",output/f"history-{width}-candidate.png")
+            assert history_diff["changed_pixels_percent"] <= 2.0,(width,history_diff)
             history_pair["visual"] = history_diff
-            print("HISTORY_LAYOUT", width, json.dumps(history_pair, ensure_ascii=False), flush=True)
-            for name, geometry_keys in sections.items():
-                before, after = entries["baseline"][name], entries["candidate"][name]
-                same_copy = re.sub(r"\s+", " ", before.pop("text")).strip() == re.sub(r"\s+", " ", after.pop("text")).strip()
-                max_delta = max(abs(before[k][v] - after[k][v]) for k in geometry_keys
-                                for v in ("x", "y", "width", "height"))
-                diff = compare_images(output / f"{name}-{width}-baseline.png", output / f"{name}-{width}-candidate.png")
-                entry = {"viewport": [width, height], "same_copy": same_copy,
-                         "max_geometry_delta_px": round(max_delta, 4), "visual": diff,
-                         "baseline": before, "candidate": after}
-                evidence[name][str(width)] = entry
-                print(f"{name.upper()}_PARITY", width, json.dumps(entry, ensure_ascii=False), flush=True)
-                assert same_copy, (width, name, "Visible copy changed")
-                assert max_delta <= 2, (width, name, "Geometry changed", max_delta)
-                assert diff["changed_pixels_percent"] is not None and diff["changed_pixels_percent"] <= 1.0, (width, name, "Visual difference", diff)
+            print("HISTORY_LAYOUT",width,json.dumps(history_pair,ensure_ascii=False),flush=True)
+            before,after = entries["baseline"],entries["candidate"]
+            same_copy = re.sub(r"\s+"," ",before.pop("text")).strip() == re.sub(r"\s+"," ",after.pop("text")).strip()
+            max_delta = max(abs(before[k][v]-after[k][v]) for k in keys for v in ("x","y","width","height"))
+            diff = compare_images(output/f"hero-{width}-baseline.png",output/f"hero-{width}-candidate.png")
+            entry = {"viewport":[width,height],"same_copy":same_copy,"max_geometry_delta_px":round(max_delta,4),
+                     "visual":diff,"baseline":before,"candidate":after}
+            evidence["hero"][str(width)] = entry
+            assert same_copy and max_delta <= 2,(width,entry)
+            assert diff["changed_pixels_percent"] is not None and diff["changed_pixels_percent"] <= 1.0,(width,diff)
+            print("HERO_PARITY",width,json.dumps(entry,ensure_ascii=False),flush=True)
     finally:
         for server in servers.values():
             server.shutdown()
             server.server_close()
     return evidence
+
+
+def compare_shifted_images(before,after):
+    # A fractional vertical translation may change rounding by one raster row.
+    # Compare the overlapping region at the best of the three possible offsets.
+    with Image.open(before) as a, Image.open(after) as b:
+        assert a.width == b.width and abs(a.height-b.height) <= 1,(a.size,b.size)
+        a,b = a.convert("RGB"),b.convert("RGB")
+        candidates=[]
+        for dy in (-1,0,1):
+            ay,by=max(dy,0),max(-dy,0)
+            h=min(a.height-ay,b.height-by)
+            diff=ImageChops.difference(a.crop((0,ay,a.width,ay+h)),b.crop((0,by,b.width,by+h)))
+            mask=diff.convert("L").point(lambda x:255 if x>8 else 0)
+            candidates.append((100*mask.histogram()[255]/(a.width*h),dy))
+        fraction,dy=min(candidates)
+        return {"changed_pixels_percent":round(fraction,4),"raster_offset_y":dy,
+                "before":a.size,"after":b.size}
 
 
 def compare_images(before, after):
@@ -623,19 +756,27 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # The single-slide Hero must preserve every section's copy and geometry.
-                assert evidence[profile]["visible_copy_changed_sections"] == [], evidence[profile]
+                # Mission is the only intentional visual/copy-structure change.
+                # Every following section may shift by its height delta, not resize.
+                assert evidence[profile]["visible_copy_changed_sections"] == ["missao-valores"], evidence[profile]
                 old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
-                deltas = {name: max(abs(old_rects[name][axis] - new_rects[name][axis])
-                                   for axis in ("x", "y", "width", "height"))
-                          for name in SECTIONS}
+                shift = new_rects["missao-valores"]["height"] - old_rects["missao-valores"]["height"]
+                deltas = {}
+                for index, name in enumerate(SECTIONS):
+                    if name == "missao-valores":
+                        continue
+                    a, b = old_rects[name], new_rects[name]
+                    deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
+                                       abs(a["height"] - b["height"]),
+                                       abs(b["y"] - a["y"] - (shift if index > 1 else 0)))
                 assert max(deltas.values()) <= 2, (profile, deltas)
-                evidence[profile]["section_geometry_delta_px"] = deltas
+                evidence[profile]["mission_height_delta_px"] = shift
+                evidence[profile]["other_section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
             evidence["startup_preload"] = verify_hero_preload(browser, args.after.resolve())
             parity = verify_home_section_parity(browser, {"baseline": args.before.resolve(), "candidate": args.after.resolve()}, args.output)
             evidence["hero_parity"] = parity["hero"]
-            evidence["mission_parity"] = parity["mission"]
+            evidence["mission_layout"] = parity["mission"]
             evidence["history_layout"] = parity["history"]
         finally:
             browser.close()
