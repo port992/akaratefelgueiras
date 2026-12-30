@@ -34,16 +34,17 @@
     font: 400 16px/1.3 var(--akf-font-family);
 }
 
-.schedule-print-button {
+.schedule-download-button {
     background-color: var(--akf-color-navy);
     font-size: 16px;
 }
 
-.schedule-print-button:disabled {
+.schedule-download-button:disabled {
     cursor: not-allowed;
     opacity: .6;
 }
 
+.schedule-export-status,
 .schedule-result-count {
     margin: 0 0 12px;
     font-size: 16px;
@@ -123,7 +124,7 @@
 }
 
 @media (max-width: 559.98px) {
-    .schedule-print-button {
+    .schedule-download-button {
         width: 100%;
     }
 }
@@ -154,6 +155,7 @@
     }
 
     .schedule-controls,
+    .schedule-export-status,
     .schedule-result-count {
         display: none;
     }

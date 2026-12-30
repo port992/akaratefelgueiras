@@ -1,8 +1,12 @@
+@using Port992.Pdf
+@inject IHtmlToPdfConverter PdfConverter
+@inject ILogger<TrainingSchedule> Logger
+
 <div class="schedule-panel">
     <div class="schedule-controls">
         <div class="schedule-filter">
             <label for="schedule-discipline">Modalidade</label>
-            <select id="schedule-discipline" @bind="_disciplineFilter">
+            <select id="schedule-discipline" @bind="_disciplineFilter" @bind:after="ClearExportStatus" disabled="@_isExporting">
                 <option value="">Todas as modalidades</option>
                 @foreach (var discipline in Enum.GetValues<TrainingDiscipline>())
                 {
@@ -12,7 +16,7 @@
         </div>
         <div class="schedule-filter">
             <label for="schedule-locality">Localidade</label>
-            <select id="schedule-locality" @bind="_localityFilter">
+            <select id="schedule-locality" @bind="_localityFilter" @bind:after="ClearExportStatus" disabled="@_isExporting">
                 <option value="">Todas as localidades</option>
                 @foreach (var locality in TrainingScheduleContent.Localities)
                 {
@@ -20,10 +24,15 @@
                 }
             </select>
         </div>
-        <button type="button" class="akf-button schedule-print-button" disabled="@(!FilteredSessions.Any())" @onclick="PrintAsync">
-            Imprimir / guardar PDF
+        <button type="button" class="akf-button schedule-download-button" disabled="@(_isExporting || !FilteredSessions.Any())"
+                aria-busy="@(_isExporting ? "true" : "false")" @onclick="DownloadPdfAsync">
+            @(_isExporting ? "A gerar PDF…" : "Descarregar horários (PDF)")
         </button>
     </div>
+    @if (_exportStatus is not null)
+    {
+        <p class="schedule-export-status" role="status">@_exportStatus</p>
+    }
     @{
         var sessions = FilteredSessions.ToArray();
     }
@@ -75,6 +84,8 @@
 @code {
     private string _disciplineFilter = "";
     private string _localityFilter = "";
+    private bool _isExporting;
+    private string? _exportStatus;
 
     private bool IsFiltered => _disciplineFilter.Length > 0 || _localityFilter.Length > 0;
 
@@ -84,5 +95,40 @@
         .OrderBy(session => ((int)session.Day + 6) % 7)
         .ThenBy(session => session.Start);
 
-    private async Task PrintAsync() => await JSRuntime.InvokeVoidAsync("akfPrintSchedule");
+    private void ClearExportStatus() => _exportStatus = null;
+
+    private async Task DownloadPdfAsync()
+    {
+        if (_isExporting) return;
+        var sessions = FilteredSessions.ToArray();
+        if (sessions.Length == 0) return;
+
+        // Snapshot both the rows and filter descriptions before any asynchronous work.
+        var locality = _localityFilter.Length == 0 ? "Todas as localidades" : _localityFilter;
+        var discipline = Enum.TryParse<TrainingDiscipline>(_disciplineFilter, out var selectedDiscipline)
+            ? TrainingScheduleContent.DisciplineName(selectedDiscipline) : "Todas as modalidades";
+        var filename = "AKF-Horarios" +
+            (_localityFilter.Length > 0 ? $"-{_localityFilter}" : "") +
+            (_disciplineFilter.Length > 0 ? $"-{_disciplineFilter}" : "") + ".pdf";
+
+        _isExporting = true;
+        _exportStatus = "A gerar os horários localmente. Aguarda um momento.";
+        try
+        {
+            await Task.Delay(50);
+            var pdf = await PdfConverter.ConvertAsync(TrainingSchedulePdfHtml.Render(sessions, locality, discipline));
+            await using var module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/schedule-download.js");
+            await module.InvokeVoidAsync("downloadPdf", filename, pdf);
+            _exportStatus = "PDF gerado com sucesso.";
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Training schedule PDF generation failed.");
+            _exportStatus = "Não foi possível gerar o PDF. Tenta novamente.";
+        }
+        finally
+        {
+            _isExporting = false;
+        }
+    }
 }

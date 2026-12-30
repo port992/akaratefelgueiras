@@ -6,6 +6,10 @@ on:
     paths:
       - 'AKarateFelgueiras.csproj'
       - 'Program.cs'
+      - 'src/**'
+      - 'Services/**'
+      - 'wwwroot/js/**'
+      - 'wwwroot/licenses/**'
       - 'App.razor'
       - 'wwwroot/akaratefelgueiras/**'
       - 'wwwroot/css/**'
@@ -67,6 +71,9 @@ jobs:
           set -euo pipefail
           chrome=$(command -v google-chrome || command -v chromium)
           "$chrome" --version
+          if ! command -v pdftotext || ! command -v pdfinfo; then
+            sudo apt-get update && sudo apt-get install -y poppler-utils
+          fi
           python3 -m venv "$RUNNER_TEMP/design-venv"
           "$RUNNER_TEMP/design-venv/bin/pip" install --disable-pip-version-check playwright==1.62.0 Pillow==13.0.0
           "$RUNNER_TEMP/design-venv/bin/python" candidate/scripts/check-design-foundations.py \
