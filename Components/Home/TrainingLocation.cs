@@ -3,6 +3,7 @@ namespace AKarateFelgueiras.Components.Home;
 public sealed record TrainingLocation(
     string Id,
     string Name,
+    string Locality,
     string Address,
     string? GooglePlaceId,
     string GoogleMapsQuery,

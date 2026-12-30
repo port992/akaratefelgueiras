@@ -12,23 +12,29 @@ internal static class TrainingScheduleContent
 
     internal static IReadOnlyList<TrainingLocation> Locations { get; } = Array.AsReadOnly<TrainingLocation>(
     [
-        new(FelgueirasSchool, "Escola Secundária de Felgueiras",
+        new(FelgueirasSchool, "Escola Secundária de Felgueiras", "Felgueiras",
             "Av. Dr. Manuel de Faria e Sousa, 4610-178 Felgueiras",
             "ChIJhYFmKr7rJA0R2PzzAFcv0oY", "Escola Secundária de Felgueiras",
             "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2994.7661920311193!2d-8.203040264110863!3d41.35743544403096!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24ebbe2a668185%3A0x86d22f5700f3fcd8!2sEscola%20Secund%C3%A1ria%20de%20Felgueiras!5e0!3m2!1spt-PT!2spt!4v1798637434097!5m2!1spt-PT!2spt"),
-        new(Horus, "Ginásio Hórus",
+        new(Horus, "Ginásio Hórus", "Felgueiras",
             "Av. Dr. Leonardo Coimbra, 8, 4610-105 Felgueiras",
             "ChIJ-V61GpbrJA0RxOX4KGejLZU", "Hórus Ginásio Health Club, Felgueiras",
             "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4753.513352958665!2d-8.201272042128357!3d41.362661340270456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24eb961ab55ef9%3A0x952da36728f8e5c4!2sH%C3%B3rus%20Gin%C3%A1sio%20Health%20Club!5e0!3m2!1spt-PT!2spt!4v1798637170331!5m2!1spt-PT!2spt"),
-        new(GymnoLixa, "Ginásio GymnoLixa",
+        new(GymnoLixa, "Ginásio GymnoLixa", "Lixa",
             "Largo do Terreiro, 54, R/C Cave, 4615-687 Lixa",
             "ChIJwfMv69rrJA0RQYdBbgvRQ_U", "Gymnolixa Ginásio, Lixa",
             "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d23973.133921605648!2d-8.141365466137703!3d41.316656752533625!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24ebdaeb2ff3c1%3A0xf543d10b6e418741!2sGymnolixa%20Gin%C3%A1sio!5e0!3m2!1spt-PT!2spt!4v1798637261120!5m2!1spt-PT!2spt"),
-        new(VilaCovaSchool, "Antiga Escola Primária de Vila Cova da Lixa",
+        new(VilaCovaSchool, "Antiga Escola Primária de Vila Cova da Lixa", "Lixa",
             "Rua da Boavista 160, Vila Cova da Lixa",
             null, "Rua da Boavista 160, Vila Cova da Lixa",
             "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2995.8592821124353!2d-8.157701087849649!3d41.33367318592728!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd24eaeacc7856f7%3A0x21688974e1a4ae43!2sRua%20da%20Boavista%20160%2C%20Vila%20Cova%20da%20Lixa!5e0!3m2!1spt-PT!2spt!4v1798637395143!5m2!1spt-PT!2spt")
     ]);
+
+    internal static IReadOnlyList<string> Localities { get; } = Array.AsReadOnly(
+        Locations.Select(location => location.Locality)
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(locality => locality, StringComparer.Ordinal)
+            .ToArray());
 
     internal static IReadOnlyList<TrainingSession> Sessions { get; } = Array.AsReadOnly<TrainingSession>(
     [
