@@ -1,0 +1,36 @@
+<section id="parceiros" class="partners-section" tabindex="-1" aria-labelledby="parceiros-title">
+    <div class="partners-shell">
+        <div class="partners-header">
+            <h2 id="parceiros-title">Parceiros</h2>
+            <button type="button" class="partners-pause" aria-controls="partners-track" @onclick="TogglePause">
+                @(_paused ? "Retomar carrossel" : "Pausar carrossel")
+            </button>
+        </div>
+
+        <div class="partners-viewport" data-paused="@(_paused ? "true" : "false")">
+            <div class="partners-track" id="partners-track">
+                @for (var copy = 0; copy < 2; copy++)
+                {
+                    <ul class="partners-list @(copy == 1 ? "partners-list-clone" : "partners-list-primary")"
+                        role="list" aria-hidden="@(copy == 1 ? "true" : null)">
+                        @foreach (var logo in PartnersContent.Logos)
+                        {
+                            <li class="partners-item">
+                                <img src="@logo.Source" srcset="@logo.SourceSet" sizes="@logo.Sizes"
+                                     alt="@(copy == 1 ? string.Empty : logo.Name)"
+                                     width="@logo.Width" height="@logo.Height"
+                                     loading="lazy" decoding="async" class="partners-logo" />
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private bool _paused;
+
+    private void TogglePause() => _paused = !_paused;
+}
