@@ -203,7 +203,9 @@ five other technical council members and the executive board. Rui
 Brochado has Grade II; Márcio Teixeira, Isabel Teixeira, Luis Brochado, Lara
 Sousa and António Teixeira have Grade I, as confirmed by the AKF. Keep
 the executive introduction concise, followed by the three existing roles and
-names. No portraits or additional assets are required.
+names. Below the treasurer, show Sensei Rui Brochado as President of the
+Fiscal Council, with a separate card outside the executive member list.
+No portraits or additional assets are required.
 
 Keep names, Dan, TPTD grouping, executive roles and approach pathways in
 `ActivitiesContent.cs`. The two lower cards are side-by-side from 960px,
@@ -240,8 +242,9 @@ and unnecessary pause button.
 Remove the 105 partner-only generated CSS rules. Check all original asset
 hashes, static and animated modes, responsive containment, preserved section
 copy, exact loop seam, keyboard pause/resume and hover behaviour in CI.
-The preceding sections retain their copy, geometry and visual parity;
-only the contact section may shift vertically with the partners section.
+The preceding sections retain their copy, geometry and visual parity except
+for the fiscal council card added to Saiba mais. The contact section may
+shift vertically by the combined section height changes.
 
 ## Validation
 

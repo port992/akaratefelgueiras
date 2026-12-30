@@ -107,7 +107,8 @@
     margin-top: 20px;
 }
 
-.executive-members li {
+.executive-members li,
+.fiscal-council-member {
     min-width: 0;
     display: grid;
     gap: 4px;
@@ -115,6 +116,10 @@
     border-inline-start: 3px solid var(--akf-color-primary);
     background: var(--akf-color-soft-white);
     border-radius: 0 4px 4px 0;
+}
+
+.fiscal-council-member {
+    margin-top: 16px;
 }
 
 .executive-name {
