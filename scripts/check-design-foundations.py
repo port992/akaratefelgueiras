@@ -14,7 +14,7 @@ import re
 import json
 from pathlib import Path
 import threading
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
@@ -81,7 +81,7 @@ EXPECTED_MAP_POINTS = {
     "escola-secundaria": ("ChIJhYFmKr7rJA0R2PzzAFcv0oY", "0xd24ebbe2a668185%3A0x86d22f5700f3fcd8"),
     "horus": ("ChIJ-V61GpbrJA0RxOX4KGejLZU", "0xd24eb961ab55ef9%3A0x952da36728f8e5c4"),
     "gymnolixa": ("ChIJwfMv69rrJA0RQYdBbgvRQ_U", "0xd24ebdaeb2ff3c1%3A0xf543d10b6e418741"),
-    "escola-vila-cova": ("ChIJb-wSL5XqJA0RlLW6uwmj4AU", "0xd24ea952f12ec6f%3A0x5e0a309bbbab594"),
+    "escola-vila-cova": (None, "0xd24eaeacc7856f7%3A0x21688974e1a4ae43"),
 }
 
 
@@ -115,7 +115,7 @@ def schedule_snapshot(page):
                 return b.getAttribute('aria-expanded')==='false' && p?.hidden;
             }),
             referenceCount:root.querySelectorAll('.location-reference-note').length,
-            referenceId:root.querySelector('.location-reference-note')?.closest('.training-location').dataset.location,
+            schoolAddress:root.querySelector('[data-location="escola-vila-cova"].training-location .location-address').innerText.trim(),
             iframes:root.querySelectorAll('iframe').length,
             originalArt:!!root.querySelector('img[src*="d4b1ae05e7965609cea6a1edfbe62e69"]'),
             icons:root.querySelectorAll('.training-icon').length,
@@ -138,7 +138,8 @@ def schedule_snapshot(page):
     assert result["columns"] == (6 if width >= 1200 else 3 if width >= 800 else 2 if width >= 560 else 1), result
     assert result["locationColumns"] == (2 if width >= 760 else 1), result
     assert result["allCollapsed"] and result["iframes"] == 0 and not result["originalArt"], result
-    assert result["referenceCount"] == 1 and result["referenceId"] == "escola-vila-cova", result
+    assert result["referenceCount"] == 0, result
+    assert result["schoolAddress"] == "Rua da Boavista 160, Vila Cova da Lixa", result
     assert result["icons"] == 31 and result["iconShapes"] == 4 and result["iconDecorative"], result
     assert result["iconColor"] == result["background"] == "rgb(227, 4, 23)", result
     assert result["minTextSize"] >= 16 and result["minControlHeight"] >= 44 and not result["clipped"] and not result["overflow"], result
@@ -182,10 +183,17 @@ def verify_schedule_interactions(page, map_requests, profile, output):
         assert root.locator("iframe").count() == 1
         assert len(map_requests) == len(urls) + 1, map_requests
         urls.append(request.value.url)
-        label = "Ver referência no Google Maps" if location_id == "escola-vila-cova" else "Obter direções"
-        link = card.get_by_role("link", name=label)
-        assert place_id in link.get_attribute("href") and link.get_attribute("target") == "_blank"
-        assert ("/search/" if location_id == "escola-vila-cova" else "/dir/") in link.get_attribute("href")
+        link = card.get_by_role("link", name="Obter direções")
+        destination = urlsplit(link.get_attribute("href"))
+        params = parse_qs(destination.query)
+        assert destination.scheme == "https" and destination.netloc == "www.google.com"
+        assert destination.path == "/maps/dir/" and params["api"] == ["1"]
+        assert link.get_attribute("target") == "_blank"
+        if place_id is not None:
+            assert params["destination_place_id"] == [place_id]
+        else:
+            assert params["destination"] == ["Rua da Boavista 160, Vila Cova da Lixa"]
+            assert "destination_place_id" not in params
         assert card.locator("iframe").evaluate("e => e.getBoundingClientRect().width <= e.parentElement.clientWidth + 1"), location_id
         toggle.focus()
         page.keyboard.press("Enter")
