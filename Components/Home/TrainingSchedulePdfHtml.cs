@@ -17,7 +17,14 @@ internal static class TrainingSchedulePdfHtml
             .ToArray();
         var venues = sessions.Select(session => session.LocationId).ToHashSet(StringComparer.Ordinal);
         var cells = sessions.ToLookup(session => (session.LocationId, session.Day));
-        var dayWidth = (75d / days.Length).ToString("0.####", CultureInfo.InvariantCulture);
+        // PeachPDF treats explicit table cell widths as content widths, adding
+        // padding and borders. Budget them explicitly for A4 landscape with
+        // 15 mm margins (about 756.85 pt of usable page width).
+        const double usableWidth = 755d;
+        const double horizontalCellExtras = 11d; // 2 × 5 pt padding + borders
+        const double venueWidth = 170d;
+        var dayWidth = ((usableWidth - (days.Length + 1) * horizontalCellExtras - venueWidth) / days.Length)
+            .ToString("0.####", CultureInfo.InvariantCulture);
 
         var html = new StringBuilder("""
             <!DOCTYPE html>
@@ -34,7 +41,7 @@ internal static class TrainingSchedulePdfHtml
             table { width: 100%; border-collapse: collapse; table-layout: fixed; }
             th, td { padding: 7pt 5pt; border: 0.5pt solid #d6dbe0; vertical-align: top; }
             thead th { background-color: #334155; color: #ffffff; font-size: 10pt; text-align: center; }
-            .venue-header { width: 25%; text-align: left; }
+            .venue-header { width: 170pt; text-align: left; }
             .venue-name { background-color: #eef2f6; color: #263445; text-align: left; font-weight: bold; }
             tbody td { text-align: center; }
             .alt td { background-color: #f8fafc; }
@@ -56,7 +63,7 @@ internal static class TrainingSchedulePdfHtml
 
         foreach (var day in days)
         {
-            html.Append("<th scope=\"col\" style=\"width: ").Append(dayWidth).Append("%\">")
+            html.Append("<th scope=\"col\" style=\"width: ").Append(dayWidth).Append("pt\">")
                 .Append(E(TrainingScheduleContent.DayName(day))).Append("</th>");
         }
 

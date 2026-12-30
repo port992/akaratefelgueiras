@@ -168,6 +168,7 @@ def verify_pdf_timetable_grid(target, expected, days, discipline_names):
     assert float(page.attrib["width"]) > float(page.attrib["height"]), page.attrib
     words = [(w.text or "", float(w.attrib["xMin"]), float(w.attrib["yMin"]),
               float(w.attrib["xMax"]), float(w.attrib["yMax"])) for w in page.findall(".//{*}word")]
+    assert all(w[3] <= float(page.attrib["width"]) - 35 for w in words), words
     headers = []
     for label in days.values():
         hits = [w for w in words if w[0] == label]
@@ -352,6 +353,9 @@ def verify_schedule_interactions(page, map_requests, pdf_requests, profile, outp
         target = output / f"{profile}-{name}"
         download.save_as(str(target))
         assert target.read_bytes().startswith(b"%PDF")
+        # Always retain a rendered preview, even if a geometry assertion fails.
+        subprocess.run(["pdftoppm", "-f", "1", "-l", "1", "-r", "120",
+                        "-png", "-singlefile", str(target), str(target.with_suffix(""))], check=True)
         assert "PDF gerado com sucesso." in root.locator(".schedule-export-status").inner_text()
         info = subprocess.check_output(["pdfinfo", str(target)], text=True)
         assert re.search(r"^Pages:\s+1\s*$", info, re.MULTILINE), info
@@ -371,9 +375,6 @@ def verify_schedule_interactions(page, map_requests, pdf_requests, profile, outp
         for venue in set(EXPECTED_LOCATIONS) - {s[-1] for s in expected}:
             assert EXPECTED_LOCATIONS[venue] not in rows, normalized
         grid = verify_pdf_timetable_grid(target, expected, days, discipline_names)
-        if profile == "desktop":
-            subprocess.run(["pdftoppm", "-f", "1", "-l", "1", "-r", "120",
-                            "-png", "-singlefile", str(target), str(target.with_suffix(""))], check=True)
         downloads.append({"file": target.name, "sessions": len(expected), "bytes": target.stat().st_size,
                           "grid": grid})
     assert any("PeachPDF." in request for request in pdf_requests), pdf_requests
