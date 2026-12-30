@@ -121,7 +121,8 @@ the existing slate/red/off-white palette. Image and copy are side by side
 from 960px; below that they stack, photo first. No remote assets or JS.
 
 The pale `空手` watermark occupies an absolute, non-interactive,
-aria-hidden layer behind the panel content, upright vertical below 960px
+aria-hidden layer centered behind the text (rather than obscured by the photo),
+upright vertical below 960px
 and horizontal from 960px. Share the local `AKF Section Kanji` WOFF2
 font with History, containing exactly the five characters `松涛館空手`.
 The original three History glyph outlines and horizontal and vertical

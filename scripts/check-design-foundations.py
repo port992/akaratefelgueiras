@@ -471,6 +471,20 @@ def verify_watermark_pixels(path, result):
         result["watermark"]["painted_pixels_percent"] = round(fraction * 100, 4)
 
 
+def verify_mission_watermark_pixels(path,result):
+    # The watermark now sits behind the text, not underneath the photograph.
+    # Measure painted pixels in that layer only, so photo colours cannot
+    # satisfy the glyph visibility check.
+    box,section=result["copy"],result["section"]
+    with Image.open(path) as image:
+        relative=(round(box["x"]-section["x"]),round(box["y"]-section["y"]),
+                  round(box["x"]-section["x"]+box["width"]),
+                  round(box["y"]-section["y"]+box["height"]))
+        crop=path.with_name(path.stem+"-watermark.png")
+        image.crop(relative).save(crop)
+    verify_watermark_pixels(crop,result)
+
+
 def mission_snapshot(page, candidate):
     """Check that the redesigned panel retains the source text and photograph."""
     result = page.evaluate("""async candidate => {
@@ -533,7 +547,7 @@ def mission_snapshot(page, candidate):
                   document.documentElement.scrollWidth > document.documentElement.clientWidth,
         watermark: {text:kanji.textContent.trim(), hidden:watermark.getAttribute('aria-hidden') === 'true',
           pointerEvents:wm.pointerEvents, position:wm.position, zIndex:Number(wm.zIndex),
-          contentZIndex:Number(getComputedStyle(content).zIndex),
+          contentZIndex:Number(getComputedStyle(root.querySelector(".mission-item")).zIndex),
           family:ks.fontFamily, color:ks.color, writingMode:ks.writingMode, orientation:ks.textOrientation,
           layer:rect(watermark), glyphBox:rect(kanji),
           fontLoaded:loaded.length === 1 && loaded[0].status === 'loaded' &&
@@ -563,7 +577,7 @@ def mission_snapshot(page, candidate):
     assert wm["position"] == "absolute" and wm["contentZIndex"] > wm["zIndex"], wm
     assert "AKF Section Kanji" in wm["family"] and wm["fontLoaded"] and wm["fontRequests"] == 1, wm
     layer,glyph = wm["layer"],wm["glyphBox"]
-    assert all(abs(result["panel"][k] - layer[k]) <= 1 for k in ("x","y","width","height")), wm
+    assert all(abs(result["copy"][k] - layer[k]) <= 1 for k in ("x","y","width","height")), wm
     assert glyph["width"] <= layer["width"]+1 and glyph["height"] <= layer["height"]+1, wm
     assert abs(glyph["x"]+glyph["width"]/2-layer["x"]-layer["width"]/2) <= 1, wm
     assert abs(glyph["y"]+glyph["height"]/2-layer["y"]-layer["height"]/2) <= 1, wm
@@ -651,7 +665,7 @@ def verify_home_section_parity(browser, roots, output):
                         for name,result in (("hero",hero),("mission",mission),("history",history)):
                             crop_section(image,result["section"],output/f"{name}-{width}-{label}.png")
                     if label == "candidate":
-                        verify_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
+                        verify_mission_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
                     verify_watermark_pixels(output/f"history-{width}-{label}.png",history)
                     entries[label] = hero
                     evidence["mission"].setdefault(str(width),{})[label] = mission
@@ -659,6 +673,12 @@ def verify_home_section_parity(browser, roots, output):
                     if label == "candidate" and width == 360:
                         for extra_width,extra_height in ((320,780),(959,1000),(960,1000)):
                             page.set_viewport_size({"width":extra_width,"height":extra_height})
+                            # Let responsive srcset selection settle before asking
+                            # the browser to decode the new candidate.
+                            page.wait_for_timeout(150)
+                            page.wait_for_function("""() =>
+                                [...document.querySelectorAll('#home img,#missao-valores img')]
+                                  .every(e => e.complete && e.naturalWidth > 0)""", timeout=15000)
                             page.evaluate("""async () => {
                                 await Promise.all([...document.querySelectorAll('#home img,#missao-valores img')].map(e => e.decode()));
                                 window.scrollTo({top:0,behavior:'instant'});
@@ -668,7 +688,8 @@ def verify_home_section_parity(browser, roots, output):
                                 evidence[name][str(extra_width)] = {"candidate":result}
                                 with Image.open(io.BytesIO(page.screenshot(full_page=True,animations="disabled"))) as image:
                                     crop_section(image,result["section"],output/f"{name}-{extra_width}-candidate.png")
-                                verify_watermark_pixels(output/f"{name}-{extra_width}-candidate.png",result)
+                                verify = verify_mission_watermark_pixels if name == "mission" else verify_watermark_pixels
+                                verify(output/f"{name}-{extra_width}-candidate.png",result)
                                 print(name.upper()+"_LAYOUT",extra_width,json.dumps(result,ensure_ascii=False),flush=True)
                 finally:
                     context.close()
