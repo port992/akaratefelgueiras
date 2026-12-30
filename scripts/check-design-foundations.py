@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 import threading
 import subprocess
+import xml.etree.ElementTree as ET
 from collections import Counter
 from urllib.parse import parse_qs, urlsplit
 
@@ -157,6 +158,56 @@ def is_pdf_resource(path):
     }
 
 
+def verify_pdf_timetable_grid(target, expected, days, discipline_names):
+    # Inspect the actual PDF word coordinates, not only the extracted text:
+    # each lesson must be in the correct venue row and day column.
+    xml = ET.fromstring(subprocess.check_output(["pdftotext", "-bbox", str(target), "-"]))
+    pages = xml.findall(".//{*}page")
+    assert len(pages) == 1
+    page = pages[0]
+    assert float(page.attrib["width"]) > float(page.attrib["height"]), page.attrib
+    words = [(w.text or "", float(w.attrib["xMin"]), float(w.attrib["yMin"]),
+              float(w.attrib["xMax"]), float(w.attrib["yMax"])) for w in page.findall(".//{*}word")]
+    headers = []
+    for label in days.values():
+        hits = [w for w in words if w[0] == label]
+        assert len(hits) == 1, (label, hits, words)
+        headers.append(hits[0])
+    centers = [(w[1] + w[3]) / 2 for w in headers]
+    assert centers == sorted(centers) and len(set(centers)) == len(centers), headers
+    assert max(w[2] for w in headers) - min(w[2] for w in headers) <= 2, headers
+    header_bottom = max(w[4] for w in headers)
+    edges = [centers[0] - (centers[1] - centers[0]) / 2]
+    edges.extend((a + b) / 2 for a, b in zip(centers, centers[1:]))
+    edges.append(float(page.attrib["width"]))
+    body = [w for w in words if w[2] > header_bottom]
+    def order(items):
+        return sorted(items, key=lambda w: (round(w[2], 1), w[1]))
+    def normalized(items):
+        text = " ".join(w[0] for w in order(items))
+        return re.sub(r"\s*[–−-]\s*", "–", text).strip()
+
+    expected_venues = [venue for venue in EXPECTED_LOCATIONS if any(s[-1] == venue for s in expected)]
+    labels = order([w for w in body if (w[1] + w[3]) / 2 < edges[0]])
+    assert normalized(labels) == " ".join(EXPECTED_LOCATIONS[v] for v in expected_venues), labels
+    row_starts = []
+    offset = 0
+    for venue in expected_venues:
+        row_starts.append(labels[offset][2] - 4)
+        offset += len(EXPECTED_LOCATIONS[venue].split())
+    row_ends = row_starts[1:] + [float(page.attrib["height"])]
+    for venue, top, bottom in zip(expected_venues, row_starts, row_ends):
+        for i, day in enumerate(days):
+            cell = [w for w in body if top <= w[2] < bottom
+                    and edges[i] <= (w[1] + w[3]) / 2 < edges[i + 1]]
+            sessions = sorted((s for s in expected if s[0] == day and s[-1] == venue),
+                              key=lambda s: s[2])
+            wanted = " ".join(f"{s[2]}–{s[3]} {discipline_names[s[1]]}" for s in sessions) or "—"
+            assert normalized(cell) == wanted, (venue, day, wanted, normalized(cell), cell)
+    return {"days": list(days.values()), "venues": [EXPECTED_LOCATIONS[v] for v in expected_venues],
+            "landscape": True, "cellsVerified": len(days) * len(expected_venues)}
+
+
 def verify_schedule_interactions(page, map_requests, pdf_requests, profile, output):
     root = page.locator("#horarios-locais")
     # Scrolling to the cards, without opening any, must not request Maps.
@@ -275,7 +326,7 @@ def verify_schedule_interactions(page, map_requests, pdf_requests, profile, outp
     days = dict(zip(("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"),
                     ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado")))
     downloads = []
-    for city, discipline in [("", ""), ("Lixa", ""), ("Felgueiras", "KarateKids")]:
+    for city, discipline in [("", ""), ("Lixa", ""), ("Felgueiras", "KarateKids"), ("Lixa", "TraditionalKarate")]:
         locality.select_option(city)
         modality.select_option(discipline)
         expected = [s for s in EXPECTED_SESSIONS
@@ -305,6 +356,8 @@ def verify_schedule_interactions(page, map_requests, pdf_requests, profile, outp
         info = subprocess.check_output(["pdfinfo", str(target)], text=True)
         assert re.search(r"^Pages:\s+1\s*$", info, re.MULTILINE), info
         assert "(A4)" in info, info
+        size = re.search(r"^Page size:\s+([\d.]+) x ([\d.]+) pts", info, re.MULTILINE)
+        assert size and float(size[1]) > float(size[2]), info
         raw = subprocess.check_output(["pdftotext", "-raw", str(target), "-"], text=True)
         normalized = re.sub(r"\s+", " ", raw).strip()
         normalized = re.sub(r"\s*[–−-]\s*", "–", normalized)
@@ -315,11 +368,14 @@ def verify_schedule_interactions(page, map_requests, pdf_requests, profile, outp
         rows = normalized.split("Local de treino", 1)[1]
         assert Counter(re.findall(r"\b\d{2}:\d{2}–\d{2}:\d{2}\b", rows)) == Counter(
             f"{s[2]}–{s[3]}" for s in expected), normalized
-        for day, discipline_id, begin, finish, venue in expected:
-            assert f"{days[day]} {begin}–{finish} {discipline_names[discipline_id]} {EXPECTED_LOCATIONS[venue]}" in rows, normalized
         for venue in set(EXPECTED_LOCATIONS) - {s[-1] for s in expected}:
             assert EXPECTED_LOCATIONS[venue] not in rows, normalized
-        downloads.append({"file": target.name, "sessions": len(expected), "bytes": target.stat().st_size})
+        grid = verify_pdf_timetable_grid(target, expected, days, discipline_names)
+        if profile == "desktop":
+            subprocess.run(["pdftoppm", "-f", "1", "-l", "1", "-r", "120",
+                            "-png", "-singlefile", str(target), str(target.with_suffix(""))], check=True)
+        downloads.append({"file": target.name, "sessions": len(expected), "bytes": target.stat().st_size,
+                          "grid": grid})
     assert any("PeachPDF." in request for request in pdf_requests), pdf_requests
     assert any("LiberationSans-Regular.woff" in request for request in pdf_requests), pdf_requests
     assert any("schedule-download.js" in request for request in pdf_requests), pdf_requests

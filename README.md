@@ -3,8 +3,9 @@ Página web da Associação de Karaté de Felgueiras
 
 ## Exportação de horários
 
-O botão de descarga gera um PDF A4 no navegador, a partir de uma fotografia dos
-horários filtrados por localidade e modalidade. Não requer um backend, uma
+O botão de descarga gera um PDF A4 horizontal no navegador, a partir de uma fotografia dos
+horários filtrados por localidade e modalidade. A grelha apresenta os dias nas
+colunas, os espaços de treino nas linhas e cada sessão na célula correspondente. Não requer um backend, uma
 janela de impressão, uma API paga ou um PDF estático.
 
 - `Components/Home/TrainingScheduleContent.cs`: fonte única dos dados.

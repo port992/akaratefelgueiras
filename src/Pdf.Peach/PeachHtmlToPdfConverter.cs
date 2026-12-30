@@ -4,7 +4,7 @@ using PeachDrawing.Core;
 namespace Port992.Pdf.Peach;
 
 /// <summary>Managed HTML renderer. Supply font bytes explicitly on browser hosts.</summary>
-public sealed class PeachHtmlToPdfConverter(IEnumerable<byte[]> fonts) : IHtmlToPdfConverter
+public sealed class PeachHtmlToPdfConverter(IEnumerable<byte[]> fonts, bool landscape = false) : IHtmlToPdfConverter
 {
     public async Task<byte[]> ConvertAsync(string html, CancellationToken cancellationToken = default)
     {
@@ -23,7 +23,7 @@ public sealed class PeachHtmlToPdfConverter(IEnumerable<byte[]> fonts) : IHtmlTo
         var config = new PdfGenerateConfig
         {
             PageSize = PageSize.A4,
-            PageOrientation = PageOrientation.Portrait,
+            PageOrientation = landscape ? PageOrientation.Landscape : PageOrientation.Portrait,
             AllowLocalFileAccess = false
         };
 
