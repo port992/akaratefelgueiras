@@ -77,6 +77,10 @@ EXPECTED_LOCATIONS = {
     "gymnolixa": "Ginásio GymnoLixa",
     "escola-vila-cova": "Antiga Escola Primária de Vila Cova da Lixa",
 }
+EXPECTED_LOCALITIES = {
+    "Felgueiras": {"escola-secundaria", "horus"},
+    "Lixa": {"gymnolixa", "escola-vila-cova"},
+}
 EXPECTED_MAP_POINTS = {
     "escola-secundaria": ("ChIJhYFmKr7rJA0R2PzzAFcv0oY", "0xd24ebbe2a668185%3A0x86d22f5700f3fcd8"),
     "horus": ("ChIJ-V61GpbrJA0RxOX4KGejLZU", "0xd24eb961ab55ef9%3A0x952da36728f8e5c4"),
@@ -153,17 +157,33 @@ def verify_schedule_interactions(page, map_requests, profile, output):
     assert root.locator("iframe").count() == 0 and not map_requests
     assert root.locator(".schedule-session").count() == len(EXPECTED_SESSIONS)
     modality = root.get_by_label("Modalidade", exact=True)
-    location = root.get_by_label("Local", exact=True)
-    modality.select_option("TraditionalKarate")
-    page.wait_for_function("document.querySelectorAll('#horarios-locais .schedule-session').length === 4")
-    location.select_option("escola-vila-cova")
-    page.wait_for_function("document.querySelectorAll('#horarios-locais .schedule-session').length === 2")
-    assert root.locator(".schedule-session").evaluate_all("items => items.every(e=>e.dataset.location==='escola-vila-cova')")
-    modality.select_option("KarateKids")
-    root.get_by_text("Não existem treinos para os filtros selecionados.").wait_for(state="visible")
-    assert root.locator(".schedule-session").count() == 0
+    locality = root.get_by_label("Localidade", exact=True)
+    assert locality.locator("option").evaluate_all(
+        "options => options.map(o => [o.value, o.textContent.trim()])"
+    ) == [["", "Todas as localidades"], ["Felgueiras", "Felgueiras"], ["Lixa", "Lixa"]]
+    # Check every combination, including the empty Lixa / Defesa Pessoal case.
+    for city, venues in [("", set(EXPECTED_LOCATIONS)), *EXPECTED_LOCALITIES.items()]:
+        locality.select_option(city)
+        for discipline in ("", "TraditionalKarate", "KarateKids", "SelfDefense"):
+            modality.select_option(discipline)
+            expected = [list(s) for s in EXPECTED_SESSIONS
+                        if s[-1] in venues and (not discipline or s[1] == discipline)]
+            page.wait_for_function("""expected => {
+                const sessions = [...document.querySelectorAll('#horarios-locais .schedule-session')];
+                const rows = sessions.map(e => [
+                    e.closest('.schedule-day').dataset.day, e.dataset.discipline,
+                    ...[...e.querySelectorAll('time')].map(t => t.dateTime), e.dataset.location
+                ]);
+                return JSON.stringify(rows) === JSON.stringify(expected);
+            }""", arg=expected)
+            assert root.locator(".training-location").count() == 4
+            if not expected:
+                root.get_by_text("Não existem treinos para os filtros selecionados.").wait_for(state="visible")
+                assert root.get_by_role("button", name="Imprimir / guardar PDF").is_disabled()
+            else:
+                assert not root.get_by_role("button", name="Imprimir / guardar PDF").is_disabled()
     modality.select_option("")
-    location.select_option("")
+    locality.select_option("")
     page.wait_for_function("document.querySelectorAll('#horarios-locais .schedule-session').length === 9")
 
     urls = []

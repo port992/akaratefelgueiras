@@ -11,12 +11,12 @@
             </select>
         </div>
         <div class="schedule-filter">
-            <label for="schedule-location">Local</label>
-            <select id="schedule-location" @bind="_locationFilter">
-                <option value="">Todos os locais</option>
-                @foreach (var location in TrainingScheduleContent.Locations)
+            <label for="schedule-locality">Localidade</label>
+            <select id="schedule-locality" @bind="_localityFilter">
+                <option value="">Todas as localidades</option>
+                @foreach (var locality in TrainingScheduleContent.Localities)
                 {
-                    <option value="@location.Id">@location.Name</option>
+                    <option value="@locality">@locality</option>
                 }
             </select>
         </div>
@@ -74,13 +74,13 @@
 
 @code {
     private string _disciplineFilter = "";
-    private string _locationFilter = "";
+    private string _localityFilter = "";
 
-    private bool IsFiltered => _disciplineFilter.Length > 0 || _locationFilter.Length > 0;
+    private bool IsFiltered => _disciplineFilter.Length > 0 || _localityFilter.Length > 0;
 
     private IEnumerable<TrainingSession> FilteredSessions => TrainingScheduleContent.Sessions
         .Where(session => (_disciplineFilter.Length == 0 || session.Discipline.ToString() == _disciplineFilter) &&
-                          (_locationFilter.Length == 0 || session.LocationId == _locationFilter))
+                          (_localityFilter.Length == 0 || TrainingScheduleContent.Location(session.LocationId).Locality == _localityFilter))
         .OrderBy(session => ((int)session.Day + 6) % 7)
         .ThenBy(session => session.Start);
 
