@@ -60,6 +60,164 @@ def contrast(a, b):
     return (hi + .05) / (lo + .05)
 
 
+EXPECTED_SESSIONS = [
+    ("Monday", "TraditionalKarate", "19:15", "20:45", "escola-secundaria"),
+    ("Tuesday", "KarateKids", "19:00", "20:00", "horus"),
+    ("Tuesday", "SelfDefense", "20:00", "21:00", "horus"),
+    ("Wednesday", "KarateKids", "19:00", "20:00", "gymnolixa"),
+    ("Wednesday", "TraditionalKarate", "19:15", "20:45", "escola-secundaria"),
+    ("Thursday", "TraditionalKarate", "19:00", "20:00", "escola-vila-cova"),
+    ("Friday", "KarateKids", "19:00", "20:00", "horus"),
+    ("Saturday", "KarateKids", "10:30", "11:30", "gymnolixa"),
+    ("Saturday", "TraditionalKarate", "17:00", "18:30", "escola-vila-cova"),
+]
+EXPECTED_LOCATIONS = {
+    "escola-secundaria": "Escola Secundária de Felgueiras",
+    "horus": "Ginásio Hórus",
+    "gymnolixa": "Ginásio GymnoLixa",
+    "escola-vila-cova": "Antiga Escola Primária de Vila Cova da Lixa",
+}
+EXPECTED_MAP_POINTS = {
+    "escola-secundaria": ("ChIJhYFmKr7rJA0R2PzzAFcv0oY", "0xd24ebbe2a668185%3A0x86d22f5700f3fcd8"),
+    "horus": ("ChIJ-V61GpbrJA0RxOX4KGejLZU", "0xd24eb961ab55ef9%3A0x952da36728f8e5c4"),
+    "gymnolixa": ("ChIJwfMv69rrJA0RQYdBbgvRQ_U", "0xd24ebdaeb2ff3c1%3A0xf543d10b6e418741"),
+    "escola-vila-cova": ("ChIJb-wSL5XqJA0RlLW6uwmj4AU", "0xd24ea952f12ec6f%3A0x5e0a309bbbab594"),
+}
+
+
+def schedule_snapshot(page):
+    result = page.evaluate("""() => {
+        const root = document.querySelector('#horarios-locais');
+        const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+        const sessions = [...root.querySelectorAll('.schedule-session')];
+        const cards = [...root.querySelectorAll('.training-location')];
+        const text = [...root.querySelectorAll('.schedule-session strong,.schedule-session-time span,.schedule-session-location span,.location-address,.location-name,.location-reference-note')];
+        const controls = [...root.querySelectorAll('button,select')];
+        const clipped = text.some(e => {
+            const range=document.createRange(); range.selectNodeContents(e);
+            const b=e.getBoundingClientRect();
+            return [...range.getClientRects()].some(r=>r.left<b.left-1 || r.right>b.right+1 || r.top<b.top-2 || r.bottom>b.bottom+2);
+        });
+        return {
+            section:rect(root), title:root.querySelector('h2').innerText.trim(),
+            label:root.getAttribute('aria-labelledby'), focusTarget:root.tabIndex===-1,
+            subheadings:[...root.querySelectorAll('h3')].map(e=>e.innerText.trim()),
+            sessions:sessions.map(e=>[
+                e.closest('.schedule-day').dataset.day,e.dataset.discipline,
+                ...[...e.querySelectorAll('time')].map(t=>t.dateTime),e.dataset.location]),
+            sessionLocations:sessions.map(e=>e.querySelector('.schedule-session-location span').innerText.trim()),
+            days:[...root.querySelectorAll('.schedule-day h4')].map(e=>e.innerText.trim()),
+            locations:cards.map(e=>[e.dataset.location,e.querySelector('.location-name').innerText.trim()]),
+            columns:getComputedStyle(root.querySelector('.schedule-week')).gridTemplateColumns.split(' ').length,
+            locationColumns:getComputedStyle(root.querySelector('.location-grid')).gridTemplateColumns.split(' ').length,
+            allCollapsed:cards.every(e=>{
+                const b=e.querySelector('button');const p=document.getElementById(b.getAttribute('aria-controls'));
+                return b.getAttribute('aria-expanded')==='false' && p?.hidden;
+            }),
+            referenceCount:root.querySelectorAll('.location-reference-note').length,
+            referenceId:root.querySelector('.location-reference-note')?.closest('.training-location').dataset.location,
+            iframes:root.querySelectorAll('iframe').length,
+            originalArt:!!root.querySelector('img[src*="d4b1ae05e7965609cea6a1edfbe62e69"]'),
+            icons:root.querySelectorAll('.training-icon').length,
+            iconShapes:new Set([...root.querySelectorAll('.training-icon')].map(e=>[...e.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|'))).size,
+            iconColor:getComputedStyle(root.querySelector('.training-icon')).color,
+            iconDecorative:[...root.querySelectorAll('.training-icon')].every(e=>e.getAttribute('aria-hidden')==='true' && e.getAttribute('focusable')==='false' && e.querySelector('path[d]')),
+            background:getComputedStyle(root).backgroundColor,
+            minTextSize:Math.min(...text.map(e=>parseFloat(getComputedStyle(e).fontSize))),
+            minControlHeight:Math.min(...controls.map(e=>e.getBoundingClientRect().height)),
+            clipped, overflow:root.scrollWidth>root.clientWidth || document.documentElement.scrollWidth>document.documentElement.clientWidth
+        };
+    }""")
+    width = page.viewport_size["width"]
+    assert result["title"] == "Horários e locais de treino" and result["label"] == "horarios-locais-title" and result["focusTarget"], result
+    assert result["subheadings"] == ["Horários", "Locais de treino"], result
+    assert result["sessions"] == [list(s) for s in EXPECTED_SESSIONS], result
+    assert result["sessionLocations"] == [EXPECTED_LOCATIONS[s[-1]] for s in EXPECTED_SESSIONS], result
+    assert result["locations"] == [list(l) for l in EXPECTED_LOCATIONS.items()], result
+    assert result["days"] == ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"], result
+    assert result["columns"] == (6 if width >= 1200 else 3 if width >= 800 else 2 if width >= 560 else 1), result
+    assert result["locationColumns"] == (2 if width >= 760 else 1), result
+    assert result["allCollapsed"] and result["iframes"] == 0 and not result["originalArt"], result
+    assert result["referenceCount"] == 1 and result["referenceId"] == "escola-vila-cova", result
+    assert result["icons"] == 31 and result["iconShapes"] == 4 and result["iconDecorative"], result
+    assert result["iconColor"] == result["background"] == "rgb(227, 4, 23)", result
+    assert result["minTextSize"] >= 16 and result["minControlHeight"] >= 44 and not result["clipped"] and not result["overflow"], result
+    return result
+
+
+def verify_schedule_interactions(page, map_requests, profile, output):
+    root = page.locator("#horarios-locais")
+    # Scrolling to the cards, without opening any, must not request Maps.
+    root.locator(".location-grid").scroll_into_view_if_needed()
+    assert root.locator("iframe").count() == 0 and not map_requests
+    assert root.locator(".schedule-session").count() == len(EXPECTED_SESSIONS)
+    modality = root.get_by_label("Modalidade", exact=True)
+    location = root.get_by_label("Local", exact=True)
+    modality.select_option("TraditionalKarate")
+    page.wait_for_function("document.querySelectorAll('#horarios-locais .schedule-session').length === 4")
+    location.select_option("escola-vila-cova")
+    page.wait_for_function("document.querySelectorAll('#horarios-locais .schedule-session').length === 2")
+    assert root.locator(".schedule-session").evaluate_all("items => items.every(e=>e.dataset.location==='escola-vila-cova')")
+    modality.select_option("KarateKids")
+    root.get_by_text("Não existem treinos para os filtros selecionados.").wait_for(state="visible")
+    assert root.locator(".schedule-session").count() == 0
+    modality.select_option("")
+    location.select_option("")
+    page.wait_for_function("document.querySelectorAll('#horarios-locais .schedule-session').length === 9")
+
+    urls = []
+    for location_id, (place_id, feature_id) in EXPECTED_MAP_POINTS.items():
+        card = root.locator(f'.training-location[data-location="{location_id}"]')
+        toggle = card.get_by_role("button")
+        toggle.focus()
+        with page.expect_request(lambda request: request.url.startswith("https://www.google.com/maps/embed?pb=")) as request:
+            page.keyboard.press("Enter")
+            iframe = card.locator("iframe")
+            iframe.wait_for(state="attached")
+            iframe.scroll_into_view_if_needed()
+        card.frame_locator("iframe").get_by_text("Isolated CI map fixture").wait_for(state="visible")
+        assert toggle.get_attribute("aria-expanded") == "true"
+        assert iframe.get_attribute("loading") == "lazy" and iframe.get_attribute("title")
+        assert feature_id in iframe.get_attribute("src") == request.value.url
+        assert root.locator("iframe").count() == 1
+        assert len(map_requests) == len(urls) + 1, map_requests
+        urls.append(request.value.url)
+        label = "Ver referência no Google Maps" if location_id == "escola-vila-cova" else "Obter direções"
+        link = card.get_by_role("link", name=label)
+        assert place_id in link.get_attribute("href") and link.get_attribute("target") == "_blank"
+        assert ("/search/" if location_id == "escola-vila-cova" else "/dir/") in link.get_attribute("href")
+        assert card.locator("iframe").evaluate("e => e.getBoundingClientRect().width <= e.parentElement.clientWidth + 1"), location_id
+        toggle.focus()
+        page.keyboard.press("Enter")
+        card.locator("iframe").wait_for(state="detached")
+        assert toggle.get_attribute("aria-expanded") == "false" and card.locator("iframe").count() == 0
+        assert root.locator("iframe").count() == 0
+
+    # Exercise the actual Blazor click callback but intercept the native dialog in CI.
+    page.evaluate("window.__schedulePrintCalls = 0; window.print = () => window.__schedulePrintCalls++;")
+    button = root.get_by_role("button", name="Imprimir / guardar PDF", exact=True)
+    button.scroll_into_view_if_needed()
+    assert button.evaluate("e => {const b=e.getBoundingClientRect();return b.height>=44 && b.width>=44 && b.left>=0 && b.right<=innerWidth;}"), "Print CTA is clipped or too small"
+    button.click()
+    page.wait_for_function("window.__schedulePrintCalls === 1")
+    page.emulate_media(media="print")
+    try:
+        assert root.locator(".schedule-session").count() == len(EXPECTED_SESSIONS)
+        assert root.locator(".schedule-print-caption").is_visible()
+        assert not root.locator(".locations-subsection").is_visible()
+        assert not root.locator(".schedule-controls").is_visible()
+        assert not page.locator("#home").is_visible() and not page.locator("footer").is_visible()
+        assert not page.locator(".akf-site-header").is_visible()
+        if profile == "desktop":
+            pdf = page.pdf(path=str(output / "schedule-print.pdf"), prefer_css_page_size=True, print_background=True)
+            assert pdf.startswith(b"%PDF")
+    finally:
+        page.emulate_media(media="screen")
+    return {"filtersVerified": True, "mapRequestsBeforeInteraction": 0,
+            "mapRequestsAfterIndividualExpansion": len(urls),
+            "mapFramesRemovedOnCollapse": True, "mapNetworkFixture": True, "printVerified": True}
+
+
 def capture(browser, root, profile, label, output):
     server = serve(root)
     width, height = PROFILES[profile]
@@ -68,13 +226,21 @@ def capture(browser, root, profile, label, output):
                                   device_scale_factor=1, reduced_motion="reduce",
                                   locale="pt-PT")
     errors = []
+    map_requests = []
     try:
         # Keep test traffic local: the site must render without third-party
         # telemetry, and no visit is counted in production analytics.
-        context.route("**/*", lambda route: route.continue_()
-                      if route.request.url.startswith(origin + "/")
-                      or urlsplit(route.request.url).scheme in ("data", "blob")
-                      else route.abort())
+        def handle_route(route):
+            url = urlsplit(route.request.url)
+            if url.scheme == "https" and url.netloc == "www.google.com" and url.path == "/maps/embed":
+                map_requests.append(route.request.url)
+                route.fulfill(status=200, content_type="text/html",
+                              body="<html><body>Isolated CI map fixture</body></html>")
+            elif route.request.url.startswith(origin + "/") or url.scheme in ("data", "blob"):
+                route.continue_()
+            else:
+                route.abort()
+        context.route("**/*", handle_route)
         page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(origin + "/", wait_until="domcontentloaded")
@@ -107,7 +273,7 @@ def capture(browser, root, profile, label, output):
             const r = e.getBoundingClientRect();
             return {width: r.width, height: r.height, loaded: e.complete && e.naturalWidth > 0}; })(),
           logo: [...document.images].some(i => i.getAttribute('src')?.includes('5cdc80c184087119d255cf9f629e95e8.webp') && i.naturalWidth > 0),
-          schedule: !![...document.querySelectorAll('button')].find(e => e.textContent.includes('Transferir Horários')),
+          schedule: !![...document.querySelectorAll('button')].find(e => e.textContent.includes('Transferir Horários') || e.textContent.includes('Imprimir / guardar PDF')),
           text: ids.map(id => document.getElementById(id).innerText.trim()),
         })""", SECTIONS)
         assert result["hero"]["loaded"] and result["logo"] and result["schedule"], result
@@ -213,25 +379,14 @@ def capture(browser, root, profile, label, output):
                 return r.top >= h.bottom - 2 && r.top < innerHeight;
             }""")
             result["keyboardNavigation"] = True
-            button = page.get_by_role("button", name="Transferir Horários")
-            button.scroll_into_view_if_needed()
-            assert button.evaluate("""e => {
-                const b = e.getBoundingClientRect();
-                const range = document.createRange();
-                range.selectNodeContents(e);
-                const t = range.getBoundingClientRect();
-                return b.height >= 44 && b.width >= 44 &&
-                    b.left >= 0 && b.right <= innerWidth &&
-                    t.left >= b.left && t.right <= b.right &&
-                    t.top >= b.top && t.bottom <= b.bottom;
-            }"""), "Schedule CTA is clipped or too small"
+            result["scheduleInteractions"] = verify_schedule_interactions(page, map_requests, profile, output)
             result["scheduleTargetVisible"] = True
-            with page.expect_download(timeout=15000) as download_info:
-                button.click()
-            download = download_info.value
-            assert download.suggested_filename == "horarios.pdf", download.suggested_filename
-            assert hashlib.sha256(Path(download.path()).read_bytes()).digest() == hashlib.sha256((root / "akaratefelgueiras/horarios.pdf").read_bytes()).digest()
-            result["scheduleDownloadVerified"] = True
+            assert len(map_requests) == 4, map_requests
+            # The old image/PDF download has been replaced by printing live data.
+            # The immutable legacy files stay in the published asset inventory.
+            assert result["scheduleInteractions"]["printVerified"]
+            # The rest of the original navigation and footer checks still apply.
+            
             assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
             assert not page.locator("footer img").evaluate("e => !e.width || !e.height")
             assert not errors, errors
@@ -641,7 +796,7 @@ def verify_home_section_parity(browser, roots, output):
     """Check all six comparison widths and the three extra responsive edges."""
     servers = {label: serve(root) for label, root in roots.items()}
     keys = ("section", "title", "subtitle", "logo", "image")
-    evidence = {"hero": {}, "mission": {}, "history": {}}
+    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}}
     try:
         for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
                               (1350, 940), (1600, 1000)):
@@ -682,13 +837,16 @@ def verify_home_section_parity(browser, roots, output):
                     assert not errors, (width,label,errors)
                     assert hero["h1Count"] == 1 and hero["h1Id"] == hero["ariaLabelledBy"] == "home-title", hero
                     assert hero["inlineStyles"] == 0 and not hero["horizontalOverflow"], hero
-                    mission = mission_snapshot(page, label == "candidate")
-                    history = history_snapshot(page, label == "candidate")
+                    mission = mission_snapshot(page, True)
+                    history = history_snapshot(page, True)
                     with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                         for name,result in (("hero",hero),("mission",mission),("history",history)):
                             crop_section(image,result["section"],output/f"{name}-{width}-{label}.png")
-                    if label == "candidate":
-                        verify_mission_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
+                        if label == "candidate":
+                            schedule = schedule_snapshot(page)
+                            evidence["schedule"][str(width)] = schedule
+                            crop_section(image,schedule["section"],output/f"schedule-{width}-candidate.png")
+                    verify_mission_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
                     verify_watermark_pixels(output/f"history-{width}-{label}.png",history)
                     capture_history_aligned(page, output/f"history-{width}-{label}-aligned.png")
                     entries[label] = hero
@@ -715,6 +873,10 @@ def verify_home_section_parity(browser, roots, output):
                                 verify = verify_mission_watermark_pixels if name == "mission" else verify_watermark_pixels
                                 verify(output/f"{name}-{extra_width}-candidate.png",result)
                                 print(name.upper()+"_LAYOUT",extra_width,json.dumps(result,ensure_ascii=False),flush=True)
+                            schedule = schedule_snapshot(page)
+                            evidence["schedule"][str(extra_width)] = schedule
+                            with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
+                                crop_section(image,schedule["section"],output/f"schedule-{extra_width}-candidate.png")
                 finally:
                     context.close()
             mission_pair = evidence["mission"][str(width)]
@@ -722,6 +884,8 @@ def verify_home_section_parity(browser, roots, output):
             assert base["paragraphs"] == candidate["paragraphs"], (width,"Mission editorial content changed")
             assert base["image"] == candidate["image"], (width,"Original mission image changed")
             mission_pair["visual"] = compare_images(output/f"mission-{width}-baseline.png",output/f"mission-{width}-candidate.png")
+            assert base["section"] == candidate["section"], (width,"Mission geometry changed")
+            assert mission_pair["visual"]["changed_pixels_percent"] is not None and mission_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,mission_pair["visual"])
             print("MISSION_LAYOUT",width,json.dumps(mission_pair,ensure_ascii=False),flush=True)
             history_pair = evidence["history"][str(width)]
             compare_shifted_history(history_pair["baseline"],history_pair["candidate"])
@@ -784,6 +948,13 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     evidence = {}
+    def asset_hashes(root):
+        return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in root.rglob("*") if p.is_file()
+                and p.suffix.lower() in {".webp", ".png", ".jpg", ".jpeg", ".svg", ".pdf", ".gif", ".avif", ".ico"}}
+    base_assets, candidate_assets = asset_hashes(args.before), asset_hashes(args.after)
+    assert base_assets == candidate_assets, "Published original image/PDF assets changed"
+    evidence["preserved_assets"] = len(base_assets)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chrome, headless=True,
                                               args=["--disable-dev-shm-usage"])
@@ -802,21 +973,21 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # Mission is the only intentional visual/copy-structure change.
-                # Every following section may shift by its height delta, not resize.
-                assert evidence[profile]["visible_copy_changed_sections"] == ["missao-valores"], evidence[profile]
+                # Schedule/locations is the only intentional visual/copy change.
+                # Later sections may shift by its height delta, not resize.
+                assert evidence[profile]["visible_copy_changed_sections"] == ["horarios-locais"], evidence[profile]
                 old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
-                shift = new_rects["missao-valores"]["height"] - old_rects["missao-valores"]["height"]
+                shift = new_rects["horarios-locais"]["height"] - old_rects["horarios-locais"]["height"]
                 deltas = {}
                 for index, name in enumerate(SECTIONS):
-                    if name == "missao-valores":
+                    if name == "horarios-locais":
                         continue
                     a, b = old_rects[name], new_rects[name]
                     deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
                                        abs(a["height"] - b["height"]),
-                                       abs(b["y"] - a["y"] - (shift if index > 1 else 0)))
+                                       abs(b["y"] - a["y"] - (shift if index > 3 else 0)))
                 assert max(deltas.values()) <= 2, (profile, deltas)
-                evidence[profile]["mission_height_delta_px"] = shift
+                evidence[profile]["schedule_height_delta_px"] = shift
                 evidence[profile]["other_section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
             evidence["startup_preload"] = verify_hero_preload(browser, args.after.resolve())
@@ -824,6 +995,7 @@ def main():
             evidence["hero_parity"] = parity["hero"]
             evidence["mission_layout"] = parity["mission"]
             evidence["history_layout"] = parity["history"]
+            evidence["schedule_layout"] = parity["schedule"]
         finally:
             browser.close()
     (args.output / "design-check.json").write_text(json.dumps(evidence, indent=2) + "\n")

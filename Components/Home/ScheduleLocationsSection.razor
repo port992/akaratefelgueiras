@@ -1,0 +1,21 @@
+<section id="horarios-locais" class="schedule-locations" tabindex="-1" aria-labelledby="horarios-locais-title">
+    <div class="schedule-locations-inner">
+        <h2 id="horarios-locais-title">Horários e locais de treino</h2>
+
+        <div class="schedule-subsection" aria-labelledby="training-schedule-title">
+            <h3 id="training-schedule-title">Horários</h3>
+            <TrainingSchedule />
+        </div>
+
+        <div class="locations-subsection" aria-labelledby="training-locations-title">
+            <h3 id="training-locations-title">Locais de treino</h3>
+            <p class="locations-map-notice">Expande um local para carregar o respetivo mapa do Google Maps.</p>
+            <div class="location-grid">
+                @foreach (var location in TrainingScheduleContent.Locations)
+                {
+                    <TrainingLocationCard @key="location.Id" Location="location" />
+                }
+            </div>
+        </div>
+    </div>
+</section>

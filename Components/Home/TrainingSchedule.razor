@@ -1,0 +1,88 @@
+<div class="schedule-panel">
+    <div class="schedule-controls">
+        <label class="schedule-filter">
+            Modalidade
+            <select @bind="_disciplineFilter">
+                <option value="">Todas as modalidades</option>
+                @foreach (var discipline in Enum.GetValues<TrainingDiscipline>())
+                {
+                    <option value="@discipline.ToString()">@TrainingScheduleContent.DisciplineName(discipline)</option>
+                }
+            </select>
+        </label>
+        <label class="schedule-filter">
+            Local
+            <select @bind="_locationFilter">
+                <option value="">Todos os locais</option>
+                @foreach (var location in TrainingScheduleContent.Locations)
+                {
+                    <option value="@location.Id">@location.Name</option>
+                }
+            </select>
+        </label>
+        <button type="button" class="akf-button schedule-print-button" disabled="@(!FilteredSessions.Any())" @onclick="PrintAsync">
+            Imprimir / guardar PDF
+        </button>
+    </div>
+    @{
+        var sessions = FilteredSessions.ToArray();
+    }
+    <p class="schedule-result-count" role="status">@sessions.Length @(sessions.Length == 1 ? "treino" : "treinos")</p>
+    @if (sessions.Length == 0)
+    {
+        <p class="schedule-empty">Não existem treinos para os filtros selecionados.</p>
+    }
+    else
+    {
+        <p class="schedule-print-caption">
+            Associação de Karaté de Felgueiras
+            @if (IsFiltered)
+            {
+                <text> — Horários filtrados</text>
+            }
+        </p>
+        <div class="schedule-week">
+            @foreach (var day in sessions.GroupBy(session => session.Day))
+            {
+                <div class="schedule-day" @key="day.Key" data-day="@day.Key">
+                    <h4>@TrainingScheduleContent.DayName(day.Key)</h4>
+                    <ul class="schedule-sessions">
+                        @foreach (var session in day)
+                        {
+                            var location = TrainingScheduleContent.Location(session.LocationId);
+                            <li class="schedule-session" @key="session" data-location="@session.LocationId" data-discipline="@session.Discipline">
+                                <div class="schedule-session-discipline">
+                                    <TrainingIcon Name="@(session.Discipline == TrainingDiscipline.SelfDefense ? "shield" : "karate")" />
+                                    <strong>@TrainingScheduleContent.DisciplineName(session.Discipline)</strong>
+                                </div>
+                                <div class="schedule-session-time">
+                                    <TrainingIcon Name="clock" />
+                                    <span><time datetime="@session.StartText">@session.StartText</time>–<time datetime="@session.EndText">@session.EndText</time></span>
+                                </div>
+                                <div class="schedule-session-location">
+                                    <TrainingIcon Name="pin" />
+                                    <span>@location.Name</span>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private string _disciplineFilter = "";
+    private string _locationFilter = "";
+
+    private bool IsFiltered => _disciplineFilter.Length > 0 || _locationFilter.Length > 0;
+
+    private IEnumerable<TrainingSession> FilteredSessions => TrainingScheduleContent.Sessions
+        .Where(session => (_disciplineFilter.Length == 0 || session.Discipline.ToString() == _disciplineFilter) &&
+                          (_locationFilter.Length == 0 || session.LocationId == _locationFilter))
+        .OrderBy(session => ((int)session.Day + 6) % 7)
+        .ThenBy(session => session.Start);
+
+    private async Task PrintAsync() => await JSRuntime.InvokeVoidAsync("print");
+}
