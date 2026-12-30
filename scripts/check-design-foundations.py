@@ -1008,9 +1008,9 @@ def activities_snapshot(page):
     assert result["teamHeadings"] == ["Conselho Técnico", "Direção executiva"], result
     assert result["groups"] == [
         {"tptd":"true","title":"Treinadores com TPTD","members":[
-            ["Rui Brochado","5.º Dan","Grau II"],["Márcio Teixeira","3.º Dan",None],
-            ["Isabel Teixeira","3.º Dan",None],["Luis Brochado","2.º Dan",None],
-            ["Lara Sousa","2.º Dan",None],["António Teixeira","1.º Dan","Grau I"]]},
+            ["Rui Brochado","5.º Dan","Grau II"],["Márcio Teixeira","3.º Dan","Grau I"],
+            ["Isabel Teixeira","3.º Dan","Grau I"],["Luis Brochado","2.º Dan","Grau I"],
+            ["Lara Sousa","2.º Dan","Grau I"],["António Teixeira","1.º Dan","Grau I"]]},
         {"tptd":"false","title":"Restantes membros do Conselho Técnico","members":[
             ["Adrião Costa","4.º Dan",None],["Carlos Rodrigues","1.º Dan",None],
             ["Rafael Teixeira","1.º Dan",None],["Manuel Barbosa","1.º Dan",None],

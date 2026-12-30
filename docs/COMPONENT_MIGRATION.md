@@ -199,9 +199,9 @@ Following merged #60, the three institutional cards are now separate from
 the generated legacy markup. Keep #saiba-mais and the slate/light/red AKF
 palette, but use semantic headings, lists, scoped CSS and normal CSS-pixel
 typography. The full-width team card separates the six TPTD holders from the
-five other technical council members and the executive board. Only Rui
-Brochado (Grade II) and António Teixeira (Grade I) have an explicitly supplied
-coaching grade; no grade is inferred for the other four TPTD holders. All
+five other technical council members and the executive board. Rui
+Brochado has Grade II; Márcio Teixeira, Isabel Teixeira, Luis Brochado, Lara
+Sousa and António Teixeira have Grade I, as confirmed by the AKF. All
 three executive members have a master's degree. No portraits or additional
 assets are required.
 
