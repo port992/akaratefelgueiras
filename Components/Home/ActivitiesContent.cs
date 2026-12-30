@@ -7,6 +7,7 @@ internal static class ActivitiesContent
     internal sealed record ExecutiveMember(string Role, string Name);
     internal sealed record ApproachPath(string Title, string Description);
 
+    private const string Rui = "Rui Brochado";
     private const string Marcio = "Márcio Teixeira";
     private const string Luis = "Luis Brochado";
     private const string Rafael = "Rafael Teixeira";
@@ -19,7 +20,7 @@ internal static class ActivitiesContent
         {
             new("Treinadores com TPTD", true, Array.AsReadOnly(new TechnicalMember[]
             {
-                new("Rui Brochado", 5, "II"),
+                new(Rui, 5, "II"),
                 new(Marcio, 3, "I"),
                 new("Isabel Teixeira", 3, "I"),
                 new(Luis, 2, "I"),
@@ -46,6 +47,8 @@ internal static class ActivitiesContent
             new("Secretário", $"Eng. {Luis}"),
             new("Tesoureiro", $"Dr. {Rafael}")
         });
+
+    internal const string FiscalCouncilPresident = "Sensei " + Rui;
 
     internal const string AthletesIntroduction =
         "Cada atleta encontra na AKF um percurso de aprendizagem acompanhado, desde o cinto branco até ao cinto negro, com apoio para continuar a evoluir para além dessa etapa. A equipa técnica acompanha o desenvolvimento técnico, físico e pessoal, incentiva a formação contínua e promove a perseverança, a resiliência e o respeito pelos valores tradicionais.";
