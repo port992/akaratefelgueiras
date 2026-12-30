@@ -13,7 +13,7 @@
             <div class="location-grid">
                 @foreach (var locality in TrainingScheduleContent.Localities)
                 {
-                    <TrainingLocalityCard @key="locality" Locality="locality"
+                    <TrainingLocalityCard @key="locality" Locality="@locality"
                                           Locations="@(TrainingScheduleContent.Locations.Where(location => location.Locality == locality))" />
                 }
             </div>
