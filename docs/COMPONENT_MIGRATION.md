@@ -136,8 +136,10 @@ painted glyphs, and panel/foreground stacking at nine widths. Keep Hero
 pixel/geometry parity and all downstream section dimensions, allowing
 only the Mission height change to translate their vertical position.
 History keeps its original narrative, timeline, glyph shape and layout;
-compare relative geometry and cropped screenshots with at most a one-pixel
-raster rounding adjustment.
+compare relative geometry, report unmodified cropped screenshots, and compare
+additional captures at a shared integer raster origin (at most half a CSS
+pixel translation for testing only). Require at most 1% changed pixels in
+the aligned captures; the live page is not modified by the test.
 
 ## Validation
 

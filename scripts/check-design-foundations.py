@@ -460,6 +460,29 @@ def crop_section(image, section, path):
                 round(section['y'] + section['height']))).save(path)
 
 
+def capture_history_aligned(page, path):
+    # A preceding section's height can change the fractional history origin.
+    # Snap only the section's paint position for this extra comparison, keeping
+    # its width, normal document flow, styles, and relative geometry unchanged.
+    section = page.locator("#a-historia")
+    rect = section.evaluate("""e => {
+        const r = e.getBoundingClientRect();
+        const y = r.top + window.scrollY;
+        e.style.top = (Math.round(y) - y) + 'px';
+        const n = e.getBoundingClientRect();
+        return {x:n.x+window.scrollX,y:n.y+window.scrollY,width:n.width,height:n.height};
+    }""")
+    try:
+        assert abs(rect["y"] - round(rect["y"])) <= 1/64, rect
+        with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
+            crop_section(image, rect, path)
+    finally:
+        section.evaluate("""e => {
+            e.style.removeProperty('top');
+            if (!e.getAttribute('style')) e.removeAttribute('style');
+        }""")
+
+
 def verify_watermark_pixels(path, result):
     with Image.open(path) as image:
         rgb = image.convert("RGB")
@@ -667,6 +690,7 @@ def verify_home_section_parity(browser, roots, output):
                     if label == "candidate":
                         verify_mission_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
                     verify_watermark_pixels(output/f"history-{width}-{label}.png",history)
+                    capture_history_aligned(page, output/f"history-{width}-{label}-aligned.png")
                     entries[label] = hero
                     evidence["mission"].setdefault(str(width),{})[label] = mission
                     evidence["history"].setdefault(str(width),{})[label] = history
@@ -701,8 +725,9 @@ def verify_home_section_parity(browser, roots, output):
             print("MISSION_LAYOUT",width,json.dumps(mission_pair,ensure_ascii=False),flush=True)
             history_pair = evidence["history"][str(width)]
             compare_shifted_history(history_pair["baseline"],history_pair["candidate"])
-            history_diff = compare_shifted_images(output/f"history-{width}-baseline.png",output/f"history-{width}-candidate.png")
-            assert history_diff["changed_pixels_percent"] <= 2.0,(width,history_diff)
+            history_pair["raw_visual"] = compare_shifted_images(output/f"history-{width}-baseline.png",output/f"history-{width}-candidate.png")
+            history_diff = compare_images(output/f"history-{width}-baseline-aligned.png",output/f"history-{width}-candidate-aligned.png")
+            assert history_diff["changed_pixels_percent"] is not None and history_diff["changed_pixels_percent"] <= 1.0,(width,history_diff)
             history_pair["visual"] = history_diff
             print("HISTORY_LAYOUT",width,json.dumps(history_pair,ensure_ascii=False),flush=True)
             before,after = entries["baseline"],entries["candidate"]
