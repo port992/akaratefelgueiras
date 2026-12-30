@@ -1227,7 +1227,7 @@ def verify_home_section_parity(browser, roots, output):
                         schedule = schedule_snapshot(page)
                         evidence["schedule"].setdefault(str(width), {})[label] = schedule
                         crop_section(image,schedule["section"],output/f"schedule-{width}-{label}.png")
-                        activities = activities_snapshot(page, rui_dan=5 if label=="baseline" else 6)
+                        activities = activities_snapshot(page)
                         evidence["activities"].setdefault(str(width), {})[label] = activities
                         crop_section(image,activities["section"],output/f"activities-{width}-{label}.png")
                         partners = partners_snapshot(page)
@@ -1283,10 +1283,7 @@ def verify_home_section_parity(browser, roots, output):
             schedule_pair["visual"] = compare_images(output/f"schedule-{width}-baseline.png",output/f"schedule-{width}-candidate.png")
             assert schedule_pair["visual"]["changed_pixels_percent"] is not None and schedule_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,schedule_pair["visual"])
             activities_pair = evidence["activities"][str(width)]
-            expected_activities = json.loads(json.dumps(activities_pair["baseline"]))
-            expected_activities["groups"][0]["members"][0][1] = "6.º Dan"
-            expected_activities["copy"] = expected_activities["copy"].replace("5.º Dan","6.º Dan",1)
-            assert expected_activities == activities_pair["candidate"], (width,activities_pair)
+            assert activities_pair["baseline"] == activities_pair["candidate"], (width,activities_pair)
             activities_pair["visual"] = compare_images(output/f"activities-{width}-baseline.png",output/f"activities-{width}-candidate.png")
             assert activities_pair["visual"]["changed_pixels_percent"] is not None and activities_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,activities_pair["visual"])
             partners_pair = evidence["partners"][str(width)]
@@ -1397,27 +1394,19 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # Only Rui Brochado's Dan and the obsolete phone number change.
-                assert evidence[profile]["visible_copy_changed_sections"] == ["saiba-mais","contacto"], evidence[profile]
+                # Infrastructure-only change: no visible copy or geometry change.
+                assert evidence[profile]["visible_copy_changed_sections"] == [], evidence[profile]
                 normalize = lambda value: re.sub(r"\s+", " ", value).strip()
-                activities_index = SECTIONS.index("saiba-mais")
-                old_activities, new_activities = normalize(old_text[activities_index]), normalize(new_text[activities_index])
-                assert old_activities.count("5.º Dan")==1 and new_activities == old_activities.replace("5.º Dan","6.º Dan",1), (profile,new_activities)
-                old_contact, new_contact = normalize(old_text[-1]), normalize(new_text[-1])
-                assert old_contact.count("+351 912 391 417 / +351 913 925 934") == 1, (profile,old_contact)
-                assert new_contact == old_contact.replace("+351 912 391 417 / +351 913 925 934", "+351 913 925 934"), (profile,new_contact)
                 assert "+351 912 391 417" not in normalize(" ".join(new_text)), profile
+                assert "+351 913 925 934" in normalize(new_text[-1]), profile
                 old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
                 deltas = {}
                 for name in SECTIONS:
-                    if name == "contacto":
-                        continue
                     a, b = old_rects[name], new_rects[name]
                     deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
                                        abs(a["height"] - b["height"]), abs(a["y"] - b["y"]))
                 assert max(deltas.values()) <= 2, (profile, deltas)
-                evidence[profile]["contact_height_delta_px"] = new_rects["contacto"]["height"] - old_rects["contacto"]["height"]
-                evidence[profile]["other_section_geometry_delta_px"] = deltas
+                evidence[profile]["section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
 
         finally:

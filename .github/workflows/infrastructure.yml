@@ -1,0 +1,99 @@
+name: Infrastructure validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'infrastructure/**'
+      - '.github/workflows/infrastructure.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'infrastructure/**'
+      - '.github/workflows/infrastructure.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: OpenTofu fmt and validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: '0'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: opentofu/setup-opentofu@v2.0.2
+        with:
+          tofu_version_file: infrastructure/.opentofu-version
+          tofu_wrapper: false
+
+      - name: Check HCL formatting
+        run: tofu fmt -check -recursive infrastructure
+
+      - name: Initialize and validate
+        working-directory: infrastructure/environments/production
+        run: |
+          set -euo pipefail
+          export TF_VAR_state_encryption_passphrase="$(openssl rand -hex 32)"
+          if [[ -f .terraform.lock.hcl ]]; then
+            tofu init -backend=false -lockfile=readonly -input=false
+          else
+            # One-time bootstrap: use the registry's signed release checksums.
+            tofu init -backend=false -input=false
+            tofu providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_amd64 -platform=darwin_arm64 -platform=windows_amd64
+            echo 'BEGIN GENERATED PROVIDER LOCK'
+            cat .terraform.lock.hcl
+            echo 'END GENERATED PROVIDER LOCK'
+          fi
+          tofu validate -no-color
+
+      - name: Upload provider lock only
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: infrastructure-provider-lock
+          path: infrastructure/environments/production/.terraform.lock.hcl
+          include-hidden-files: true
+          retention-days: 7
+
+  inventory:
+    name: Read-only production inventory
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    env:
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: '0'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: opentofu/setup-opentofu@v2.0.2
+        with:
+          tofu_version_file: infrastructure/.opentofu-version
+          tofu_wrapper: false
+
+      - name: Read existing repository and Pages configuration
+        working-directory: infrastructure/environments/production
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export TF_VAR_state_encryption_passphrase="$(openssl rand -hex 32)"
+          if [[ -f .terraform.lock.hcl ]]; then
+            tofu init -backend=false -lockfile=readonly -input=false
+          else
+            tofu init -backend=false -input=false
+          fi
+          tofu plan -input=false -no-color

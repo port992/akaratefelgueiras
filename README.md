@@ -23,3 +23,9 @@ A conversão é feita no browser e pode bloquear brevemente a interface durante
 a composição do PDF. Não são incluídos mapas nem chamadas a fontes externas.
 Os testes de CI abrem o site publicado, validam as combinações dos filtros,
 descarregam PDFs e inspecionam o texto com Poppler.
+
+## Infraestrutura
+
+O inventário e a configuração de Infrastructure as Code (OpenTofu) estão em
+[`infrastructure/`](infrastructure/README.md). A primeira fase é apenas de
+leitura, sem importação, provisionamento ou alterações ao GitHub Pages.

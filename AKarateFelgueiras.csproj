@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DefaultItemExcludes>$(DefaultItemExcludes);src/**;release/**;publish/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);src/**;release/**;publish/**;infrastructure/**</DefaultItemExcludes>
     <!-- <RunAOTCompilation>true</RunAOTCompilation> -->
   </PropertyGroup>
 
