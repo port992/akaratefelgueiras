@@ -1227,13 +1227,12 @@ def verify_home_section_parity(browser, roots, output):
                         schedule = schedule_snapshot(page)
                         evidence["schedule"].setdefault(str(width), {})[label] = schedule
                         crop_section(image,schedule["section"],output/f"schedule-{width}-{label}.png")
-                        activities = activities_snapshot(page, include_fiscal=label=="candidate")
+                        activities = activities_snapshot(page)
                         evidence["activities"].setdefault(str(width), {})[label] = activities
                         crop_section(image,activities["section"],output/f"activities-{width}-{label}.png")
-                        if label == "candidate":
-                            partners = partners_snapshot(page)
-                            evidence["partners"][str(width)] = partners
-                            crop_section(image,partners["section"],output/f"partners-{width}-candidate.png")
+                        partners = partners_snapshot(page)
+                        evidence["partners"].setdefault(str(width),{})[label] = partners
+                        crop_section(image,partners["section"],output/f"partners-{width}-{label}.png")
                     verify_mission_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
                     verify_watermark_pixels(output/f"history-{width}-{label}.png",history)
                     capture_history_aligned(page, output/f"history-{width}-{label}-aligned.png")
@@ -1269,7 +1268,7 @@ def verify_home_section_parity(browser, roots, output):
                                 await Promise.all([...document.querySelectorAll('#parceiros .partners-list-primary img')].map(e=>e.decode()));
                             }""")
                             partners = partners_snapshot(page)
-                            evidence["partners"][str(extra_width)] = partners
+                            evidence["partners"][str(extra_width)] = {"candidate":partners}
                             with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                                 crop_section(image,schedule["section"],output/f"schedule-{extra_width}-candidate.png")
                                 crop_section(image,activities["section"],output/f"activities-{extra_width}-candidate.png")
@@ -1284,21 +1283,13 @@ def verify_home_section_parity(browser, roots, output):
             schedule_pair["visual"] = compare_images(output/f"schedule-{width}-baseline.png",output/f"schedule-{width}-candidate.png")
             assert schedule_pair["visual"]["changed_pixels_percent"] is not None and schedule_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,schedule_pair["visual"])
             activities_pair = evidence["activities"][str(width)]
-            old_activities, new_activities = activities_pair["baseline"], activities_pair["candidate"]
-            # The fiscal council card is the only intentional addition to Saiba mais.
-            unchanged = set(old_activities) - {"section","cards","copy","fiscal","fiscalAfterExecutive"}
-            assert all(old_activities[key] == new_activities[key] for key in unchanged), (width,activities_pair)
-            normalize = lambda value: re.sub(r"\s+", " ", value).strip()
-            fiscal_copy = "Presidente do Conselho Fiscal Sensei Rui Brochado"
-            assert normalize(new_activities["copy"]).count(fiscal_copy) == 1, (width,activities_pair)
-            assert normalize(old_activities["copy"]) == normalize(normalize(new_activities["copy"]).replace(fiscal_copy,"",1)), (width,activities_pair)
-            old_team, new_team = old_activities["cards"][0], new_activities["cards"][0]
-            team_shift = new_team["height"] - old_team["height"]
-            assert team_shift >= 0 and all(abs(old_team[key]-new_team[key])<=2 for key in ("x","y","width")), (width,activities_pair)
-            for before, after in zip(old_activities["cards"][1:],new_activities["cards"][1:]):
-                assert all(abs(before[key]-after[key])<=2 for key in ("x","width","height")), (width,activities_pair)
-                assert abs(after["y"]-before["y"]-team_shift)<=2, (width,activities_pair)
+            assert activities_pair["baseline"] == activities_pair["candidate"], (width,activities_pair)
             activities_pair["visual"] = compare_images(output/f"activities-{width}-baseline.png",output/f"activities-{width}-candidate.png")
+            assert activities_pair["visual"]["changed_pixels_percent"] is not None and activities_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,activities_pair["visual"])
+            partners_pair = evidence["partners"][str(width)]
+            assert partners_pair["baseline"] == partners_pair["candidate"], (width,partners_pair)
+            partners_pair["visual"] = compare_images(output/f"partners-{width}-baseline.png",output/f"partners-{width}-candidate.png")
+            assert partners_pair["visual"]["changed_pixels_percent"] is not None and partners_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,partners_pair["visual"])
             mission_pair = evidence["mission"][str(width)]
             base,candidate = mission_pair["baseline"],mission_pair["candidate"]
             assert base["paragraphs"] == candidate["paragraphs"], (width,"Mission editorial content changed")
@@ -1403,24 +1394,23 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # The fiscal council card and partners carousel are intentional
-                # changes. Only Saiba mais gains visible copy in reduced-motion mode.
-                assert evidence[profile]["visible_copy_changed_sections"] == ["saiba-mais"], evidence[profile]
+                # Only the obsolete phone number is removed from Contacto.
+                assert evidence[profile]["visible_copy_changed_sections"] == ["contacto"], evidence[profile]
+                normalize = lambda value: re.sub(r"\s+", " ", value).strip()
+                old_contact, new_contact = normalize(old_text[-1]), normalize(new_text[-1])
+                assert old_contact.count("+351 912 391 417 / +351 913 925 934") == 1, (profile,old_contact)
+                assert new_contact == old_contact.replace("+351 912 391 417 / +351 913 925 934", "+351 913 925 934"), (profile,new_contact)
+                assert "+351 912 391 417" not in normalize(" ".join(new_text)), profile
                 old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
-                activities_shift = new_rects["saiba-mais"]["height"] - old_rects["saiba-mais"]["height"]
-                partners_shift = new_rects["parceiros"]["height"] - old_rects["parceiros"]["height"]
                 deltas = {}
-                for index, name in enumerate(SECTIONS):
-                    if name in ("saiba-mais","parceiros"):
+                for name in SECTIONS:
+                    if name == "contacto":
                         continue
-                    shift = activities_shift + partners_shift if index > 5 else 0
                     a, b = old_rects[name], new_rects[name]
                     deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
-                                       abs(a["height"] - b["height"]),
-                                       abs(b["y"] - a["y"] - shift))
+                                       abs(a["height"] - b["height"]), abs(a["y"] - b["y"]))
                 assert max(deltas.values()) <= 2, (profile, deltas)
-                evidence[profile]["activities_height_delta_px"] = activities_shift
-                evidence[profile]["partners_height_delta_px"] = partners_shift
+                evidence[profile]["contact_height_delta_px"] = new_rects["contacto"]["height"] - old_rects["contacto"]["height"]
                 evidence[profile]["other_section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
 
