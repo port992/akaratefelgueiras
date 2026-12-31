@@ -106,3 +106,66 @@ recursos é implícita nesta fase.
 - [Permissões da API GitHub Pages](https://docs.github.com/en/rest/pages/pages#get-a-github-pages-site)
 - [Verifalia: Browser Apps](https://verifalia.com/help/sub-accounts/how-to-manage-browser-apps)
 - [Cloudflare: gestão de Turnstile através de Terraform](https://developers.cloudflare.com/turnstile/get-started/widget-management/terraform/)
+
+## Fase 2 — preview em Workers Static Assets
+
+A migração é paralela: GitHub Pages permanece a origem de produção e o
+Worker `akaratefelgueiras-preview` só é criado/atualizado por um dispatch
+manual do workflow **Cloudflare preview** em `main`. Não é necessário
+adicionar a zona à Cloudflare nem alterar nameservers na Amen.pt nesta fase.
+
+- `deployment/cloudflare/wrangler.json` é a configuração versionada de
+  publicação. Wrangler gere a versão do Worker e os assets, não OpenTofu.
+  Não existe código server-side, ligação a CMS, rota personalizada ou domínio
+  de produção. Só é publicado `release/wwwroot`.
+- `environments/cloudflare-preview/` é uma raiz OpenTofu independente que
+  inventaria a existência do Worker (Cloudflare provider 5.29.0). Continua
+  apenas de leitura; não declarar um recurso `cloudflare_workers_script`
+  concorrente com Wrangler. O plano pode ser executado antes do primeiro
+  deployment e indicar `exists = false`. Não executar apply.
+- GitHub Actions valida o build e os limites de Free (20 000 ficheiros,
+  25 MiB por ficheiro), instala Wrangler a partir do lock file e executa
+  um dry-run sem token em cada PR. Não publica nem lê Cloudflare em PR.
+- O preview tem `X-Robots-Tag: noindex, nofollow`, adicionado unicamente ao
+  build Cloudflare. É público para avaliação, não um ambiente privado.
+  O código de analytics continua igual ao site de produção; as visitas de
+  teste podem aparecer nos dados. Não usar para recolher contactos reais.
+
+### Preparação e primeira publicação
+
+1. Confirmar que existe o subdomínio `workers.dev` na conta Cloudflare.
+2. Criar/configurar o environment GitHub `cloudflare-preview` com
+   a variável `CLOUDFLARE_ACCOUNT_ID` e o secret
+   `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit, Account Settings Read;
+   só a conta pretendida, sem DNS). Não colocar token em variáveis ou
+   no código. Restringir as branches permitidas do environment a `main`.
+3. Depois do merge, selecionar **Actions → Cloudflare preview → Run
+   workflow**, branch `main`. Manter `compare_performance` ativo para
+   obter os quatro relatórios Lighthouse (mobile/desktop, nos dois
+   endpoints). O URL real aparece no summary após publicação; a
+   verificação HTTP testa HTML, fallback SPA, WASM e PDF, e noindex.
+4. Rever o artefacto `cloudflare-hosting-performance`; as medições públicas
+   são influenciadas pela rede e não são uma garantia de melhoria.
+   Se a comparação falhar, o preview não altera o site de produção.
+5. Só depois de aprovação explícita tratar da zona DNS, copiar todos os
+   registos (incluindo e-mail), validar DNSSEC e associar o domínio.
+   Num PR posterior adaptar o inventário e o workflow Pages antes de o
+   desativar. Não alterar DNS neste PR.
+
+### Inventário local do preview (apenas leitura)
+
+Criar um token local separado, com Workers Scripts Read e Account Settings
+Read, e guardá-lo no 1Password. A chave de encriptação do estado deve ser
+independente da produção. Copiar `.env.example` para `.env.op` e substituir
+os valores de exemplo, sem versionar o ficheiro.
+
+```bash
+cd infrastructure/environments/cloudflare-preview
+op run --env-file=.env.op -- tofu init -backend=false -lockfile=readonly
+op run --env-file=.env.op -- tofu validate
+op run --env-file=.env.op -- tofu plan -input=false
+```
+
+[Documentação Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
+· [GitHub Actions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
+· [Limites](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).

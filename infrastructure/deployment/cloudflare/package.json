@@ -1,0 +1,12 @@
+{
+  "name": "akf-cloudflare-deployment",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "validate": "wrangler deploy --dry-run --config wrangler.json",
+    "deploy": "wrangler deploy --config wrangler.json"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}
