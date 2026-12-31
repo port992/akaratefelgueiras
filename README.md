@@ -29,3 +29,7 @@ descarregam PDFs e inspecionam o texto com Poppler.
 O inventário e a configuração de Infrastructure as Code (OpenTofu) estão em
 [`infrastructure/`](infrastructure/README.md). A primeira fase é apenas de
 leitura, sem importação, provisionamento ou alterações ao GitHub Pages.
+
+O [preview Cloudflare](infrastructure/README.md#fase-2--preview-em-workers-static-assets)
+será publicado em paralelo com o GitHub Pages através de uma execução manual
+do workflow **Cloudflare preview**; a configuração do domínio não se altera.

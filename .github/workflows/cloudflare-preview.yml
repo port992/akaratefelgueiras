@@ -1,0 +1,176 @@
+name: Cloudflare preview
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      compare_performance:
+        description: Compare public GitHub Pages and Cloudflare with Lighthouse
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# PRs only validate. Only a deliberate dispatch on main publishes the preview.
+concurrency:
+  group: cloudflare-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate static assets and Wrangler
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/.dotnet
+        with:
+          dotnet-version: '10.0.116'
+          skip-lts-prepass: true
+
+      - name: Publish Blazor WebAssembly
+        run: |
+          set -euo pipefail
+          test "$(dotnet --version)" = '10.0.116'
+          dotnet restore AKarateFelgueiras.csproj -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1900,NU1903,NU1904,NU1905
+          dotnet publish AKarateFelgueiras.csproj -c Release -o release --no-restore --nologo
+
+      - name: Prepare preview-only headers and validate payload
+        run: |
+          set -euo pipefail
+          cp infrastructure/deployment/cloudflare/preview-headers release/wwwroot/_headers
+          # GitHub Pages-specific files are not needed for Workers.
+          rm -f release/wwwroot/CNAME release/wwwroot/.nojekyll
+          python3 scripts/check-cloudflare-preview.py release/wwwroot
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install pinned Wrangler and check dependencies
+        working-directory: infrastructure/deployment/cloudflare
+        run: |
+          npm ci --no-fund --no-audit
+          npm audit --audit-level=high
+
+      - name: Dry-run the static deployment without credentials
+        working-directory: infrastructure/deployment/cloudflare
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npm run validate
+
+      - name: Stage verified preview payload
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: cloudflare-preview-assets
+          path: release/wwwroot/
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy only to workers.dev
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: cloudflare-preview
+      url: ${{ steps.publish.outputs.url }}
+    outputs:
+      url: ${{ steps.publish.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: cloudflare-preview-assets
+          path: release/wwwroot
+
+      - name: Validate downloaded payload
+        run: python3 scripts/check-cloudflare-preview.py release/wwwroot
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install pinned Wrangler
+        working-directory: infrastructure/deployment/cloudflare
+        run: npm ci --no-audit --no-fund
+
+      - name: Publish isolated preview
+        id: publish
+        working-directory: infrastructure/deployment/cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]
+          # Confirm the existing account subdomain. Do not register a new
+          # account subdomain or modify custom routes/DNS.
+          subdomain=$(curl --silent --show-error --fail \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            | jq -er '.result.subdomain | select(type == "string" and length > 0)')
+          [[ "$subdomain" =~ ^[a-z0-9-]+$ ]]
+          npm run deploy
+          url="https://akaratefelgueiras-preview.$subdomain.workers.dev"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Cloudflare preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify the public preview
+        env:
+          PREVIEW_URL: ${{ steps.publish.outputs.url }}
+        run: python3 scripts/check-cloudflare-preview.py release/wwwroot --url "$PREVIEW_URL"
+
+  performance:
+    name: Compare live hosting performance
+    if: inputs.compare_performance == true
+    needs: deploy
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install the existing Lighthouse version
+        run: npm install --prefix "$RUNNER_TEMP/akf-lighthouse" --ignore-scripts --no-audit --no-fund lighthouse@13.9.1
+
+      - name: Compare public endpoints (mobile and desktop)
+        env:
+          PREVIEW_URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          lh="$RUNNER_TEMP/akf-lighthouse/node_modules/.bin/lighthouse"
+          test "$("$lh" --version)" = '13.9.1'
+          python3 scripts/compare-cloudflare-performance.py \
+            --preview "$PREVIEW_URL" --lighthouse "$lh" --output hosting-performance
+
+      - name: Upload Lighthouse evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: cloudflare-hosting-performance
+          path: hosting-performance/
+          retention-days: 7
+          if-no-files-found: warn

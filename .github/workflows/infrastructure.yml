@@ -45,6 +45,14 @@ jobs:
           tofu init -backend=false -lockfile=readonly -input=false
           tofu validate -no-color
 
+      - name: Validate Cloudflare preview inventory (no Cloudflare credentials)
+        working-directory: infrastructure/environments/cloudflare-preview
+        run: |
+          set -euo pipefail
+          export TF_VAR_state_encryption_passphrase="$(openssl rand -hex 32)"
+          tofu init -backend=false -lockfile=readonly -input=false
+          tofu validate -no-color
+
   inventory:
     name: Read-only production inventory
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
