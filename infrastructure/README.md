@@ -124,7 +124,9 @@ adicionar a zona à Cloudflare nem alterar nameservers na Amen.pt nesta fase.
   concorrente com Wrangler. O plano pode ser executado antes do primeiro
   deployment e indicar `exists = false`. Não executar apply.
 - GitHub Actions valida o build e os limites de Free (20 000 ficheiros,
-  25 MiB por ficheiro), instala Wrangler a partir do lock file e executa
+  25 MiB por ficheiro), instala Wrangler a partir do lock file (com override temporário de `ws`
+  para 8.23.4, corrigindo as vulnerabilidades da dependência transitiva;
+  rever quando Miniflare atualizar a sua versão) e executa
   um dry-run sem token em cada PR. Não publica nem lê Cloudflare em PR.
 - O preview tem `X-Robots-Tag: noindex, nofollow`, adicionado unicamente ao
   build Cloudflare. É público para avaliação, não um ambiente privado.
