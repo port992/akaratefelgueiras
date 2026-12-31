@@ -6,11 +6,13 @@ on:
     paths:
       - 'infrastructure/**'
       - '.github/workflows/infrastructure.yml'
+      - 'scripts/snapshot-akf-dns.py'
   push:
     branches: [main]
     paths:
       - 'infrastructure/**'
       - '.github/workflows/infrastructure.yml'
+      - 'scripts/snapshot-akf-dns.py'
   workflow_dispatch:
 
 permissions:
@@ -52,6 +54,35 @@ jobs:
           export TF_VAR_state_encryption_passphrase="$(openssl rand -hex 32)"
           tofu init -backend=false -lockfile=readonly -input=false
           tofu validate -no-color
+
+      - name: Validate Cloudflare DNS bootstrap (no Cloudflare credentials)
+        working-directory: infrastructure/environments/cloudflare-dns
+        run: |
+          set -euo pipefail
+          export TF_VAR_state_encryption_passphrase="$(openssl rand -hex 32)"
+          tofu init -backend=false -lockfile=readonly -input=false
+          tofu validate -no-color
+
+  public-dns:
+    name: Snapshot public AKF DNS (read only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Query public DNS
+        run: python3 scripts/snapshot-akf-dns.py --output public-dns-snapshot.json
+
+      - name: Upload public observations
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: public-dns-snapshot
+          path: public-dns-snapshot.json
+          retention-days: 7
+          if-no-files-found: warn
 
   inventory:
     name: Read-only production inventory
