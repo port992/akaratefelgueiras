@@ -171,3 +171,12 @@ op run --env-file=.env.op -- tofu plan -input=false
 [Documentação Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)
 · [GitHub Actions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
 · [Limites](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+
+## Fase 3 — preparação da zona DNS
+
+O [ambiente Cloudflare DNS](environments/cloudflare-dns/README.md) prepara a
+zona pendente por OpenTofu, sem alterar a delegação DNS, os registos da
+Amen.pt nem o alojamento de produção. O workflow também recolhe uma amostra
+pública dos registos conhecidos (não substitui a exportação da zona).
+**Confirmar e salvaguardar os serviços associados na Amen.pt antes de
+qualquer alteração de nameservers.**
