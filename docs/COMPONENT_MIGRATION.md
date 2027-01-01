@@ -259,7 +259,10 @@ Remove 284 contact-only rules from the legacy stylesheet; the other
 six homepage sections are unchanged.
 
 The four-field native Blazor form uses local data annotations and a
-separate `ContactEnquiry` model. A valid submission prepares an encoded
+separate `ContactEnquiry` model. The reusable `LiveInputText` and
+`LiveInputTextArea` components bind on input instead of change, so correcting
+validation errors updates the form before the visitor clicks submit. This
+avoids moving the submit target during the blur event. A valid submission prepares an encoded
 mailto draft; the visitor explicitly opens the mail application and
 confirms sending there. The site does not send anything itself or persist
 contact details. The form never represents a draft as a sent message.
@@ -270,8 +273,9 @@ dependencies or new resources are introduced.
 
 CI captures the revised section at all comparison widths and responsive
 edges, verifies original contact links/icons/illustration, accessible
-fields, containment, validation, correctly encoded synthetic draft,
-edit behaviour and absence of submission requests. Keep all six
+fields, containment, validation (including clearing errors while a field
+still has focus), correctly encoded synthetic draft, edit behaviour and
+absence of submission requests. Keep all six
 preceding sections' copy, geometry and visual parity requirements.
 
 ## Shared footer — AKF copyright and Port992 attribution
