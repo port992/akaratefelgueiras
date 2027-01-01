@@ -553,6 +553,7 @@ def capture(browser, root, profile, label, output):
             result["keyboardNavigation"] = True
             result["scheduleInteractions"] = verify_schedule_interactions(page, map_requests, pdf_requests, profile, output)
             result["scheduleTargetVisible"] = True
+            result["contactInteractions"] = verify_contact_interactions(page, profile, output)
             assert len(map_requests) == 4, map_requests
             # PDFs are generated from live, filtered data; legacy assets stay intact.
             assert result["scheduleInteractions"]["pdfVerified"]
@@ -1170,11 +1171,115 @@ def verify_partners_motion(page, output, width):
     return {**state, "seam":seam, "pauseAndResume":True, "reducedMotion":True}
 
 
+def contact_snapshot(page):
+    result = page.evaluate("""async () => {
+        const root = document.getElementById('contacto');
+        const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+        const illustration = root.querySelector('.contact-illustration');
+        illustration.dataset.originalLoading ||= illustration.loading;
+        illustration.loading = 'eager';
+        await illustration.decode();
+        const panels = [...root.querySelectorAll('.contact-details,.contact-form-panel')];
+        const fields = [...root.querySelectorAll('input,select,textarea')];
+        const contained = e => {const r=e.getBoundingClientRect();return r.left >= 0 && r.right <= innerWidth+1;};
+        return {
+            section:rect(root), title:root.querySelector('h2').innerText.trim(),
+            labelled:root.getAttribute('aria-labelledby')===root.querySelector('h2').id,
+            links:[...root.querySelectorAll('.contact-link')].map(e=>[e.innerText.trim(),e.getAttribute('href')]),
+            icons:root.querySelectorAll('.contact-icon svg[aria-hidden="true"]').length,
+            illustration:{src:illustration.getAttribute('src'),loading:illustration.dataset.originalLoading,
+                          width:illustration.naturalWidth,alt:illustration.alt},
+            panels:panels.map(rect), fields:fields.map(e=>({id:e.id, label:e.labels[0]?.innerText,
+                required:e.required,height:rect(e).height,font:parseFloat(getComputedStyle(e).fontSize),
+                describedBy:e.getAttribute('aria-describedby').split(' ').every(id=>!!document.getElementById(id))})),
+            inlineStyles:root.querySelectorAll('[style]').length+(root.hasAttribute('style')?1:0),
+            contained:[root,...panels,...fields,...root.querySelectorAll('.contact-link,button')].every(contained),
+            overflow:root.scrollWidth>root.clientWidth+1,
+            viewport:innerWidth
+        };
+    }""")
+    assert result["title"] == "Contacto" and result["labelled"], result
+    assert result["icons"] == 5 and not result["inlineStyles"], result
+    expected = [
+        ("E-mail", "akfelgueiras@gmail.com", "mailto:akfelgueiras@gmail.com"),
+        ("Telefone", "+351 913 925 934", "tel:+351913925934"),
+        ("Instagram", "akarate.felgueiras", "https://www.instagram.com/akarate.felgueiras"),
+        ("Facebook", "akarate.felgueiras", "https://www.facebook.com/akarate.felgueiras"),
+        ("Blog", "linktr.ee/akarate.felgueiras", "https://linktr.ee/akarate.felgueiras"),
+    ]
+    assert len(result["links"]) == len(expected), result
+    for (copy, href), (label, value, target) in zip(result["links"], expected):
+        assert label in copy and value in copy and href == target, result
+    assert result["illustration"]["src"].endswith("67a155fec0f0fbe4033b836e703fe251.svg"), result
+    assert result["illustration"]["width"] > 0 and result["illustration"]["loading"] == "lazy" and result["illustration"]["alt"] == "", result
+    assert [field["label"] for field in result["fields"]] == ["Nome", "E-mail", "Assunto", "Mensagem"], result
+    assert all(field["required"] and field["height"] >= 44 and field["font"] >= 16 and field["describedBy"]
+               for field in result["fields"]), result
+    assert result["contained"] and not result["overflow"], result
+    left, right = result["panels"]
+    if result["viewport"] >= 800:
+        assert abs(left["y"] - right["y"]) <= 1 and left["x"] + left["width"] <= right["x"], result
+    else:
+        assert left["y"] + left["height"] <= right["y"], result
+    return result
+
+
+def verify_contact_interactions(page, profile, output):
+    contact = page.locator("#contacto")
+    form = contact.locator("form")
+    prepare = form.get_by_role("button", name="Preparar e-mail")
+    requests = []
+    page.on("request", lambda request: requests.append((request.method, request.url)))
+    prepare.focus()
+    page.keyboard.press("Enter")
+    contact.get_by_text("Introduz o teu nome.", exact=True).wait_for(state="visible")
+    contact.get_by_text("Introduz o teu endereço de e-mail.", exact=True).wait_for(state="visible")
+    contact.get_by_text("Seleciona um assunto.", exact=True).wait_for(state="visible")
+    contact.get_by_text("Escreve a tua mensagem.", exact=True).wait_for(state="visible")
+    assert not contact.locator('.contact-actions').count()
+    form.get_by_label("Nome", exact=True).fill("Teste AKF")
+    form.get_by_label("E-mail", exact=True).fill("invalido")
+    form.get_by_label("Assunto", exact=True).select_option("Inscrições")
+    form.get_by_label("Mensagem", exact=True).fill("Curta")
+    prepare.click()
+    contact.get_by_text("Introduz um endereço de e-mail válido.", exact=True).first.wait_for(state="visible")
+    contact.get_by_text("A mensagem deve ter entre 10 e 1000 caracteres.", exact=True).wait_for(state="visible")
+    email, message = "akf-test@example.invalid", "Olá! Gostaria de saber mais.\nHorários & inscrições? #1, 100%."
+    form.get_by_label("E-mail", exact=True).fill(email)
+    form.get_by_label("Mensagem", exact=True).fill(message)
+    prepare.click()
+    open_email = contact.get_by_role("link", name="Abrir aplicação de e-mail")
+    open_email.wait_for(state="visible")
+    assert not form.count()
+    assert "ainda não foi enviada" in contact.inner_text()
+    draft = urlsplit(open_email.get_attribute("href"))
+    query = parse_qs(draft.query, strict_parsing=True)
+    assert draft.scheme == "mailto" and draft.path == "akfelgueiras@gmail.com", draft
+    assert query == {"subject": ["AKF — Inscrições"],
+                     "body": ["Nome: Teste AKF\r\nE-mail: " + email + "\r\n\r\n" + message.replace("\n", "\r\n")]}, query
+    page.wait_for_function("document.activeElement.textContent.trim() === 'Mensagem preparada'")
+    contact.screenshot(path=str(output / f"contact-draft-{profile}.png"), animations="disabled")
+    contact.get_by_role("button", name="Editar mensagem").click()
+    form.wait_for(state="visible")
+    assert form.get_by_label("Nome", exact=True).input_value() == "Teste AKF"
+    assert form.get_by_label("E-mail", exact=True).input_value() == email
+    assert form.get_by_label("Assunto", exact=True).input_value() == "Inscrições"
+    assert form.get_by_label("Mensagem", exact=True).input_value() == message
+    assert not open_email.count()
+    assert not any(method != "GET" or "verifalia" in url or email in url for method, url in requests), requests
+    assert page.evaluate("""email => ![localStorage,sessionStorage].some(storage =>
+        JSON.stringify(Object.entries(storage)).includes(email))""", email)
+    # Do not click the mailto link: the test verifies the exact draft URI and
+    # never opens a mail client or sends an actual message.
+    return {"requiredValidation": True, "formatValidation": True,
+            "encodedDraftVerified": True, "editPreservesFields": True, "noSubmissionRequest": True}
+
+
 def verify_home_section_parity(browser, roots, output):
     """Check all six comparison widths and the three extra responsive edges."""
     servers = {label: serve(root) for label, root in roots.items()}
     keys = ("section", "title", "subtitle", "logo", "image")
-    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}, "activities": {}, "partners": {}, "partners_motion": {}}
+    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}, "activities": {}, "partners": {}, "partners_motion": {}, "contact": {}}
     try:
         for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
                               (1350, 940), (1600, 1000)):
@@ -1221,7 +1326,12 @@ def verify_home_section_parity(browser, roots, output):
                     assert hero["inlineStyles"] == 0 and not hero["horizontalOverflow"], hero
                     mission = mission_snapshot(page, True)
                     history = history_snapshot(page, True)
+                    if label == "candidate":
+                        contact = contact_snapshot(page)
+                        evidence["contact"][str(width)] = contact
                     with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
+                        if label == "candidate":
+                            crop_section(image,contact["section"],output/f"contact-{width}-candidate.png")
                         for name,result in (("hero",hero),("mission",mission),("history",history)):
                             crop_section(image,result["section"],output/f"{name}-{width}-{label}.png")
                         schedule = schedule_snapshot(page)
@@ -1269,7 +1379,10 @@ def verify_home_section_parity(browser, roots, output):
                             }""")
                             partners = partners_snapshot(page)
                             evidence["partners"][str(extra_width)] = {"candidate":partners}
+                            contact = contact_snapshot(page)
+                            evidence["contact"][str(extra_width)] = contact
                             with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
+                                crop_section(image,contact["section"],output/f"contact-{extra_width}-candidate.png")
                                 crop_section(image,schedule["section"],output/f"schedule-{extra_width}-candidate.png")
                                 crop_section(image,activities["section"],output/f"activities-{extra_width}-candidate.png")
                                 crop_section(image,partners["section"],output/f"partners-{extra_width}-candidate.png")
@@ -1379,6 +1492,7 @@ def main():
             evidence["activities_layout"] = parity["activities"]
             evidence["partners_layout"] = parity["partners"]
             evidence["partners_motion"] = parity["partners_motion"]
+            evidence["contact_layout"] = parity["contact"]
             (args.output / "design-layout-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
             for profile in PROFILES:
                 base, old_text, old_img = capture(browser, args.before.resolve(), profile, "baseline", args.output)
@@ -1394,8 +1508,8 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # Infrastructure-only change: no visible copy or geometry change.
-                assert evidence[profile]["visible_copy_changed_sections"] == [], evidence[profile]
+                # Deliberate redesign: only the contact section may change copy.
+                assert evidence[profile]["visible_copy_changed_sections"] == ["contacto"], evidence[profile]
                 normalize = lambda value: re.sub(r"\s+", " ", value).strip()
                 assert "+351 912 391 417" not in normalize(" ".join(new_text)), profile
                 assert "+351 913 925 934" in normalize(new_text[-1]), profile
@@ -1405,7 +1519,8 @@ def main():
                     a, b = old_rects[name], new_rects[name]
                     deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
                                        abs(a["height"] - b["height"]), abs(a["y"] - b["y"]))
-                assert max(deltas.values()) <= 2, (profile, deltas)
+                assert max(deltas[name] for name in SECTIONS[:-1]) <= 2, (profile, deltas)
+                assert abs(old_rects["contacto"]["y"] - new_rects["contacto"]["y"]) <= 2, (profile, deltas)
                 evidence[profile]["section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
 

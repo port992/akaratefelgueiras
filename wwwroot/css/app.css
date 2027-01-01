@@ -439,11 +439,6 @@ a, .btn-link {
     }
 }
 
-.akf-contact-icon {
-    font-size: clamp(22px, 2.1875rem, 32px);
-    color: var(--akf-color-text);
-}
-
 @media (prefers-reduced-motion: reduce) {
     .akf-blog-toggle .akf-icon {
         transition: none;

@@ -246,6 +246,34 @@ The preceding sections retain their copy, geometry and visual parity except
 for the fiscal council card added to Saiba mais. The contact section may
 shift vertically by the combined section height changes.
 
+## Contact — responsive contact channels and enquiry draft
+
+The final legacy homepage section is now `ContactSection.razor` with
+scoped CSS. Preserve the `#contacto` anchor, original illustration, five
+original icons/links, AKF grey/navy/red palette and current phone/email.
+The phone and email are now direct links; the removed phone stays removed.
+`ContactContent.cs` contains the contact channels and selectable topics.
+On smaller screens the two cards stack; from 800px the contact channels
+and form are side-by-side. The original SVG is decorative and lazy-loaded.
+Remove 284 contact-only rules from the legacy stylesheet; the other
+six homepage sections are unchanged.
+
+The four-field native Blazor form uses local data annotations and a
+separate `ContactEnquiry` model. A valid submission prepares an encoded
+mailto draft; the visitor explicitly opens the mail application and
+confirms sending there. The site does not send anything itself or persist
+contact details. The form never represents a draft as a sent message.
+Verifalia verification, the 72-hour cooldown (after confirmed server send),
+anti-abuse protection, and email delivery are subsequent infrastructure
+integration work; see the infrastructure README. No API credentials,
+dependencies or new resources are introduced.
+
+CI captures the revised section at all comparison widths and responsive
+edges, verifies original contact links/icons/illustration, accessible
+fields, containment, validation, correctly encoded synthetic draft,
+edit behaviour and absence of submission requests. Keep all six
+preceding sections' copy, geometry and visual parity requirements.
+
 ## Validation
 
 CI builds both revisions, checks original published asset hashes, existing

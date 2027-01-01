@@ -1,0 +1,124 @@
+<section id="contacto" class="contact-section" tabindex="-1" aria-labelledby="contact-title">
+    <div class="contact-shell">
+        <header class="contact-header">
+            <h2 id="contact-title">Contacto</h2>
+            <p>Queres começar a praticar karaté, saber mais sobre a AKF ou falar connosco? Estamos disponíveis para te ajudar.</p>
+        </header>
+
+        <div class="contact-layout">
+            <div class="contact-details">
+                <h3>Fala connosco</h3>
+                <ul class="contact-links">
+                    @foreach (var link in ContactContent.Links)
+                    {
+                        <li>
+                            <a class="contact-link" href="@link.Href">
+                                <span class="contact-icon"><AkfIcon Name="@link.Icon" /></span>
+                                <span class="contact-link-copy">
+                                    <strong>@link.Label</strong>
+                                    <span>@link.Text</span>
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+                <img class="contact-illustration" src="@ContactContent.Illustration" alt=""
+                     width="877" height="1000" loading="lazy" decoding="async" />
+            </div>
+
+            <div class="contact-form-panel">
+                @if (_draftHref is null)
+                {
+                    <h3 tabindex="-1" @ref="_panelHeading">Escreve-nos</h3>
+                    <p class="contact-intro">Preenche os campos para preparar uma mensagem à associação.</p>
+                    <EditForm Model="@_enquiry" OnValidSubmit="PrepareEmail" novalidate="novalidate" class="contact-form">
+                        <DataAnnotationsValidator />
+                        <div class="contact-field">
+                            <label for="contact-name">Nome</label>
+                            <InputText id="contact-name" @bind-Value="_enquiry.Name" autocomplete="name"
+                                       maxlength="@ContactEnquiry.NameLimit" required aria-describedby="contact-name-error" />
+                            <div id="contact-name-error" aria-live="polite"><ValidationMessage For="@(() => _enquiry.Name)" /></div>
+                        </div>
+                        <div class="contact-field">
+                            <label for="contact-email">E-mail</label>
+                            <InputText id="contact-email" @bind-Value="_enquiry.Email" type="email" autocomplete="email"
+                                       maxlength="@ContactEnquiry.EmailLimit" required aria-describedby="contact-email-error" />
+                            <div id="contact-email-error" aria-live="polite"><ValidationMessage For="@(() => _enquiry.Email)" /></div>
+                        </div>
+                        <div class="contact-field">
+                            <label for="contact-topic">Assunto</label>
+                            <InputSelect id="contact-topic" @bind-Value="_enquiry.Topic" required aria-describedby="contact-topic-error">
+                                <option value="">Seleciona um assunto</option>
+                                @foreach (var topic in ContactContent.Topics)
+                                {
+                                    <option value="@topic">@topic</option>
+                                }
+                            </InputSelect>
+                            <div id="contact-topic-error" aria-live="polite"><ValidationMessage For="@(() => _enquiry.Topic)" /></div>
+                        </div>
+                        <div class="contact-field">
+                            <label for="contact-message">Mensagem</label>
+                            <InputTextArea id="contact-message" @bind-Value="_enquiry.Message" rows="5"
+                                           minlength="10" maxlength="@ContactEnquiry.MessageLimit" required
+                                           aria-describedby="contact-message-help contact-message-error" />
+                            <p id="contact-message-help" class="contact-hint">Entre 10 e 1000 caracteres. Não incluas dados sensíveis.</p>
+                            <div id="contact-message-error" aria-live="polite"><ValidationMessage For="@(() => _enquiry.Message)" /></div>
+                        </div>
+                        <p class="contact-hint">Todos os campos são obrigatórios. Nesta versão, os dados ficam no navegador até abrires a aplicação de e-mail para confirmares o envio.</p>
+                        <button class="contact-primary" type="submit">Preparar e-mail</button>
+                    </EditForm>
+                }
+                else
+                {
+                    <h3 tabindex="-1" @ref="_panelHeading">Mensagem preparada</h3>
+                    <p class="contact-intro" role="status">A mensagem ainda não foi enviada. Abre a tua aplicação de e-mail, verifica o conteúdo e confirma o envio.</p>
+                    <dl class="contact-preview">
+                        <dt>Para</dt>
+                        <dd>@ContactContent.Email</dd>
+                        <dt>Nome</dt>
+                        <dd>@_enquiry.Name</dd>
+                        <dt>E-mail</dt>
+                        <dd>@_enquiry.Email</dd>
+                        <dt>Assunto</dt>
+                        <dd>@_enquiry.Topic</dd>
+                        <dt>Mensagem</dt>
+                        <dd class="contact-preview-message">@_enquiry.Message</dd>
+                    </dl>
+                    <div class="contact-actions">
+                        <a class="contact-primary" href="@_draftHref">Abrir aplicação de e-mail</a>
+                        <button class="contact-secondary" type="button" @onclick="EditMessage">Editar mensagem</button>
+                    </div>
+                    <p class="contact-hint">Se não tiveres uma aplicação de e-mail configurada, podes copiar a mensagem e escrevê-la diretamente para o endereço indicado.</p>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private readonly ContactEnquiry _enquiry = new();
+    private string? _draftHref;
+    private ElementReference _panelHeading;
+    private bool _focusHeading;
+
+    private void PrepareEmail()
+    {
+        _draftHref = _enquiry.CreateMailto();
+        _focusHeading = true;
+    }
+
+    private void EditMessage()
+    {
+        _draftHref = null;
+        _focusHeading = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusHeading)
+        {
+            _focusHeading = false;
+            await _panelHeading.FocusAsync();
+        }
+    }
+}

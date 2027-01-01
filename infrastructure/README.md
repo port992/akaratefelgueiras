@@ -180,3 +180,23 @@ Amen.pt nem o alojamento de produção. O workflow também recolhe uma amostra
 pública dos registos conhecidos (não substitui a exportação da zona).
 **Confirmar e salvaguardar os serviços associados na Amen.pt antes de
 qualquer alteração de nameservers.**
+
+
+## Contacto — fase de interface
+
+O componente de contacto permite preparar localmente um rascunho
+`mailto:` para `akfelgueiras@gmail.com`. O utilizador confirma o envio na
+sua aplicação de e-mail; não é feita qualquer chamada de envio ou
+validação externa pelo site e os conteúdos não são persistidos pela
+aplicação. O formulário continua utilizável em GitHub Pages ou na
+versão estática Cloudflare.
+
+A integração posterior substituirá a preparação do rascunho pelo envio
+através de um endpoint privado quanto às credenciais do fornecedor
+(Worker público protegido contra abuso). Validar os dados e Verifalia
+server-side, verificar Turnstile, tratar o envio e retornar sucesso
+apenas quando o fornecedor aceitar a mensagem. Aplicar o cooldown de
+72h no browser apenas após essa resposta, com proteção independente no
+servidor. Não guardar conteúdo pessoal em `localStorage`, em logs ou
+em estado OpenTofu. Nenhuma alteração de DNS ou novo segredo é necessário
+para a fase de interface.
