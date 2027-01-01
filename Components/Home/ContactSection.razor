@@ -35,13 +35,13 @@
                         <DataAnnotationsValidator />
                         <div class="contact-field">
                             <label for="contact-name">Nome</label>
-                            <InputText id="contact-name" @bind-Value="_enquiry.Name" autocomplete="name"
+                            <LiveInputText id="contact-name" @bind-Value="_enquiry.Name" autocomplete="name"
                                        maxlength="@ContactEnquiry.NameLimit" required aria-describedby="contact-name-error" />
                             <div id="contact-name-error" aria-live="polite"><ValidationMessage For="@(() => _enquiry.Name)" /></div>
                         </div>
                         <div class="contact-field">
                             <label for="contact-email">E-mail</label>
-                            <InputText id="contact-email" @bind-Value="_enquiry.Email" type="email" autocomplete="email"
+                            <LiveInputText id="contact-email" @bind-Value="_enquiry.Email" type="email" autocomplete="email"
                                        maxlength="@ContactEnquiry.EmailLimit" required aria-describedby="contact-email-error" />
                             <div id="contact-email-error" aria-live="polite"><ValidationMessage For="@(() => _enquiry.Email)" /></div>
                         </div>
@@ -58,7 +58,7 @@
                         </div>
                         <div class="contact-field">
                             <label for="contact-message">Mensagem</label>
-                            <InputTextArea id="contact-message" @bind-Value="_enquiry.Message" rows="5"
+                            <LiveInputTextArea id="contact-message" @bind-Value="_enquiry.Message" rows="5"
                                            minlength="10" maxlength="@ContactEnquiry.MessageLimit" required
                                            aria-describedby="contact-message-help contact-message-error" />
                             <p id="contact-message-help" class="contact-hint">Entre 10 e 1000 caracteres. Não incluas dados sensíveis.</p>

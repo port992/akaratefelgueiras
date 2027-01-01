@@ -553,7 +553,27 @@ def capture(browser, root, profile, label, output):
             result["keyboardNavigation"] = True
             result["scheduleInteractions"] = verify_schedule_interactions(page, map_requests, pdf_requests, profile, output)
             result["scheduleTargetVisible"] = True
-            result["contactInteractions"] = verify_contact_interactions(page, profile, output)
+            try:
+                result["contactInteractions"] = verify_contact_interactions(page, profile, output)
+            except Exception:
+                # The form below uses synthetic test data; keep enough state
+                # in the CI log and artifact to diagnose a validation or click failure.
+                diagnostics = page.evaluate("""() => {
+                    const root = document.querySelector('#contacto');
+                    return {
+                        contactVisible:!!root,
+                        blazorError:document.querySelector('.blazor-error-boundary')?.innerText,
+                        activeElement:document.activeElement?.outerHTML,
+                        validation:[...document.querySelectorAll('#contacto .validation-message')].map(e=>e.innerText),
+                        fields:[...document.querySelectorAll('#contacto input,#contacto select,#contacto textarea')]
+                            .map(e=>({id:e.id,value:e.value,valid:e.validity.valid,ariaInvalid:e.getAttribute('aria-invalid')})),
+                        contactText:root?.innerText
+                    };
+                }""")
+                print("CONTACT_FAILURE", profile, json.dumps(diagnostics, ensure_ascii=False), flush=True)
+                print("CONTACT_PAGE_ERRORS", json.dumps(errors, ensure_ascii=False), flush=True)
+                page.screenshot(path=str(output / f"contact-failure-{profile}.png"), full_page=True, animations="disabled")
+                raise
             assert len(map_requests) == 4, map_requests
             # PDFs are generated from live, filtered data; legacy assets stay intact.
             assert result["scheduleInteractions"]["pdfVerified"]
@@ -1256,9 +1276,15 @@ def verify_contact_interactions(page, profile, output):
     email, message = "akf-test@example.invalid", "Olá! Gostaria de saber mais.\nHorários & inscrições? #1, 100%."
     form.get_by_label("E-mail", exact=True).fill(email)
     form.get_by_label("Mensagem", exact=True).fill(message)
+    # Live field binding must clear validation while the textarea still has
+    # focus: no blur, artificial second click, or retry may be needed to submit.
+    page.wait_for_function("""() =>
+        document.activeElement?.id === 'contact-message' &&
+        !document.querySelector('#contacto .validation-message') &&
+        !document.querySelector('#contacto [aria-invalid="true"]')""")
     prepare.click()
     open_email = contact.get_by_role("link", name="Abrir aplicação de e-mail")
-    open_email.wait_for(state="visible")
+    open_email.wait_for(state="visible", timeout=10000)
     assert not form.count()
     assert "ainda não foi enviada" in contact.inner_text()
     draft = urlsplit(open_email.get_attribute("href"))
@@ -1281,7 +1307,8 @@ def verify_contact_interactions(page, profile, output):
     # Do not click the mailto link: the test verifies the exact draft URI and
     # never opens a mail client or sends an actual message.
     return {"requiredValidation": True, "formatValidation": True,
-            "encodedDraftVerified": True, "editPreservesFields": True, "noSubmissionRequest": True}
+            "validationClearsBeforeBlur": True, "encodedDraftVerified": True,
+            "editPreservesFields": True, "noSubmissionRequest": True}
 
 
 def footer_snapshot(page):

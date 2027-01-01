@@ -1,0 +1,7 @@
+@inherits InputTextArea
+
+<textarea @attributes="AdditionalAttributes"
+          name="@NameAttributeValue"
+          class="@CssClass"
+          @bind="CurrentValueAsString" @bind:event="oninput"
+          @ref="Element"></textarea>
