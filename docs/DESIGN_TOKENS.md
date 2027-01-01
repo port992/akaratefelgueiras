@@ -31,8 +31,8 @@ a single approximate colour or replace the logo assets.
 | gray | #d9d9d9 | Existing neutral background |
 | black | #000000 | Contact labels |
 | nav-text | #263238 | MudBlazor Colors.BlueGray.Darken4 |
-| footer-link | #222222 | Footer attribution |
-| footer-surface / footer-overlay | rgba(0,0,0,.02) / rgba(0,0,0,.2) | Existing layered footer |
+| footer-link | var(--akf-color-white) | Footer attribution and text |
+| footer-surface | var(--akf-color-navy) | Footer surface |
 
 For new UI, prefer semantic aliases: text (navy), surface (off-white),
 primary (institutional red), on-primary (white), link (action red), and
