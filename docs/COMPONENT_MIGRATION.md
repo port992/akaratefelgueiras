@@ -274,6 +274,30 @@ fields, containment, validation, correctly encoded synthetic draft,
 edit behaviour and absence of submission requests. Keep all six
 preceding sections' copy, geometry and visual parity requirements.
 
+## Shared footer — AKF copyright and Port992 attribution
+
+Keep the native footer in the shared layout and scope its styles to
+`Shared/CustomFooter.razor.css`. Use the AKF navy surface and white text;
+stack copyright and developer credit on smaller viewports, then align
+them side by side from 760px. Keep the 2023-to-current-year copyright
+notice for the association and distinguish the separate development
+credit, "Desenvolvido por". The credit points to `https://port992.net/`.
+
+The official `public/images/logo-full.webp` wordmark is copied verbatim
+from `port992/website` (Git blob
+`e7ed2cf7891c82f0ddf5fa7b244a9b2e0573e0b9`), locally served as
+`akaratefelgueiras/port992-logo.webp`. Its dimensions are 875×263;
+reserve the ratio, load it lazily, and use its accessible name for the
+link. Retain the former personal logo in the repository as an archival
+asset, but no longer render it. No external image request or dependency.
+The footer remains hidden by the existing schedule print rules.
+
+CI checks the new wordmark's exact hash, every existing asset hash,
+copyright/credit, the brand link, keyboard focus, contrast and responsive
+containment at all comparison widths and edges. Screenshot tools may
+leave empty style attributes on inputs when restoring caret visibility;
+only nonempty style declarations count as inline CSS in the contact test.
+
 ## Validation
 
 CI builds both revisions, checks original published asset hashes, existing

@@ -561,6 +561,12 @@ def capture(browser, root, profile, label, output):
             
             assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
             assert not page.locator("footer img").evaluate("e => !e.width || !e.height")
+            footer_link = page.locator("footer").get_by_role("link", name="Port992", exact=True)
+            page.keyboard.press("Tab")
+            footer_link.focus()
+            page.wait_for_function("document.activeElement?.classList.contains('akf-footer-brand')")
+            assert footer_link.evaluate("e => getComputedStyle(e).outlineStyle !== 'none'")
+            result["footerBrandKeyboardFocus"] = True
             assert not errors, errors
         # Compare normalized user-visible copy, but do not store it in evidence.
         text_content = result.pop("text")
@@ -1192,7 +1198,10 @@ def contact_snapshot(page):
             panels:panels.map(rect), fields:fields.map(e=>({id:e.id, label:e.labels[0]?.innerText,
                 required:e.required,height:rect(e).height,font:parseFloat(getComputedStyle(e).fontSize),
                 describedBy:e.getAttribute('aria-describedby').split(' ').every(id=>!!document.getElementById(id))})),
-            inlineStyles:root.querySelectorAll('[style]').length+(root.hasAttribute('style')?1:0),
+            // Playwright's screenshot caret restoration may leave style=""
+            // on inputs/textarea. Only nonempty CSS declarations are inline styling.
+            inlineStyles:[root,...root.querySelectorAll('[style]')].filter(e=>e.style.length>0)
+                .map(e=>({element:e.id||e.tagName,style:e.style.cssText})),
             contained:[root,...panels,...fields,...root.querySelectorAll('.contact-link,button')].every(contained),
             overflow:root.scrollWidth>root.clientWidth+1,
             viewport:innerWidth
@@ -1275,11 +1284,59 @@ def verify_contact_interactions(page, profile, output):
             "encodedDraftVerified": True, "editPreservesFields": True, "noSubmissionRequest": True}
 
 
+def footer_snapshot(page):
+    result = page.evaluate("""async () => {
+        const footer = document.querySelector('footer.akf-site-footer');
+        const copyright = footer.querySelector('.akf-footer-copyright');
+        const credit = footer.querySelector('.akf-footer-credit');
+        const link = footer.querySelector('.akf-footer-brand');
+        const logo = link.querySelector('img');
+        logo.dataset.originalLoading ||= logo.loading;
+        logo.loading = 'eager';
+        await logo.decode();
+        const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+        const contained = e => {const r=e.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth+1;};
+        const style = getComputedStyle(footer);
+        return {
+            section:rect(footer), copyright:copyright.innerText.trim(), credit:credit.innerText.trim(),
+            copyrightRect:rect(copyright), creditRect:rect(credit), link:rect(link),
+            href:link.getAttribute('href'), rel:link.rel, target:link.target,
+            logo:{src:logo.getAttribute('src'),alt:logo.alt,loading:logo.dataset.originalLoading,
+                  width:logo.naturalWidth,height:logo.naturalHeight,rendered:rect(logo),
+                  intrinsicWidth:logo.getAttribute('width'),intrinsicHeight:logo.getAttribute('height')},
+            color:style.color, background:style.backgroundColor,
+            font:parseFloat(style.fontSize), viewport:innerWidth,
+            contained:[footer,copyright,credit,link,logo].every(contained),
+            overflow:footer.scrollWidth>footer.clientWidth+1,
+            inlineStyles:[footer,...footer.querySelectorAll('[style]')].filter(e=>e.style.length>0).length,
+            footerCount:document.querySelectorAll('footer').length
+        };
+    }""")
+    assert re.fullmatch(r"© 2023\s*–\s*\d{4}\s+Associação de Karaté de Felgueiras", result["copyright"]), result
+    assert result["credit"] == "Desenvolvido por", result
+    assert result["href"] == "https://port992.net/" and result["target"] == "_blank", result
+    assert {"noopener", "noreferrer"}.issubset(result["rel"].split()), result
+    logo = result["logo"]
+    assert logo["src"] == "akaratefelgueiras/port992-logo.webp" and logo["alt"] == "Port992", result
+    assert (logo["width"], logo["height"], logo["intrinsicWidth"], logo["intrinsicHeight"]) == (875, 263, "875", "263"), result
+    assert logo["loading"] == "lazy" and abs(logo["rendered"]["width"]/logo["rendered"]["height"] - 875/263) < .05, result
+    assert result["contained"] and not result["overflow"] and result["footerCount"] == 1, result
+    assert not result["inlineStyles"] and result["font"] >= 14 and result["link"]["height"] >= 44, result
+    assert result["color"] == "rgb(255, 255, 255)" and result["background"] == "rgb(31, 42, 71)", result
+    assert contrast("#ffffff", "#1f2a47") >= 4.5
+    copyright, credit = result["copyrightRect"], result["creditRect"]
+    if result["viewport"] >= 760:
+        assert copyright["x"] + copyright["width"] <= credit["x"] + 1, result
+    else:
+        assert copyright["y"] + copyright["height"] <= credit["y"] + 1, result
+    return result
+
+
 def verify_home_section_parity(browser, roots, output):
     """Check all six comparison widths and the three extra responsive edges."""
     servers = {label: serve(root) for label, root in roots.items()}
     keys = ("section", "title", "subtitle", "logo", "image")
-    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}, "activities": {}, "partners": {}, "partners_motion": {}, "contact": {}}
+    evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}, "activities": {}, "partners": {}, "partners_motion": {}, "contact": {}, "footer": {}}
     try:
         for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
                               (1350, 940), (1600, 1000)):
@@ -1329,9 +1386,12 @@ def verify_home_section_parity(browser, roots, output):
                     if label == "candidate":
                         contact = contact_snapshot(page)
                         evidence["contact"][str(width)] = contact
+                        footer = footer_snapshot(page)
+                        evidence["footer"][str(width)] = footer
                     with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                         if label == "candidate":
                             crop_section(image,contact["section"],output/f"contact-{width}-candidate.png")
+                            crop_section(image,footer["section"],output/f"footer-{width}-candidate.png")
                         for name,result in (("hero",hero),("mission",mission),("history",history)):
                             crop_section(image,result["section"],output/f"{name}-{width}-{label}.png")
                         schedule = schedule_snapshot(page)
@@ -1381,8 +1441,11 @@ def verify_home_section_parity(browser, roots, output):
                             evidence["partners"][str(extra_width)] = {"candidate":partners}
                             contact = contact_snapshot(page)
                             evidence["contact"][str(extra_width)] = contact
+                            footer = footer_snapshot(page)
+                            evidence["footer"][str(extra_width)] = footer
                             with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
                                 crop_section(image,contact["section"],output/f"contact-{extra_width}-candidate.png")
+                                crop_section(image,footer["section"],output/f"footer-{extra_width}-candidate.png")
                                 crop_section(image,schedule["section"],output/f"schedule-{extra_width}-candidate.png")
                                 crop_section(image,activities["section"],output/f"activities-{extra_width}-candidate.png")
                                 crop_section(image,partners["section"],output/f"partners-{extra_width}-candidate.png")
@@ -1477,8 +1540,13 @@ def main():
                 for p in root.rglob("*") if p.is_file()
                 and p.suffix.lower() in {".webp", ".png", ".jpg", ".jpeg", ".svg", ".pdf", ".gif", ".avif", ".ico"}}
     base_assets, candidate_assets = asset_hashes(args.before), asset_hashes(args.after)
-    assert base_assets == candidate_assets, "Published original image/PDF assets changed"
+    # Preserve all original assets byte-for-byte; the one deliberate addition
+    # is the official Port992 wordmark copied from port992/website.
+    logo_path = "akaratefelgueiras/port992-logo.webp"
+    logo_hash = "89ed1eb681c890c6eefd14fd81393910e2880c2ea0714922e0a4aaa4530907e4"
+    assert candidate_assets == {**base_assets, logo_path: logo_hash}, "Unexpected asset changes or missing Port992 wordmark"
     evidence["preserved_assets"] = len(base_assets)
+    evidence["port992_wordmark_sha256"] = logo_hash
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chrome, headless=True,
                                               args=["--disable-dev-shm-usage"])
@@ -1493,6 +1561,7 @@ def main():
             evidence["partners_layout"] = parity["partners"]
             evidence["partners_motion"] = parity["partners_motion"]
             evidence["contact_layout"] = parity["contact"]
+            evidence["footer_layout"] = parity["footer"]
             (args.output / "design-layout-check.json").write_text(json.dumps(evidence, indent=2) + "\n")
             for profile in PROFILES:
                 base, old_text, old_img = capture(browser, args.before.resolve(), profile, "baseline", args.output)

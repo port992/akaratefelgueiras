@@ -21,9 +21,8 @@
     --akf-color-gray: #d9d9d9;
     --akf-color-black: #000000;
     --akf-color-nav-text: #263238;
-    --akf-color-footer-link: #222222;
-    --akf-color-footer-surface: rgba(0, 0, 0, 0.02);
-    --akf-color-footer-overlay: rgba(0, 0, 0, 0.2);
+    --akf-color-footer-link: var(--akf-color-white);
+    --akf-color-footer-surface: var(--akf-color-navy);
 
     /* Semantic aliases for reuse in new site components. */
     --akf-color-text: var(--akf-color-navy);
@@ -368,37 +367,6 @@ a, .btn-link {
         border-radius: var(--akf-control-radius);
         box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
     }
-}
-
-.akf-site-footer {
-    background-color: var(--akf-color-footer-surface);
-    text-align: center;
-    color: var(--akf-color-footer-link);
-    font: 400 14px/1.6 var(--akf-font-family);
-}
-
-.akf-footer-inner {
-    background-color: var(--akf-color-footer-overlay);
-    padding: 20px var(--akf-layout-gutter);
-}
-
-.akf-footer-inner img {
-    display: block;
-    width: clamp(72px, 12vw, 128px);
-    height: auto;
-    margin: 0 auto 8px;
-}
-
-.akf-footer-inner p {
-    margin: 0;
-    font: inherit;
-}
-
-.akf-footer-inner a {
-    color: var(--akf-color-footer-link);
-    font-weight: var(--akf-font-weight-semibold);
-    text-decoration: underline;
-    text-underline-offset: .15em;
 }
 
 .akf-button {

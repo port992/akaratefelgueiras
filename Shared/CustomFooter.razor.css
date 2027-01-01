@@ -1,0 +1,64 @@
+.akf-site-footer {
+    background: var(--akf-color-footer-surface);
+    color: var(--akf-color-footer-link);
+    font: 400 14px/1.6 var(--akf-font-family);
+}
+
+.akf-footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px 24px;
+    max-width: var(--akf-layout-max-width);
+    margin-inline: auto;
+    padding: 18px var(--akf-layout-gutter);
+    text-align: center;
+}
+
+.akf-footer-copyright {
+    margin: 0;
+    font: inherit;
+    overflow-wrap: anywhere;
+}
+
+.akf-footer-credit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.akf-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--akf-control-min-size);
+    padding: 5px 0;
+    border-radius: var(--akf-control-radius);
+    color: inherit;
+}
+
+.akf-footer-brand img {
+    display: block;
+    width: clamp(104px, 11vw, 128px);
+    max-width: 100%;
+    height: auto;
+}
+
+.akf-footer-brand:focus-visible {
+    outline: 2px solid var(--akf-color-focus-light);
+    outline-offset: 4px;
+}
+
+@media (min-width: 760px) {
+    .akf-footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: start;
+    }
+
+    .akf-footer-credit {
+        flex: none;
+    }
+}
