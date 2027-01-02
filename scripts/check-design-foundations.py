@@ -1370,21 +1370,26 @@ def verify_mobile_hero(page):
         const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
         const title=el('h1'), subtitle=el('.hero-subtitle'), photo=el('.hero-photo-frame');
         const image=el('.hero-image'), logo=el('.hero-logo');
+        const canvas=el('.hero-canvas'), copy=el('.hero-copy'), art=el('.hero-art');
         const style = e => getComputedStyle(e);
+        const fade=getComputedStyle(canvas,'::after');
         const clipped = [title,subtitle].some(e => {
             const range=document.createRange(); range.selectNodeContents(e);
             const b=e.getBoundingClientRect();
             return [...range.getClientRects()].some(r=>r.left<b.left-1 || r.right>b.right+1 || r.top<b.top-2 || r.bottom>b.bottom+2);
         });
         return {section:rect(root),title:rect(title),subtitle:rect(subtitle),
-            logo:rect(logo),photo:rect(photo),image:rect(image),
+            logo:rect(logo),photo:rect(photo),image:rect(image),copy:rect(copy),
+            logoZ:Number(style(logo).zIndex),artZ:Number(style(art).zIndex),copyZ:Number(style(copy).zIndex),
             viewportHeight:innerHeight,
             headerHeight:document.querySelector('.akf-site-header').getBoundingClientRect().height,
             photoMinHeight:parseFloat(style(photo).minHeight),
             titleFont:parseFloat(style(title).fontSize),subtitleFont:parseFloat(style(subtitle).fontSize),
             titleColor:style(title).color,subtitleColor:style(subtitle).color,background:style(root).backgroundColor,
-            fade:getComputedStyle(photo,'::after').backgroundImage,
-            fadePointerEvents:getComputedStyle(photo,'::after').pointerEvents,
+            fade:fade.backgroundImage,fadePointerEvents:fade.pointerEvents,
+            fadeZ:Number(fade.zIndex),fadeHeight:parseFloat(fade.height),
+            fadeRise:-parseFloat(fade.marginBlockStart),
+            fadeWidth:parseFloat(fade.width),fadeGridRow:fade.gridRowStart,
             oldGradientsHidden:[...root.querySelectorAll('.hero-gradient')].every(e=>style(e).display==='none'),
             fit:style(image).objectFit,loaded:image.complete && image.naturalWidth>0,
             clipped,overflow:root.scrollWidth>root.clientWidth || document.documentElement.scrollWidth>document.documentElement.clientWidth};
@@ -1397,17 +1402,25 @@ def verify_mobile_hero(page):
     section = result["section"]
     assert 158 <= logo["height"] <= 182, result
     assert section["height"] + result["headerHeight"] >= result["viewportHeight"] - 1, result
-    assert logo["y"]+logo["height"] <= photo["y"] and photo["y"]+photo["height"] <= title["y"], result
-    assert title["y"]+title["height"] <= subtitle["y"] and subtitle["y"]+subtitle["height"] <= section["y"]+section["height"], result
+    # Photograph starts at the logo's midpoint and the logo remains in front.
+    assert abs(photo["y"]-(logo["y"]+logo["height"]/2)) <= 1, result
+    assert result["logoZ"] > result["copyZ"] > result["fadeZ"] > result["artZ"], result
+    assert photo["y"] <= title["y"] and logo["y"]+logo["height"] <= title["y"], result
+    assert title["y"]+title["height"] <= subtitle["y"] and subtitle["y"]+subtitle["height"] <= photo["y"]+photo["height"]+1, result
+    assert abs(photo["y"]+photo["height"]-section["y"]-section["height"]) <= 1, result
     assert abs(photo["width"]-section["width"]) <= 1 and photo["height"] >= result["photoMinHeight"]-1, result
     # At common portrait phone sizes the image must exceed the previous 4:3
     # frame. Narrow/short viewports may scroll without clipping any content.
     if section["width"] <= 480 and result["viewportHeight"] >= 780:
         assert photo["height"] > photo["width"]*3/4, result
+        assert subtitle["y"]+subtitle["height"] <= result["viewportHeight"]+1, result
     assert photo == result["image"] and result["fit"] == "cover", result
-    assert result["oldGradientsHidden"] and "linear-gradient(to right" in result["fade"] and result["fadePointerEvents"] == "none", result
-    # Both sides must have mirrored stops, with a transparent central region.
-    assert re.findall(r"(?<![\d.])(?:\d+)%", result["fade"]) == ["0%", "5%", "12%", "20%", "80%", "88%", "95%", "100%"], result
+    assert result["oldGradientsHidden"] and "linear-gradient(to top" in result["fade"] and result["fadePointerEvents"] == "none", result
+    # The fade covers the actual copy row and rises smoothly above it.
+    assert result["fadeGridRow"] == "3" and result["fadeRise"] >= 96, result
+    assert abs(result["fadeWidth"]-section["width"]) <= 1, result
+    assert abs(result["fadeHeight"]-result["copy"]["height"]-result["fadeRise"]) <= 1, result
+    assert "rgba(0, 0, 0, 0) 100%" in result["fade"] or "transparent 100%" in result["fade"], result
     return result
 
 

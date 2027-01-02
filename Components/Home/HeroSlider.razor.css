@@ -136,11 +136,11 @@
 }
 
 /* Keep the original horizontal artwork intact on desktop. On mobile,
-   allow the photo to occupy the flexible central track of the viewport. */
+   the parent canvas layers the logo and lower copy over the photograph. */
 @media (width < 768px) {
     .hero-art-grid {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: minmax(min-content, 1fr) auto;
+        grid-template-rows: minmax(min-content, 1fr);
     }
 
     .hero-photo {
@@ -162,36 +162,22 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: center;
+        object-position: center top;
     }
 
-    /* Symmetric, eased fades blend both edges into the off-white canvas
-       while leaving the centre of the composition unobscured. */
+    /* The mobile bottom-to-top fade belongs to the parent canvas so its
+       height follows the title and subtitle; keep desktop SVGs untouched. */
     .hero-gradient {
         display: none;
     }
 
-    .hero-photo-frame::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: linear-gradient(to right,
-            var(--akf-color-off-white) 0%,
-            color-mix(in srgb, var(--akf-color-off-white) 72%, transparent) 5%,
-            color-mix(in srgb, var(--akf-color-off-white) 24%, transparent) 12%,
-            transparent 20%,
-            transparent 80%,
-            color-mix(in srgb, var(--akf-color-off-white) 24%, transparent) 88%,
-            color-mix(in srgb, var(--akf-color-off-white) 72%, transparent) 95%,
-            var(--akf-color-off-white) 100%);
-    }
-
     .hero-slider-controls {
-        position: relative;
+        /* These exist only for multi-slide content. Keep them clear of the
+           overlapping logo and above the copy, without resizing the photo. */
+        position: absolute;
         inset: auto;
-        grid-area: 2 / 1;
-        justify-self: center;
-        margin-top: 12px;
+        inset-block-start: calc(var(--hero-logo-overlap) + 10px);
+        inset-inline-end: var(--akf-layout-gutter);
+        margin: 0;
     }
 }
