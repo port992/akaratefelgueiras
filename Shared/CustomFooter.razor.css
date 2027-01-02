@@ -37,13 +37,9 @@
     padding: 5px 0;
     border-radius: var(--akf-control-radius);
     color: inherit;
-}
-
-.akf-footer-brand img {
-    display: block;
-    width: clamp(104px, 11vw, 128px);
-    max-width: 100%;
-    height: auto;
+    font-weight: var(--akf-font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
 }
 
 .akf-footer-brand:focus-visible {
