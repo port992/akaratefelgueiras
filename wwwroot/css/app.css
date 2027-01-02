@@ -71,7 +71,17 @@ html, body {
 }
 
 html {
-    scroll-padding-top: calc(var(--akf-header-height) + 12px);
+    /* Native fragment navigation aligns the target with the sticky header. */
+    scroll-padding-top: var(--akf-header-height);
+}
+
+@media screen {
+    /* Give the final section enough scroll range to reach the header even
+       on unusually tall viewports. Do not change the intermediate sections. */
+    #main-content > #root > section:last-child {
+        min-block-size: calc(100vh - var(--akf-header-height));
+        min-block-size: calc(100dvh - var(--akf-header-height));
+    }
 }
 
 /* Prevent the loading logo's top margin from collapsing through the app root
