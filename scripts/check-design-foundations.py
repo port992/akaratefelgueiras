@@ -605,8 +605,8 @@ def capture(browser, root, profile, label, output):
             # The rest of the original navigation and footer checks still apply.
             
             assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
-            assert not page.locator("footer img").evaluate("e => !e.width || !e.height")
-            footer_link = page.locator("footer").get_by_role("link", name="Port992", exact=True)
+            assert page.locator("footer img").count() == 0
+            footer_link = page.locator("footer").get_by_role("link", name="port992.net", exact=True)
             page.keyboard.press("Tab")
             footer_link.focus()
             page.wait_for_function("document.activeElement?.classList.contains('akf-footer-brand')")
@@ -1347,28 +1347,24 @@ def verify_contact_interactions(page, profile, output):
 
 
 def footer_snapshot(page):
-    result = page.evaluate("""async () => {
+    result = page.evaluate("""() => {
         const footer = document.querySelector('footer.akf-site-footer');
         const copyright = footer.querySelector('.akf-footer-copyright');
         const credit = footer.querySelector('.akf-footer-credit');
         const link = footer.querySelector('.akf-footer-brand');
-        const logo = link.querySelector('img');
-        logo.dataset.originalLoading ||= logo.loading;
-        logo.loading = 'eager';
-        await logo.decode();
         const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
         const contained = e => {const r=e.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth+1;};
         const style = getComputedStyle(footer);
         return {
-            section:rect(footer), copyright:copyright.innerText.trim(), credit:credit.innerText.trim(),
+            section:rect(footer), copyright:copyright.innerText.trim(), credit:credit.querySelector('span').innerText.trim(),
             copyrightRect:rect(copyright), creditRect:rect(credit), link:rect(link),
             href:link.getAttribute('href'), rel:link.rel, target:link.target,
-            logo:{src:logo.getAttribute('src'),alt:logo.alt,loading:logo.dataset.originalLoading,
-                  width:logo.naturalWidth,height:logo.naturalHeight,rendered:rect(logo),
-                  intrinsicWidth:logo.getAttribute('width'),intrinsicHeight:logo.getAttribute('height')},
+            linkText:link.innerText.trim(), imageCount:footer.querySelectorAll('img').length,
+            linkColor:getComputedStyle(link).color,
+            linkDecoration:getComputedStyle(link).textDecorationLine,
             color:style.color, background:style.backgroundColor,
             font:parseFloat(style.fontSize), viewport:innerWidth,
-            contained:[footer,copyright,credit,link,logo].every(contained),
+            contained:[footer,copyright,credit,link].every(contained),
             overflow:footer.scrollWidth>footer.clientWidth+1,
             inlineStyles:[footer,...footer.querySelectorAll('[style]')].filter(e=>e.style.length>0).length,
             footerCount:document.querySelectorAll('footer').length
@@ -1378,10 +1374,8 @@ def footer_snapshot(page):
     assert result["credit"] == "Desenvolvido por", result
     assert result["href"] == "https://port992.net/" and result["target"] == "_blank", result
     assert {"noopener", "noreferrer"}.issubset(result["rel"].split()), result
-    logo = result["logo"]
-    assert logo["src"] == "akaratefelgueiras/port992-logo.webp" and logo["alt"] == "Port992", result
-    assert (logo["width"], logo["height"], logo["intrinsicWidth"], logo["intrinsicHeight"]) == (875, 263, "875", "263"), result
-    assert logo["loading"] == "lazy" and abs(logo["rendered"]["width"]/logo["rendered"]["height"] - 875/263) < .05, result
+    assert result["linkText"] == "port992.net" and result["imageCount"] == 0, result
+    assert result["linkColor"] == "rgb(255, 255, 255)" and "underline" in result["linkDecoration"], result
     assert result["contained"] and not result["overflow"] and result["footerCount"] == 1, result
     assert not result["inlineStyles"] and result["font"] >= 14 and result["link"]["height"] >= 44, result
     assert result["color"] == "rgb(255, 255, 255)" and result["background"] == "rgb(31, 42, 71)", result
