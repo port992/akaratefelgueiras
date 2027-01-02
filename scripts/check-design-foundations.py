@@ -1240,6 +1240,8 @@ def contact_snapshot(page):
         illustration.dataset.originalLoading ||= illustration.loading;
         illustration.loading = 'eager';
         await illustration.decode();
+        const facebook = root.querySelector('.contact-link[href="https://www.facebook.com/akarate.felgueiras"] svg');
+        const facebookPath = facebook?.querySelector('path');
         const panels = [...root.querySelectorAll('.contact-details,.contact-form-panel')];
         const fields = [...root.querySelectorAll('input,select,textarea')];
         const contained = e => {const r=e.getBoundingClientRect();return r.left >= 0 && r.right <= innerWidth+1;};
@@ -1248,6 +1250,10 @@ def contact_snapshot(page):
             labelled:root.getAttribute('aria-labelledby')===root.querySelector('h2').id,
             links:[...root.querySelectorAll('.contact-link')].map(e=>[e.innerText.trim(),e.getAttribute('href')]),
             icons:root.querySelectorAll('.contact-icon svg[aria-hidden="true"]').length,
+            facebook:{viewBox:facebook.getAttribute('viewBox'), shapes:facebook.children.length,
+                      fill:getComputedStyle(facebookPath).fill, stroke:getComputedStyle(facebookPath).stroke,
+                      color:getComputedStyle(facebook).color, rect:rect(facebook),
+                      hidden:facebook.getAttribute('aria-hidden'), focusable:facebook.getAttribute('focusable')},
             illustration:{src:illustration.getAttribute('src'),loading:illustration.dataset.originalLoading,
                           width:illustration.naturalWidth,alt:illustration.alt},
             panels:panels.map(rect), fields:fields.map(e=>({id:e.id, label:e.labels[0]?.innerText,
@@ -1264,6 +1270,11 @@ def contact_snapshot(page):
     }""")
     assert result["title"] == "Contacto" and result["labelled"], result
     assert result["icons"] == 5 and not result["inlineStyles"], result
+    facebook = result["facebook"]
+    assert facebook["viewBox"] == "0 0 24 24" and facebook["shapes"] == 1, result
+    assert facebook["fill"] == facebook["color"] == "rgb(31, 42, 71)" and facebook["stroke"] == "none", result
+    assert facebook["rect"]["width"] == facebook["rect"]["height"] == 24, result
+    assert facebook["hidden"] == "true" and facebook["focusable"] == "false", result
     expected = [
         ("E-mail", "akfelgueiras@gmail.com", "mailto:akfelgueiras@gmail.com"),
         ("Telefone", "+351 913 925 934", "tel:+351913925934"),
