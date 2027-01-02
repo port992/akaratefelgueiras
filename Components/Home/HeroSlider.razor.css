@@ -135,22 +135,26 @@
     white-space: nowrap;
 }
 
-/* Keep the original horizontal artwork intact on desktop. On mobile, give
-   the group photograph the full width and reserve its 4:3 frame up front. */
+/* Keep the original horizontal artwork intact on desktop. On mobile,
+   allow the photo to occupy the flexible central track of the viewport. */
 @media (width < 768px) {
     .hero-art-grid {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto;
+        grid-template-rows: minmax(min-content, 1fr) auto;
     }
 
     .hero-photo {
+        display: grid;
         grid-area: 1 / 1;
         min-width: 0;
     }
 
     .hero-photo-frame {
         padding-top: 0;
-        aspect-ratio: 4 / 3;
+        /* Reserve a substantial photo even before decoding; stretch into
+           the remaining space when the phone has a taller viewport. */
+        min-height: clamp(255px, min(84vw, 45vh), 560px);
+        min-height: clamp(255px, min(84vw, 45svh), 560px);
     }
 
     .hero-image {
@@ -161,8 +165,8 @@
         object-position: center;
     }
 
-    /* The desktop gradients are artwork-specific. A single CSS fade on the
-       left blends into the same off-white surface without masking the group. */
+    /* Symmetric, eased fades blend both edges into the off-white canvas
+       while leaving the centre of the composition unobscured. */
     .hero-gradient {
         display: none;
     }
@@ -172,7 +176,15 @@
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background: linear-gradient(to right, var(--akf-color-off-white), transparent 14%);
+        background: linear-gradient(to right,
+            var(--akf-color-off-white) 0%,
+            color-mix(in srgb, var(--akf-color-off-white) 72%, transparent) 5%,
+            color-mix(in srgb, var(--akf-color-off-white) 24%, transparent) 12%,
+            transparent 20%,
+            transparent 80%,
+            color-mix(in srgb, var(--akf-color-off-white) 24%, transparent) 88%,
+            color-mix(in srgb, var(--akf-color-off-white) 72%, transparent) 95%,
+            var(--akf-color-off-white) 100%);
     }
 
     .hero-slider-controls {
