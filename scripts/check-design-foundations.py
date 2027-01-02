@@ -387,6 +387,37 @@ def verify_schedule_interactions(page, map_requests, pdf_requests, profile, outp
             "pdfResourceRequests": pdf_requests}
 
 
+def verify_anchor_alignment(page, section):
+    """Check the final native scroll position, not merely target visibility."""
+    page.wait_for_function("""id => {
+        const target = document.getElementById(id);
+        const header = document.querySelector('.akf-site-header');
+        return location.hash === '#' + id && document.activeElement === target &&
+               Math.abs(target.getBoundingClientRect().top - header.getBoundingClientRect().bottom) <= 1.5;
+    }""", arg=section, timeout=10000)
+    result = page.evaluate("""id => {
+        const section = document.getElementById(id).getBoundingClientRect();
+        const header = document.querySelector('.akf-site-header').getBoundingClientRect();
+        return {targetTop: section.top, headerBottom: header.bottom,
+                gap: section.top - header.bottom, viewportHeight: innerHeight};
+    }""", section)
+    assert abs(result["gap"]) <= 1.5, (section, result)
+    return result
+
+
+def click_section_link(page, nav, section):
+    """Exercise actual menu clicks as well as the existing keyboard checks."""
+    menu = nav.locator(".akf-menu-toggle")
+    if section != "home" and menu.is_visible() and menu.get_attribute("aria-expanded") == "false":
+        menu.click()
+        page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'true'")
+    nav.locator(f'a[href="/#{section}"]').click()
+    alignment = verify_anchor_alignment(page, section)
+    if menu.is_visible():
+        page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'false'")
+    return alignment
+
+
 def capture(browser, root, profile, label, output):
     server = serve(root)
     width, height = PROFILES[profile]
@@ -492,6 +523,7 @@ def capture(browser, root, profile, label, output):
             for section in SECTIONS[1:]:
                 nav.locator(f'a[href="/#{section}"]').wait_for(state="visible", timeout=10000)
             result["navigationVisible"] = True
+            result["anchorAlignment"] = {}
 
             blog.focus()
             page.keyboard.press("Enter")
@@ -512,11 +544,7 @@ def capture(browser, root, profile, label, output):
             mission_link.focus()
             page.keyboard.press("Enter")
             page.wait_for_function("location.hash === '#missao-valores' && document.activeElement.id === 'missao-valores'", timeout=10000)
-            assert page.evaluate("""() => {
-                const r = document.getElementById('missao-valores').getBoundingClientRect();
-                const h = document.querySelector('.akf-site-header').getBoundingClientRect();
-                return r.top >= h.bottom - 2 && r.top < innerHeight;
-            }""")
+            result["anchorAlignment"]["missao-valores"] = verify_anchor_alignment(page, "missao-valores")
             result["missionKeyboardNavigation"] = True
             if profile == "mobile":
                 page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'false'")
@@ -527,11 +555,7 @@ def capture(browser, root, profile, label, output):
             history_link.focus()
             page.keyboard.press("Enter")
             page.wait_for_function("location.hash === '#a-historia' && document.activeElement.id === 'a-historia'", timeout=10000)
-            assert page.evaluate("""() => {
-                const r = document.getElementById('a-historia').getBoundingClientRect();
-                const h = document.querySelector('.akf-site-header').getBoundingClientRect();
-                return r.top >= h.bottom - 2 && r.top < innerHeight;
-            }""")
+            result["anchorAlignment"]["a-historia"] = verify_anchor_alignment(page, "a-historia")
             result["historyKeyboardNavigation"] = True
             if profile == "mobile":
                 page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'false'")
@@ -545,14 +569,15 @@ def capture(browser, root, profile, label, output):
             page.wait_for_function("document.activeElement.id === 'horarios-locais'", timeout=10000)
             if profile == "mobile":
                 page.wait_for_function("document.querySelector('.akf-menu-toggle').getAttribute('aria-expanded') === 'false'")
-            assert page.evaluate("""() => {
-                const r = document.getElementById('horarios-locais').getBoundingClientRect();
-                const h = document.querySelector('.akf-site-header').getBoundingClientRect();
-                return r.top >= h.bottom - 2 && r.top < innerHeight;
-            }""")
+            result["anchorAlignment"]["horarios-locais"] = verify_anchor_alignment(page, "horarios-locais")
             result["keyboardNavigation"] = True
             result["scheduleInteractions"] = verify_schedule_interactions(page, map_requests, pdf_requests, profile, output)
             result["scheduleTargetVisible"] = True
+            # Verify the remaining actual menu links on both viewport profiles.
+            # Returning home from a lower section also covers upward navigation.
+            for section in ("saiba-mais", "parceiros", "home", "contacto"):
+                result["anchorAlignment"][section] = click_section_link(page, nav, section)
+            assert set(result["anchorAlignment"]) == set(SECTIONS)
             try:
                 result["contactInteractions"] = verify_contact_interactions(page, profile, output)
             except Exception:
@@ -587,6 +612,12 @@ def capture(browser, root, profile, label, output):
             page.wait_for_function("document.activeElement?.classList.contains('akf-footer-brand')")
             assert footer_link.evaluate("e => getComputedStyle(e).outlineStyle !== 'none'")
             result["footerBrandKeyboardFocus"] = True
+            if profile == "desktop":
+                # On a tall monitor the final section would otherwise hit the
+                # document's maximum scroll offset before it reaches the header.
+                page.set_viewport_size({"width": width, "height": 1600})
+                click_section_link(page, nav, "parceiros")
+                result["tallViewportContactAlignment"] = click_section_link(page, nav, "contacto")
             assert not errors, errors
         # Compare normalized user-visible copy, but do not store it in evidence.
         text_content = result.pop("text")
