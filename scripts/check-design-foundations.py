@@ -611,7 +611,7 @@ def verify_hero_preload(browser, root):
     try:
         for profile, (width, height, dpr) in {
             "small-mobile": (375, 812, 1), "mobile-hidpi": (412, 823, 2),
-            "tablet": (800, 1024, 1), "desktop": (1350, 940, 1),
+            "mobile-edge": (767, 900, 1), "tablet-edge": (768, 900, 1), "tablet": (800, 1024, 1), "desktop": (1350, 940, 1),
             "wide-hidpi": (1600, 1000, 2),
         }.items():
             requested = {}
@@ -813,14 +813,14 @@ def crop_section(image, section, path):
                 round(section['y'] + section['height']))).save(path)
 
 
-def capture_history_aligned(page, path):
-    # A preceding section's height can change the fractional history origin.
-    # Snap only the section's paint position for this extra comparison, keeping
-    # its width, normal document flow, styles, and relative geometry unchanged.
-    section = page.locator("#a-historia")
+def capture_section_aligned(page, selector, path):
+    # A preceding section's height may change its fractional paint origin.
+    # Snap the paint position, without changing its normal document flow.
+    section = page.locator(selector)
+    previous = section.get_attribute("style")
     rect = section.evaluate("""e => {
-        const r = e.getBoundingClientRect();
-        const y = r.top + window.scrollY;
+        const y = e.getBoundingClientRect().top + window.scrollY;
+        e.style.position = 'relative';
         e.style.top = (Math.round(y) - y) + 'px';
         const n = e.getBoundingClientRect();
         return {x:n.x+window.scrollX,y:n.y+window.scrollY,width:n.width,height:n.height};
@@ -830,10 +830,14 @@ def capture_history_aligned(page, path):
         with Image.open(io.BytesIO(page.screenshot(full_page=True, animations="disabled"))) as image:
             crop_section(image, rect, path)
     finally:
-        section.evaluate("""e => {
-            e.style.removeProperty('top');
-            if (!e.getAttribute('style')) e.removeAttribute('style');
-        }""")
+        section.evaluate("""(e,previous) => {
+            if (previous === null) e.removeAttribute('style');
+            else e.setAttribute('style', previous);
+        }""", previous)
+
+
+def capture_history_aligned(page, path):
+    capture_section_aligned(page, "#a-historia", path)
 
 
 def verify_watermark_pixels(path, result):
@@ -1359,13 +1363,69 @@ def footer_snapshot(page):
     return result
 
 
+def verify_mobile_hero(page):
+    result = page.evaluate("""() => {
+        const root = document.querySelector('#home');
+        const el = q => root.querySelector(q);
+        const rect = e => {const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+        const title=el('h1'), subtitle=el('.hero-subtitle'), photo=el('.hero-photo-frame');
+        const image=el('.hero-image'), logo=el('.hero-logo');
+        const style = e => getComputedStyle(e);
+        const clipped = [title,subtitle].some(e => {
+            const range=document.createRange(); range.selectNodeContents(e);
+            const b=e.getBoundingClientRect();
+            return [...range.getClientRects()].some(r=>r.left<b.left-1 || r.right>b.right+1 || r.top<b.top-2 || r.bottom>b.bottom+2);
+        });
+        return {section:rect(root),title:rect(title),subtitle:rect(subtitle),
+            logo:rect(logo),photo:rect(photo),image:rect(image),
+            titleFont:parseFloat(style(title).fontSize),subtitleFont:parseFloat(style(subtitle).fontSize),
+            titleColor:style(title).color,subtitleColor:style(subtitle).color,background:style(root).backgroundColor,
+            fade:getComputedStyle(photo,'::after').backgroundImage,
+            fadePointerEvents:getComputedStyle(photo,'::after').pointerEvents,
+            oldGradientsHidden:[...root.querySelectorAll('.hero-gradient')].every(e=>style(e).display==='none'),
+            fit:style(image).objectFit,loaded:image.complete && image.naturalWidth>0,
+            clipped,overflow:root.scrollWidth>root.clientWidth || document.documentElement.scrollWidth>document.documentElement.clientWidth};
+    }""")
+    assert result["titleFont"] >= 28 and result["subtitleFont"] >= 16, result
+    assert result["titleColor"] == "rgb(39, 50, 74)" and result["subtitleColor"] == "rgb(227, 4, 23)", result
+    assert result["background"] == "rgb(250, 250, 250)", result
+    assert not result["clipped"] and not result["overflow"] and result["loaded"], result
+    logo,title,subtitle,photo = (result[k] for k in ("logo","title","subtitle","photo"))
+    assert 70 <= logo["height"] <= 92, result
+    assert logo["y"]+logo["height"] <= title["y"] and title["y"]+title["height"] <= subtitle["y"], result
+    assert subtitle["y"]+subtitle["height"] <= photo["y"], result
+    assert abs(photo["width"]-result["section"]["width"]) <= 1 and abs(photo["width"]/photo["height"]-4/3) < .02, result
+    assert photo == result["image"] and result["fit"] == "cover", result
+    assert result["oldGradientsHidden"] and "linear-gradient(to right" in result["fade"] and result["fadePointerEvents"] == "none", result
+    return result
+
+
+def compare_translated_snapshot(before, after, shift):
+    """Only the known Hero height change may translate downstream sections."""
+    def compare(a, b):
+        if isinstance(a, dict) and isinstance(b, dict):
+            assert a.keys() == b.keys(), (a,b)
+            if set(a) == {"x","y","width","height"}:
+                assert all(abs(a[k]-b[k]+(shift if k=="y" else 0)) <= 1 for k in a), (a,b,shift)
+            else:
+                for k in a:
+                    compare(a[k],b[k])
+        elif isinstance(a, list) and isinstance(b, list):
+            assert len(a) == len(b), (a,b)
+            for x,y in zip(a,b):
+                compare(x,y)
+        else:
+            assert a == b, (a,b)
+    compare(before,after)
+
+
 def verify_home_section_parity(browser, roots, output):
     """Check all six comparison widths and the three extra responsive edges."""
     servers = {label: serve(root) for label, root in roots.items()}
     keys = ("section", "title", "subtitle", "logo", "image")
     evidence = {"hero": {}, "mission": {}, "history": {}, "schedule": {}, "activities": {}, "partners": {}, "partners_motion": {}, "contact": {}, "footer": {}}
     try:
-        for width, height in ((360, 780), (412, 823), (640, 900), (900, 1000),
+        for width, height in ((360, 780), (412, 823), (640, 900), (768, 1000), (900, 1000),
                               (1350, 940), (1600, 1000)):
             entries = {}
             for label, server in servers.items():
@@ -1408,6 +1468,8 @@ def verify_home_section_parity(browser, roots, output):
                     assert not errors, (width,label,errors)
                     assert hero["h1Count"] == 1 and hero["h1Id"] == hero["ariaLabelledBy"] == "home-title", hero
                     assert hero["inlineStyles"] == 0 and not hero["horizontalOverflow"], hero
+                    if label == "candidate" and width < 768:
+                        hero["mobileLayout"] = verify_mobile_hero(page)
                     mission = mission_snapshot(page, True)
                     history = history_snapshot(page, True)
                     if label == "candidate":
@@ -1433,6 +1495,10 @@ def verify_home_section_parity(browser, roots, output):
                     verify_mission_watermark_pixels(output/f"mission-{width}-{label}.png",mission)
                     verify_watermark_pixels(output/f"history-{width}-{label}.png",history)
                     capture_history_aligned(page, output/f"history-{width}-{label}-aligned.png")
+                    if width < 768:
+                        for name, selector in (("mission","#missao-valores"),("schedule","#horarios-locais"),
+                                               ("activities","#saiba-mais"),("partners","#parceiros")):
+                            capture_section_aligned(page, selector, output/f"{name}-{width}-{label}-aligned.png")
                     entries[label] = hero
                     evidence["mission"].setdefault(str(width),{})[label] = mission
                     evidence["history"].setdefault(str(width),{})[label] = history
@@ -1444,9 +1510,9 @@ def verify_home_section_parity(browser, roots, output):
                             page.wait_for_timeout(150)
                             page.wait_for_function("""() =>
                                 [...document.querySelectorAll('#home img,#missao-valores img')]
-                                  .every(e => e.complete && e.naturalWidth > 0)""", timeout=15000)
+                                  .filter(e=>!e.closest('[aria-hidden="true"]')).every(e => e.complete && e.naturalWidth > 0)""", timeout=15000)
                             page.evaluate("""async () => {
-                                await Promise.all([...document.querySelectorAll('#home img,#missao-valores img')].map(e => e.decode()));
+                                await Promise.all([...document.querySelectorAll('#home img,#missao-valores img')].filter(e=>!e.closest('[aria-hidden="true"]')).map(e => e.decode()));
                                 window.scrollTo({top:0,behavior:'instant'});
                             }""")
                             page.wait_for_timeout(100)
@@ -1476,33 +1542,50 @@ def verify_home_section_parity(browser, roots, output):
                                 crop_section(image,schedule["section"],output/f"schedule-{extra_width}-candidate.png")
                                 crop_section(image,activities["section"],output/f"activities-{extra_width}-candidate.png")
                                 crop_section(image,partners["section"],output/f"partners-{extra_width}-candidate.png")
+                    if label == "candidate" and width == 360:
+                        for extra_width in (320,375,390,480,767):
+                            page.set_viewport_size({"width":extra_width,"height":900})
+                            page.locator("#home .hero-image").evaluate("async e=>await e.decode()")
+                            page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+                            page.wait_for_timeout(100)
+                            result = verify_mobile_hero(page)
+                            page.locator("#home").screenshot(path=str(output/f"hero-{extra_width}-candidate.png"), animations="disabled")
+                            evidence["hero"][str(extra_width)] = {"mobileLayout":result}
                     if label == "candidate" and width in (412,1350):
                         evidence["partners_motion"][str(width)] = verify_partners_motion(page, output, width)
                     assert not errors, (width,label,errors)
                 finally:
                     context.close()
+            before,after = entries["baseline"],entries["candidate"]
+            shift = after["section"]["height"] - before["section"]["height"] if width < 768 else 0
+            suffix = "-aligned" if width < 768 else ""
+            def unchanged_visual(name):
+                return compare_images(output/f"{name}-{width}-baseline{suffix}.png",
+                                      output/f"{name}-{width}-candidate{suffix}.png")
             schedule_pair = evidence["schedule"][str(width)]
-            assert schedule_pair["baseline"] == schedule_pair["candidate"], (width, schedule_pair)
-            schedule_pair["visual"] = compare_images(output/f"schedule-{width}-baseline.png",output/f"schedule-{width}-candidate.png")
+            compare_translated_snapshot(schedule_pair["baseline"], schedule_pair["candidate"], shift)
+            schedule_pair["visual"] = unchanged_visual("schedule")
             assert schedule_pair["visual"]["changed_pixels_percent"] is not None and schedule_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,schedule_pair["visual"])
             activities_pair = evidence["activities"][str(width)]
             assert activities_pair["baseline"] == activities_pair["candidate"], (width,activities_pair)
-            activities_pair["visual"] = compare_images(output/f"activities-{width}-baseline.png",output/f"activities-{width}-candidate.png")
+            activities_pair["visual"] = unchanged_visual("activities")
             assert activities_pair["visual"]["changed_pixels_percent"] is not None and activities_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,activities_pair["visual"])
             partners_pair = evidence["partners"][str(width)]
             assert partners_pair["baseline"] == partners_pair["candidate"], (width,partners_pair)
-            partners_pair["visual"] = compare_images(output/f"partners-{width}-baseline.png",output/f"partners-{width}-candidate.png")
+            partners_pair["visual"] = unchanged_visual("partners")
             assert partners_pair["visual"]["changed_pixels_percent"] is not None and partners_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,partners_pair["visual"])
             mission_pair = evidence["mission"][str(width)]
             base,candidate = mission_pair["baseline"],mission_pair["candidate"]
             assert base["paragraphs"] == candidate["paragraphs"], (width,"Mission editorial content changed")
             assert base["image"] == candidate["image"], (width,"Original mission image changed")
-            mission_pair["visual"] = compare_images(output/f"mission-{width}-baseline.png",output/f"mission-{width}-candidate.png")
-            assert base["section"] == candidate["section"], (width,"Mission geometry changed")
+            mission_pair["visual"] = unchanged_visual("mission")
+            compare_translated_snapshot({k:base[k] for k in ("section","panel","photo","heading","copy","figure","content")},
+                                        {k:candidate[k] for k in ("section","panel","photo","heading","copy","figure","content")}, shift)
             assert mission_pair["visual"]["changed_pixels_percent"] is not None and mission_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,mission_pair["visual"])
             print("MISSION_LAYOUT",width,json.dumps(mission_pair,ensure_ascii=False),flush=True)
             history_pair = evidence["history"][str(width)]
             compare_shifted_history(history_pair["baseline"],history_pair["candidate"])
+            compare_translated_snapshot(history_pair["baseline"]["section"],history_pair["candidate"]["section"],shift)
             history_pair["raw_visual"] = compare_shifted_images(output/f"history-{width}-baseline.png",output/f"history-{width}-candidate.png")
             history_diff = compare_images(output/f"history-{width}-baseline-aligned.png",output/f"history-{width}-candidate-aligned.png")
             assert history_diff["changed_pixels_percent"] is not None and history_diff["changed_pixels_percent"] <= 1.0,(width,history_diff)
@@ -1515,8 +1598,12 @@ def verify_home_section_parity(browser, roots, output):
             entry = {"viewport":[width,height],"same_copy":same_copy,"max_geometry_delta_px":round(max_delta,4),
                      "visual":diff,"baseline":before,"candidate":after}
             evidence["hero"][str(width)] = entry
-            assert same_copy and max_delta <= 2,(width,entry)
-            assert diff["changed_pixels_percent"] is not None and diff["changed_pixels_percent"] <= 1.0,(width,diff)
+            assert same_copy, (width,entry)
+            if width >= 768:
+                assert max_delta <= 2,(width,entry)
+                assert diff["changed_pixels_percent"] is not None and diff["changed_pixels_percent"] <= 1.0,(width,diff)
+            else:
+                assert after["mobileLayout"]["photo"]["width"] >= before["section"]["width"]-1, entry
             print("HERO_PARITY",width,json.dumps(entry,ensure_ascii=False),flush=True)
     finally:
         for server in servers.values():
@@ -1567,11 +1654,10 @@ def main():
                 for p in root.rglob("*") if p.is_file()
                 and p.suffix.lower() in {".webp", ".png", ".jpg", ".jpeg", ".svg", ".pdf", ".gif", ".avif", ".ico"}}
     base_assets, candidate_assets = asset_hashes(args.before), asset_hashes(args.after)
-    # Preserve all original assets byte-for-byte; the one deliberate addition
-    # is the official Port992 wordmark copied from port992/website.
+    # The mobile redesign reuses all original assets byte-for-byte.
     logo_path = "akaratefelgueiras/port992-logo.webp"
     logo_hash = "89ed1eb681c890c6eefd14fd81393910e2880c2ea0714922e0a4aaa4530907e4"
-    assert candidate_assets == {**base_assets, logo_path: logo_hash}, "Unexpected asset changes or missing Port992 wordmark"
+    assert candidate_assets == base_assets and candidate_assets.get(logo_path) == logo_hash, "Unexpected asset changes or missing Port992 wordmark"
     evidence["preserved_assets"] = len(base_assets)
     evidence["port992_wordmark_sha256"] = logo_hash
     with sync_playwright() as playwright:
@@ -1604,19 +1690,23 @@ def main():
                     "visible_copy_changed_sections": [section for section, old, new in zip(SECTIONS, old_text, new_text) if old != new],
                     "visual_comparison": compare_images(old_img, new_img),
                 }
-                # Deliberate redesign: only the contact section may change copy.
-                assert evidence[profile]["visible_copy_changed_sections"] == ["contacto"], evidence[profile]
+                # The Hero redesign changes layout, never institutional copy.
+                assert not evidence[profile]["visible_copy_changed_sections"], evidence[profile]
                 normalize = lambda value: re.sub(r"\s+", " ", value).strip()
                 assert "+351 912 391 417" not in normalize(" ".join(new_text)), profile
                 assert "+351 913 925 934" in normalize(new_text[-1]), profile
                 old_rects, new_rects = base["sectionRects"], candidate["sectionRects"]
                 deltas = {}
+                shift = new_rects["home"]["height"] - old_rects["home"]["height"] if profile == "mobile" else 0
                 for name in SECTIONS:
                     a, b = old_rects[name], new_rects[name]
+                    if name == "home" and profile == "mobile":
+                        assert abs(a["x"]-b["x"]) <= 1 and abs(a["width"]-b["width"]) <= 1 and abs(a["y"]-b["y"]) <= 1, (a,b)
+                    else:
+                        compare_translated_snapshot(a,b,shift)
                     deltas[name] = max(abs(a["x"] - b["x"]), abs(a["width"] - b["width"]),
                                        abs(a["height"] - b["height"]), abs(a["y"] - b["y"]))
-                assert max(deltas[name] for name in SECTIONS[:-1]) <= 2, (profile, deltas)
-                assert abs(old_rects["contacto"]["y"] - new_rects["contacto"]["y"]) <= 2, (profile, deltas)
+                evidence[profile]["expected_downstream_shift_px"] = shift
                 evidence[profile]["section_geometry_delta_px"] = deltas
                 print(profile, json.dumps(evidence[profile], ensure_ascii=False), flush=True)
 
@@ -1627,3 +1717,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -13,6 +13,10 @@ def prepare(root):
     assets = root / "wwwroot/akaratefelgueiras"
     shutil.copyfile(assets / "91fe4618ee42ca7c857aa17245af8834.webp",
                     assets / "hero-slider-fixture-2.webp")
+    # A separate URL for the mobile source verifies picture selection without
+    # adding any production asset or depending on the browser cache.
+    shutil.copyfile(assets / "91fe4618ee42ca7c857aa17245af8834.webp",
+                    assets / "hero-slider-fixture-2-mobile.webp")
     shutil.copyfile(assets / "79717934caf58111364b93f4960bff72.webp",
                     assets / "hero-slider-fixture-3.webp")
     (root / "Components/Home/HeroSliderFixtureContent.cs").write_text('''namespace AKarateFelgueiras.Components.Home;
@@ -22,7 +26,8 @@ internal static class HeroSliderFixtureContent
     internal static IReadOnlyList<HeroSlide> Slides { get; } = new HeroSlide[]
     {
         HeroContent.Slides[0],
-        new("akaratefelgueiras/hero-slider-fixture-2.webp", "Fotografia de teste 2", 820, 615),
+        new("akaratefelgueiras/hero-slider-fixture-2.webp", "Fotografia de teste 2", 820, 615,
+            MobileSourceSet: "akaratefelgueiras/hero-slider-fixture-2-mobile.webp"),
         new("akaratefelgueiras/hero-slider-fixture-3.webp", "Fotografia de teste 3", 1200, 801)
     };
 }
@@ -45,12 +50,15 @@ def validate(root, chrome, output):
     server = design.serve(root)
     origin = f"http://127.0.0.1:{server.server_port}"
     paths = {i: f"/akaratefelgueiras/hero-slider-fixture-{i}.webp" for i in (2, 3)}
+    mobile_path = "/akaratefelgueiras/hero-slider-fixture-2-mobile.webp"
+    tracked_paths = {*paths.values(), mobile_path}
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=chrome, headless=True,
                                                   args=["--disable-dev-shm-usage"])
             try:
-                for width, height in ((320, 780), (412, 823), (900, 1000), (1350, 940), (1600, 1000)):
+                for width, height in ((320, 780), (412, 823), (767, 900), (768, 900), (900, 1000), (1350, 940), (1600, 1000)):
+                    second_path = mobile_path if width < 768 else paths[2]
                     context = browser.new_context(viewport={"width": width, "height": height},
                                                   device_scale_factor=1, reduced_motion="reduce",
                                                   locale="pt-PT")
@@ -62,7 +70,7 @@ def validate(root, chrome, output):
                         errors, requests = [], []
                         page.on("pageerror", lambda e: errors.append(str(e)))
                         page.on("request", lambda r: requests.append(urlsplit(r.url).path)
-                                if urlsplit(r.url).path in paths.values() else None)
+                                if urlsplit(r.url).path in tracked_paths else None)
                         page.goto(origin + "/", wait_until="domcontentloaded")
                         hero = page.locator("#home")
                         hero.wait_for(state="visible", timeout=60000)
@@ -78,10 +86,13 @@ def validate(root, chrome, output):
                         expect(image).to_have_attribute("fetchpriority", "high")
                         image.evaluate("async e => await e.decode()")
                         assert not requests, (width, requests)
+                        # A full-width mobile photograph may put navigation below
+                        # the fold. Verify hit-testing after normal scrolling.
+                        controls.scroll_into_view_if_needed()
                         start = hero.evaluate("""e => {
                           const rect = q => {
                             const r = e.querySelector(q).getBoundingClientRect();
-                            return {x:r.x,y:r.y,width:r.width,height:r.height};
+                            return {x:r.x+window.scrollX,y:r.y+window.scrollY,width:r.width,height:r.height};
                           };
                           const b = e.getBoundingClientRect();
                           const c = e.querySelector('.hero-slider-controls').getBoundingClientRect();
@@ -91,7 +102,7 @@ def validate(root, chrome, output):
                           };
                           return {
                             rects: [rect('.hero-photo-frame'), rect('.hero-image'), rect('h1'), rect('.hero-subtitle')],
-                            section: {x:b.x,y:b.y,width:b.width,height:b.height},
+                            section: {x:b.x+window.scrollX,y:b.y+window.scrollY,width:b.width,height:b.height},
                             controls: {x:c.x,y:c.y,width:c.width,height:c.height},
                             contained: c.left >= b.left && c.right <= b.right && c.top >= b.top && c.bottom <= b.bottom,
                             overlapsText: overlaps('h1') || overlaps('.hero-subtitle'),
@@ -113,14 +124,15 @@ def validate(root, chrome, output):
                         expect(status).to_have_text("Imagem 2 de 3")
                         expect(following).to_be_focused()
                         expect(image).to_have_attribute("alt", "Fotografia de teste 2")
+                        expect(hero.locator("picture source")).to_have_count(1)
                         expect(image).to_have_attribute("fetchpriority", "auto")
-                        assert image.evaluate("async e=>{await e.decode();return new URL(e.currentSrc).pathname;}") == paths[2]
-                        assert requests == [paths[2]], (width, requests)
+                        assert image.evaluate("async e=>{await e.decode();return new URL(e.currentSrc).pathname;}") == second_path
+                        assert requests == [second_path], (width, requests)
                         # Third slide loads only on its own activation.
                         following.click()
                         expect(status).to_have_text("Imagem 3 de 3")
                         assert image.evaluate("async e=>{await e.decode();return new URL(e.currentSrc).pathname;}") == paths[3]
-                        assert requests == [paths[2], paths[3]], (width, requests)
+                        assert requests == [second_path, paths[3]], (width, requests)
                         # Check wrap-around in both directions and the return to the original.
                         following.click()
                         expect(status).to_have_text("Imagem 1 de 3")
@@ -134,11 +146,11 @@ def validate(root, chrome, output):
                         final = hero.evaluate("""e => {
                           const rect = q => {
                             const r = e.querySelector(q).getBoundingClientRect();
-                            return {x:r.x,y:r.y,width:r.width,height:r.height};
+                            return {x:r.x+window.scrollX,y:r.y+window.scrollY,width:r.width,height:r.height};
                           };
                           const r=e.getBoundingClientRect();
                           return {rects:[rect('.hero-photo-frame'),rect('.hero-image'),rect('h1'),rect('.hero-subtitle')],
-                                  section:{x:r.x,y:r.y,width:r.width,height:r.height}};
+                                  section:{x:r.x+window.scrollX,y:r.y+window.scrollY,width:r.width,height:r.height}};
                         }""")
                         assert start["rects"] == final["rects"] and start["section"] == final["section"], (width, start, final)
                         expect(image).to_have_count(1)
@@ -147,6 +159,7 @@ def validate(root, chrome, output):
                         evidence[str(width)] = {"viewport": [width, height], "geometry": start,
                                                 "keyboard": True, "wrap_around": True,
                                                 "initial_other_slide_requests": 0, "on_demand": True,
+                                                "second_slide_source": second_path,
                                                 "image_count": 1}
                         print("HERO_SLIDER", width, json.dumps(evidence[str(width)]), flush=True)
                     finally:
@@ -172,3 +185,4 @@ if __name__ == "__main__":
         if not (args.root and args.chrome and args.output):
             parser.error("--root, --chrome and --output are required for browser validation")
         validate(args.root.resolve(), args.chrome, args.output)
+
