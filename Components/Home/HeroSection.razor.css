@@ -191,7 +191,7 @@
     }
 }
 
-@media (max-width: 768px) {
+@media (width: 768px) {
     .hero-heading {
         font-size: calc(4.86228605em - var(--ffsd));
     }
@@ -231,82 +231,69 @@
     }
 }
 
-@media (max-width: 480px) {
-    .hero-heading {
-        font-size: calc(5.139782em - var(--ffsd));
-    }
-
-    .hero-heading-content {
-        --first-font-size: 4.33978216em;
-    }
-
-    .hero-heading-box {
-        min-width: 53.41530934rem;
-    }
-
-    .hero-subtitle {
-        font-size: calc(3.2226em - var(--ffsd));
-    }
-
-    .hero-subtitle-content {
-        --first-font-size: 1.82259998em;
-    }
-
-    .hero-subtitle-box {
-        min-width: 37.61941522rem;
-    }
-
-    .hero-copy-grid {
-        grid-template-columns: 0 0.01012557rem 37.50512298rem 15.8060197rem;
-        grid-template-rows: 0 minmax(15.62288834rem, max-content) minmax(0.13200765rem, max-content) minmax(2.18724446rem, max-content);
+/* Phones get a separate composition, not a scaled-down desktop canvas.
+   Physical CSS units keep the Hero independent of the legacy root font. */
+@media (width < 768px) {
+    .hero {
+        display: block;
+        min-height: 0;
     }
 
     .hero-canvas {
-        grid-template-columns: 3.33333333rem 0 0 14.10921006rem 0.25094026rem 38.96111793rem 38.4120513rem 0.80000689rem 0.80000689rem 0 3.33333333rem;
-        grid-template-rows: 0 minmax(19.34789859rem, max-content) minmax(10.8950702rem, max-content) minmax(0.45759364rem, max-content) minmax(19.87536257rem, max-content) minmax(0.0759418rem, max-content) minmax(0.56460419rem, max-content) minmax(2.61226741rem, max-content) minmax(14.76526884rem, max-content) minmax(5.75063972rem, max-content) minmax(25.10425335rem, max-content);
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        justify-items: center;
+        align-items: start;
+        row-gap: 16px;
+        padding-block: 24px 20px;
     }
 
-    .hero {
-        min-height: calc(11.78741709 * var(--1vh, 1vh));
-    }
-}
-
-@media (max-width: 375px) {
-    .hero-heading {
-        font-size: calc(4.85298652em - var(--ffsd));
+    .hero-logo {
+        grid-area: 1 / 1;
+        width: clamp(56px, 16vw, 64px);
     }
 
-    .hero-heading-content {
-        --first-font-size: 4.25298652em;
-    }
-
-    .hero-heading-box {
-        min-width: 52.37825315rem;
-    }
-
-    .hero-subtitle {
-        font-size: calc(2.786148em - var(--ffsd));
-    }
-
-    .hero-subtitle-content {
-        --first-font-size: 1.78614798em;
-    }
-
-    .hero-subtitle-box {
-        min-width: 36.89827691rem;
+    .hero-copy {
+        grid-area: 2 / 1;
+        width: 100%;
+        max-width: 560px;
+        min-width: 0;
+        padding-inline: var(--akf-layout-gutter);
     }
 
     .hero-copy-grid {
-        grid-template-columns: 0 0.00992306rem 36.75502052rem 15.48989931rem;
-        grid-template-rows: 0 minmax(15.31043057rem, max-content) minmax(0.12936749rem, max-content) minmax(2.14349957rem, max-content);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
     }
 
-    .hero-canvas {
-        grid-template-columns: 4.26666667rem 0 0 13.82702586rem 0.24592146rem 38.18189557rem 37.64381027rem 0.78400676rem 0.78400676rem 0 4.26666667rem;
-        grid-template-rows: 0 minmax(24.05142686rem, max-content) minmax(13.94568986rem, max-content) minmax(0.44844177rem, max-content) minmax(19.47785532rem, max-content) minmax(0.07442296rem, max-content) minmax(0.55331211rem, max-content) minmax(2.56002206rem, max-content) minmax(14.46996346rem, max-content) minmax(5.63562692rem, max-content) minmax(32.13344428rem, max-content);
+    .hero-heading-box, .hero-subtitle-box {
+        min-width: 0;
+        height: auto;
     }
 
-    .hero {
-        min-height: calc(10.88611364 * var(--1vh, 1vh));
+    .hero-heading-content, .hero-subtitle-content {
+        height: auto;
+        margin: 0;
+    }
+
+    .hero-heading {
+        font-size: clamp(28px, 7.5vw, 40px);
+        line-height: 1.15;
+        text-align: center;
+        text-shadow: none;
+        text-wrap: balance;
+    }
+
+    .hero-subtitle {
+        font-size: clamp(16px, 4.5vw, 20px);
+        line-height: 1.4;
+        text-align: center;
+    }
+
+    .hero-art {
+        grid-area: 3 / 1;
+        width: 100%;
+        min-width: 0;
     }
 }

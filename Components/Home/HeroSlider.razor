@@ -3,11 +3,17 @@
      aria-label="@(HasMultipleSlides ? "Fotografias da AKF" : null)">
     <div class="hero-photo">
         <div class="hero-photo-frame">
-            <img @key="_activeIndex" class="hero-image"
-                 fetchpriority="@(_activeIndex == 0 ? "high" : "auto")" loading="eager"
-                 width="@CurrentSlide.Width" height="@CurrentSlide.Height"
-                 sizes="@CurrentSlide.Sizes" srcset="@CurrentSlide.SourceSet"
-                 src="@CurrentSlide.Source" alt="@CurrentSlide.AlternativeText" />
+            <picture @key="_activeIndex">
+                @if (!string.IsNullOrWhiteSpace(CurrentSlide.MobileSourceSet))
+                {
+                    <source media="(768px > width)" srcset="@CurrentSlide.MobileSourceSet" sizes="100vw" />
+                }
+                <img class="hero-image"
+                     fetchpriority="@(_activeIndex == 0 ? "high" : "auto")" loading="eager"
+                     width="@CurrentSlide.Width" height="@CurrentSlide.Height"
+                     sizes="@CurrentSlide.Sizes" srcset="@CurrentSlide.SourceSet"
+                     src="@CurrentSlide.Source" alt="@CurrentSlide.AlternativeText" />
+            </picture>
         </div>
     </div>
     <div class="hero-gradient hero-gradient-first" aria-hidden="true">
