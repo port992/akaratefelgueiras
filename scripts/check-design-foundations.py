@@ -1378,6 +1378,9 @@ def verify_mobile_hero(page):
         });
         return {section:rect(root),title:rect(title),subtitle:rect(subtitle),
             logo:rect(logo),photo:rect(photo),image:rect(image),
+            viewportHeight:innerHeight,
+            headerHeight:document.querySelector('.akf-site-header').getBoundingClientRect().height,
+            photoMinHeight:parseFloat(style(photo).minHeight),
             titleFont:parseFloat(style(title).fontSize),subtitleFont:parseFloat(style(subtitle).fontSize),
             titleColor:style(title).color,subtitleColor:style(subtitle).color,background:style(root).backgroundColor,
             fade:getComputedStyle(photo,'::after').backgroundImage,
@@ -1391,12 +1394,20 @@ def verify_mobile_hero(page):
     assert result["background"] == "rgb(250, 250, 250)", result
     assert not result["clipped"] and not result["overflow"] and result["loaded"], result
     logo,title,subtitle,photo = (result[k] for k in ("logo","title","subtitle","photo"))
-    assert 70 <= logo["height"] <= 92, result
-    assert logo["y"]+logo["height"] <= title["y"] and title["y"]+title["height"] <= subtitle["y"], result
-    assert subtitle["y"]+subtitle["height"] <= photo["y"], result
-    assert abs(photo["width"]-result["section"]["width"]) <= 1 and abs(photo["width"]/photo["height"]-4/3) < .02, result
+    section = result["section"]
+    assert 158 <= logo["height"] <= 182, result
+    assert section["height"] + result["headerHeight"] >= result["viewportHeight"] - 1, result
+    assert logo["y"]+logo["height"] <= photo["y"] and photo["y"]+photo["height"] <= title["y"], result
+    assert title["y"]+title["height"] <= subtitle["y"] and subtitle["y"]+subtitle["height"] <= section["y"]+section["height"], result
+    assert abs(photo["width"]-section["width"]) <= 1 and photo["height"] >= result["photoMinHeight"]-1, result
+    # At common portrait phone sizes the image must exceed the previous 4:3
+    # frame. Narrow/short viewports may scroll without clipping any content.
+    if section["width"] <= 480 and result["viewportHeight"] >= 780:
+        assert photo["height"] > photo["width"]*3/4, result
     assert photo == result["image"] and result["fit"] == "cover", result
     assert result["oldGradientsHidden"] and "linear-gradient(to right" in result["fade"] and result["fadePointerEvents"] == "none", result
+    # Both sides must have mirrored stops, with a transparent central region.
+    assert re.findall(r"(?<![\d.])(?:\d+)%", result["fade"]) == ["0%", "5%", "12%", "20%", "80%", "88%", "95%", "100%"], result
     return result
 
 
@@ -1543,14 +1554,14 @@ def verify_home_section_parity(browser, roots, output):
                                 crop_section(image,activities["section"],output/f"activities-{extra_width}-candidate.png")
                                 crop_section(image,partners["section"],output/f"partners-{extra_width}-candidate.png")
                     if label == "candidate" and width == 360:
-                        for extra_width in (320,375,390,480,767):
-                            page.set_viewport_size({"width":extra_width,"height":900})
+                        for extra_width, extra_height in ((320,568),(320,900),(375,812),(390,844),(480,900),(767,900)):
+                            page.set_viewport_size({"width":extra_width,"height":extra_height})
                             page.locator("#home .hero-image").evaluate("async e=>await e.decode()")
                             page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                             page.wait_for_timeout(100)
                             result = verify_mobile_hero(page)
-                            page.locator("#home").screenshot(path=str(output/f"hero-{extra_width}-candidate.png"), animations="disabled")
-                            evidence["hero"][str(extra_width)] = {"mobileLayout":result}
+                            page.locator("#home").screenshot(path=str(output/f"hero-{extra_width}x{extra_height}-candidate.png"), animations="disabled")
+                            evidence["hero"][f"{extra_width}x{extra_height}"] = {"mobileLayout":result}
                     if label == "candidate" and width in (412,1350):
                         evidence["partners_motion"][str(width)] = verify_partners_motion(page, output, width)
                     assert not errors, (width,label,errors)
@@ -1567,11 +1578,11 @@ def verify_home_section_parity(browser, roots, output):
             schedule_pair["visual"] = unchanged_visual("schedule")
             assert schedule_pair["visual"]["changed_pixels_percent"] is not None and schedule_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,schedule_pair["visual"])
             activities_pair = evidence["activities"][str(width)]
-            assert activities_pair["baseline"] == activities_pair["candidate"], (width,activities_pair)
+            compare_translated_snapshot(activities_pair["baseline"], activities_pair["candidate"], shift)
             activities_pair["visual"] = unchanged_visual("activities")
             assert activities_pair["visual"]["changed_pixels_percent"] is not None and activities_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,activities_pair["visual"])
             partners_pair = evidence["partners"][str(width)]
-            assert partners_pair["baseline"] == partners_pair["candidate"], (width,partners_pair)
+            compare_translated_snapshot(partners_pair["baseline"], partners_pair["candidate"], shift)
             partners_pair["visual"] = unchanged_visual("partners")
             assert partners_pair["visual"]["changed_pixels_percent"] is not None and partners_pair["visual"]["changed_pixels_percent"] <= 1.0, (width,partners_pair["visual"])
             mission_pair = evidence["mission"][str(width)]
