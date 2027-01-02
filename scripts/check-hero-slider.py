@@ -106,10 +106,13 @@ def validate(root, chrome, output):
                             controls: {x:c.x,y:c.y,width:c.width,height:c.height},
                             contained: c.left >= b.left && c.right <= b.right && c.top >= b.top && c.bottom <= b.bottom,
                             overlapsText: overlaps('h1') || overlaps('.hero-subtitle'),
+                            overlapsLogo: overlaps('.hero-logo'),
                             horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
                           };
                         }""")
                         assert start["contained"] and not start["overlapsText"] and not start["horizontalOverflow"], (width, start)
+                        if width < 768:
+                            assert not start["overlapsLogo"], (width, start)
                         for button in (previous, following):
                             assert button.evaluate("""e => {
                               const r=e.getBoundingClientRect();

@@ -245,25 +245,53 @@
            can scroll naturally rather than cropping the title or controls. */
         min-height: calc(100vh - var(--akf-header-height));
         min-height: calc(100svh - var(--akf-header-height));
+        --hero-logo-width: clamp(112px, 32vw, 128px);
+        /* Half of the existing logo frame's 141.59292035% aspect ratio. */
+        --hero-logo-overlap: calc(var(--hero-logo-width) * 0.70796460175);
+        --hero-fade-rise: clamp(96px, 32vw, 180px);
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(min-content, 1fr) auto;
+        grid-template-rows: var(--hero-logo-overlap) minmax(calc(var(--hero-logo-overlap) + 80px), 1fr) auto;
         justify-items: center;
         align-items: start;
-        row-gap: 16px;
-        padding-block: 20px 24px;
+        row-gap: 0;
+        padding-block: 20px 0;
+        isolation: isolate;
     }
 
     .hero-logo {
-        grid-area: 1 / 1;
-        width: clamp(112px, 32vw, 128px);
+        /* Start the photograph halfway down this foreground logo. */
+        grid-area: 1 / 1 / 3 / 2;
+        width: var(--hero-logo-width);
+    }
+
+    /* Anchor the fade to the real copy row rather than to a percentage of
+       the photograph. Its fully transparent top extends upward into the
+       image; the text always sits over a nearly opaque brand surface. */
+    .hero-canvas::after {
+        content: "";
+        grid-area: 3 / 1;
+        align-self: stretch;
+        justify-self: stretch;
+        margin-block-start: calc(-1 * var(--hero-fade-rise));
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(to top,
+            var(--akf-color-off-white) 0%,
+            color-mix(in srgb, var(--akf-color-off-white) 96%, transparent) calc(100% - var(--hero-fade-rise)),
+            color-mix(in srgb, var(--akf-color-off-white) 65%, transparent) calc(100% - var(--hero-fade-rise) * 0.65),
+            color-mix(in srgb, var(--akf-color-off-white) 20%, transparent) calc(100% - var(--hero-fade-rise) * 0.25),
+            transparent 100%);
     }
 
     .hero-copy {
         grid-area: 3 / 1;
+        align-self: end;
+        z-index: 3;
         width: 100%;
         max-width: 560px;
         min-width: 0;
         padding-inline: var(--akf-layout-gutter);
+        padding-block: 16px 28px;
     }
 
     .hero-copy-grid {
@@ -297,9 +325,11 @@
     }
 
     .hero-art {
-        grid-area: 2 / 1;
+        /* One continuous photograph behind the logo, fade and copy. */
+        grid-area: 2 / 1 / 4 / 2;
         display: grid;
         align-self: stretch;
+        z-index: 1;
         width: 100%;
         min-width: 0;
     }
